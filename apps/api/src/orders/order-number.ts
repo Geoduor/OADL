@@ -2,8 +2,7 @@
 // The date is the Africa/Nairobi calendar date. The last four digits are
 // random; the database unique constraint catches the rare collision and the
 // service retries with a new number.
-// TODO(confirm): Q18 (what OADL stands for) and whether the client wants this
-// format or a running sequence.
+// TODO(confirm): whether the client wants this format or a running sequence.
 const nairobiDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Africa/Nairobi',
   year: '2-digit',

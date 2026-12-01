@@ -3,7 +3,7 @@
 Order, assignment and delivery management for a Kenyan logistics and distribution company that sells herbal medicines nationwide through field agents.
 
 > Status: **Phase 0 (foundations) in progress.** The workspace and an empty NestJS API exist; no OADL features are built yet. Docs version 0.1, written 2026-11-15.
-> The expansion of the acronym "OADL" has not been confirmed (see `docs/OPEN_QUESTIONS.md`).
+> OADL stands for **Opembe Aura Distributors Limited** (D44). The logo is in `docs/brand/`.
 
 ## What it does
 
