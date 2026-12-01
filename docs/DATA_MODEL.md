@@ -65,7 +65,7 @@ Stock is deducted only when an order becomes `DELIVERED`.
 `id`, `userId`, `type`, `title`, `body`, `orderId` (nullable), `readAt` (nullable), `createdAt`.
 
 ### OutboxItem
-`id`, `type` (`SHEET_UPSERT_ORDER` | `SMS_DISPATCH`; Phase 2 adds push), `payload` (JSON), `status` (`PENDING` | `DONE` | `FAILED`), `attempts`, `nextAttemptAt`, `lastError`, `orderId`, `createdAt`.
+`id`, `type` (`SHEET_UPSERT_ORDER` | `SMS_DISPATCH`; Phase 2 adds push), `payload` (JSON, nullable, never customer name, phone or address), `status` (`PENDING` | `DONE` | `FAILED`), `attempts`, `nextAttemptAt`, `lockedUntil` (the worker's lease, added 2026-12-01), `lastError` (short, one line, no personal data), `orderId`, `createdAt`. Built as `outbox_items` (migration `add_outbox`); deleting an order deletes its items.
 
 ### SmsLog
 `id`, `orderId`, `toPhone`, `template`, `providerMessageId` (nullable), `status`, `createdAt`. Stores no message content beyond the template name.
