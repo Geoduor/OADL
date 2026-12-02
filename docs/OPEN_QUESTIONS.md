@@ -61,7 +61,7 @@ Mark each as answered with a date when resolved.
 | Q3 | Is "PROATGUARD" in the sheet a typo of PROSTGUARD? | Product seed data |
 | Q4 | Which counties does each agent cover? Are there agents beyond the 3 tabs? What happens to a county with no agent (working assumption: manager queue as "unassigned")? | Auto-assignment |
 | Q5 | The improved Google Sheet (header row, Order ID column, status values). Until it arrives, `docs/INTEGRATIONS.md` describes a **proposed** layout | Sheet sync |
-| Q6 | SMS provider, current pricing, and sender name registration for Kenya. Not verified | SMS |
+| Q6 | SMS provider, current pricing, and sender name registration for Kenya. Not verified | SMS **2026-12-02: researched, no provider chosen. See `docs/INTEGRATIONS.md` "SMS provider research". A registered sender ID and company documents are needed; the client must pick a provider and approve the cost** | SMS |
 | Q7 | Hosting plan decision. **Verified 2026-11-15 from Render's docs:** free web services sleep after 15 minutes idle; free Postgres expires after 30 days (14-day grace, then deleted), is capped at 1 GB, has no backups, and Render says free instances are not for production. **Not verified:** whether Vercel's Hobby plan permits a commercial site (the fair-use page points to the Terms of Service; read it), Supabase free-plan terms, and paid Render prices. Decision D3 adopts Render paid web service + Render paid Postgres, Vercel for the front ends, no Supabase. Still open: paid Render prices and the Vercel plan question | Deployment |
 | Q8 | Delivery fee: does the sheet amount ever include a delivery fee? None seen | Pricing |
 | Q9 | Manager WhatsApp number and hours for the "Talk to us" button | Storefront |

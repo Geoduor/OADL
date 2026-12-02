@@ -87,3 +87,30 @@ Verified from the sources linked below unless marked.
 - **Customer SMS (Phase 1, Q6)** is a paid service and needs the owner's approval. One Kenyan vendor's own page lists KES 0.60 per SMS under 5,000 a month and a KES 6,500 one-time sender ID per network; another source (a help page that did not name its provider, so not confirmed to be Africa's Talking) lists a sender ID at KES 7,500 + 16% VAT = KES 8,700. Application takes days (5 to 14 working days quoted). Prices are vendor list prices, UNVERIFIED for OADL; compare providers before choosing.
 
 Sources: [MDN Push API](https://developer.mozilla.org/en/docs/Web/API/Push_API), [WebKit: Web Push for Web Apps on iOS and iPadOS](https://webkit.org/?p=13878), [Celcom Africa bulk SMS pricing](https://celcomafrica.com/bulk-sms-pricing), [sender ID help page](https://help.africastalking.com/en/articles/407085-how-do-i-set-up-my-sender-id-in-kenya-or-uganda).
+
+## SMS provider research (2026-12-02, for Q6, no provider chosen)
+
+Facts below come from each vendor's own page, read on 2026-12-02. Prices and rules change. Re-read the page before signing up. Anything marked UNVERIFIED was not stated on the page or could not be read.
+
+**What every route needs in Kenya**
+- A **registered alphanumeric sender ID** for Safaricom. Twilio: "The largest Kenyan network (Safaricom) requires Sender ID registration"; dynamic alphanumeric IDs are not supported on Safaricom; generic names such as INFO or NOTIFY should be avoided.
+- Documents (Infobip): the company's certificate of registration (or a trademark certificate) and a **Letter of Authorization** on company letterhead, dated, signed and stamped. The sender name must link to the company. A sender ID cannot be used for both promotional and transactional traffic on Safaricom. Our messages (order received, dispatched) are transactional, so that is the type to register.
+- Lead time and one-off fee depend on the provider (below). A vendor blog (Telerivet, Feb 2026, not an official source) says registration goes through a licensed content service provider, Safaricom reviews on set days, and Airtel and Telkom can take 7 to 14 working days. UNVERIFIED against Communications Authority or Safaricom documents.
+- Kenya is an opt-in market for promotional messages (Twilio). Order-status messages to a customer who just ordered are not marketing, but whether the order form needs an explicit consent line is UNVERIFIED: ask a lawyer.
+- Sending customers' phone numbers to an SMS provider is processing personal data. Whether the company must register with the Office of the Data Protection Commissioner, and what contract it needs with the provider, has **not been researched** (UNVERIFIED).
+
+**Providers read**
+
+| Provider | Price per SMS | One-off sender ID | Notes |
+|---|---|---|---|
+| Africa's Talking (own pricing page) | Safaricom KES 0.8 (up to 19,999 a month), 0.7, 0.6, 0.4 at higher volumes; Airtel and other telcos KES 0.8 | Safaricom + Airtel together KES 14,100; Safaricom only KES 8,700; Airtel only KES 8,700; Telkom KES 4,500; Equitel KES 9,000 | The page does not label the table as SMS and does not state a minimum top-up or monthly fee. The developer documentation could not be read, so the API details are UNVERIFIED. |
+| Celcom Africa (own page) | KES 0.60 under 5,000 a month, 0.50 for 5,000 to 50,000 | KES 6,500 per network, about 5 to 7 business days, no recurring sender ID fee on published plans | REST and webhooks. The entry tier does not list API access. Minimum purchase and credit expiry are not stated. |
+| Twilio (own pricing and guidelines pages) | USD 0.3134 per message to Kenya, charged per segment, plus carrier fees that may apply | Registration through the console (about 4 weeks); fee not stated | Much more expensive per message than the two above. Two-way SMS and long codes are not supported in Kenya. |
+| Infobip (own documentation) | Not stated | Registration through its portal; "setup fees" exist, amount not stated | Needs the Letter of Authorization described above. |
+| AWS End User Messaging (own documentation) | Not read | Sender ID registration in Kenya is for international companies only | Not suitable: the company is a Kenyan one. |
+
+**Rough monthly cost to think with (assumptions, not facts):** at about 2 messages per order, 500 orders a month is 1,000 messages, which is about KES 800 on Africa's Talking's first band or KES 600 on Celcom's, plus the one-off sender ID. The real order volume has not been given.
+
+**What we do not know yet:** which provider the client prefers, the order volume, whether the company will register a sender name such as OADL or its full name, who holds the registration documents, and whether the client approves the cost (Q6).
+
+Sources: [Africa's Talking pricing](https://africastalking.com/pricing), [Celcom Africa bulk SMS Kenya](https://www.celcomafrica.com/bulk-sms-kenya), [Twilio Kenya SMS guidelines](https://www.twilio.com/en-us/guidelines/ke/sms), [Twilio SMS pricing for Kenya](https://www.twilio.com/en-us/sms/pricing/ke), [Infobip Kenya Letter of Authorization guidelines](https://www.infobip.com/docs/essentials/africa-registration/kenya-letter-of-authorization-loa-guidelines.md), [AWS Kenya sender ID registration](https://docs.aws.amazon.com/sms-voice/latest/userguide/registrations-kenya.html), [Telerivet blog on Kenya sender IDs (vendor blog)](https://www.telerivet.com/blog/kenya-sms-sender-id-compliance-safaricom).
