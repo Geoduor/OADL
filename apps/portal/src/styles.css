@@ -107,9 +107,34 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
-.brand {
-  letter-spacing: 0.05em;
-  color: var(--brand);
+.logo-plate {
+  display: inline-flex;
+  align-self: start;
+  justify-self: start;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.logo-plate img {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.logo-plate.large {
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+.logo-plate.large img {
+  height: 84px;
+}
+
+.logo-heading {
+  margin: 0;
+  font-size: inherit;
 }
 
 .nav {

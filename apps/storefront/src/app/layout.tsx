@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
+import logo from '../assets/oadl-logo.png';
 import { copy } from '../lib/copy';
 import './globals.css';
 
@@ -21,7 +24,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <main className="page">{children}</main>
+        <main className="page">
+          <header className="site-header">
+            <Link href="/" className="logo-plate">
+              <Image
+                src={logo}
+                alt="Opembe Aura Distributors Limited (OADL)"
+                unoptimized
+                preload
+              />
+            </Link>
+          </header>
+          {children}
+        </main>
       </body>
     </html>
   );
