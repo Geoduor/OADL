@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api, ApiError } from '../../lib/api.js';
 import { formatKes, formatNairobi } from '../../lib/format.js';
 import { orderCopyText } from '../../lib/order-text.js';
+import { trackingLink } from '../../lib/tracking-link.js';
 import {
   actionsFor,
   canAutoAssign,
@@ -40,6 +41,7 @@ export function OrderDetailPage() {
   const [shortfalls, setShortfalls] = useState<StockShortfall[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -144,6 +146,24 @@ export function OrderDetailPage() {
     (action.needs !== 'date' || date.length > 0) &&
     (action.needs !== 'agent' || agentUserId.length > 0);
 
+  const trackingUrl = order
+    ? trackingLink(
+        import.meta.env['VITE_STOREFRONT_URL'] as string | undefined,
+        order.trackingToken,
+      )
+    : null;
+
+  async function copyTracking() {
+    if (!trackingUrl) return;
+    try {
+      await navigator.clipboard.writeText(trackingUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setError('Could not copy. Your browser blocked clipboard access.');
+    }
+  }
+
   async function copyDetails() {
     if (!order) return;
     try {
@@ -168,6 +188,11 @@ export function OrderDetailPage() {
         <button type="button" onClick={() => void copyDetails()}>
           {copied ? 'Copied' : 'Copy order details'}
         </button>
+        {trackingUrl && (
+          <button type="button" onClick={() => void copyTracking()}>
+            {copiedLink ? 'Copied' : 'Copy tracking link'}
+          </button>
+        )}
       </div>
       {error && (
         <p className="error" role="alert">

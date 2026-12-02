@@ -200,6 +200,28 @@ describe('Manager orders and status changes (e2e)', () => {
       .expect(404);
   });
 
+  it('gives the tracking token in the detail only, not in the list', async () => {
+    const id = await makeOrder();
+    const token = `T${Date.now()}${'x'.repeat(21)}`.slice(0, 22);
+    await prisma.order.update({
+      where: { id },
+      data: { trackingToken: token },
+    });
+    const detail = await request(app.getHttpServer())
+      .get(`/manager/orders/${id}`)
+      .set('Cookie', managerCookie)
+      .expect(200);
+    expect((detail.body as { trackingToken: string }).trackingToken).toBe(
+      token,
+    );
+    const list = await request(app.getHttpServer())
+      .get('/manager/orders')
+      .query({ countyId, limit: 100 })
+      .set('Cookie', managerCookie)
+      .expect(200);
+    expect(JSON.stringify(list.body)).not.toContain(token);
+  });
+
   it('runs the happy path to ASSIGNED and records each step', async () => {
     const id = await makeOrder();
     await move(id, { to: 'CONFIRMED' }).expect(200);
