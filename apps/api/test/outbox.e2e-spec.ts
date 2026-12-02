@@ -23,7 +23,9 @@ describe('Outbox (e2e)', () => {
   let countyId: string;
   const orderIds: string[] = [];
   let n = 0;
-  const t0 = new Date('2026-12-01T09:00:00.000Z');
+  // The "clock" the tests pass in. New rows are due from the database's now(),
+  // so it must be a little after the real time, never a fixed date.
+  let t0 = new Date();
 
   async function makeOrder(): Promise<string> {
     n += 1;
@@ -67,6 +69,7 @@ describe('Outbox (e2e)', () => {
   });
 
   beforeEach(() => {
+    t0 = new Date(Date.now() + 60 * SECOND);
     handle.mockReset();
     handle.mockResolvedValue(undefined);
   });
