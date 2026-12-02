@@ -35,7 +35,7 @@ Suggested build order:
 - Distance-based assignment (customer pin or geocoding; provider to be verified).
 - Stock alerts and basic reports (stock flow, deliveries per agent, unresponsive rate).
 - Cash reconciliation report and agent settlement workflow.
-- Customer order tracking page. **Requested for earlier by the developer on 2026-12-02 (D48, Q41 to Q43); phase and SMS approval (Q6) to be decided.**
+- Customer order tracking page. **Built 2026-12-02 (D49), ahead of Phase 2, without SMS:** the customer copies the link from the confirmation page. Sending it by SMS waits on Q6 and Q41 to Q43. Not built: manager "Copy tracking link" button in the portal (for orders made by phone).
 
 ## Phase 3: Payments and messaging
 - Online payment with M-Pesa through Daraja (after the paybill onboarding question is answered).

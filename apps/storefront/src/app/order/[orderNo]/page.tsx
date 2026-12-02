@@ -2,22 +2,36 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { WhatsAppButton } from '../../../components/WhatsAppButton';
+import { TrackingLink } from '../../../components/TrackingLink';
 import { copy } from '../../../lib/copy';
+import { isTrackingToken, trackingPath } from '../../../lib/tracking';
 
 export const metadata: Metadata = {
   title: copy.thanksHeading,
   robots: { index: false },
+  // The tracking token may be in the address (?t=), so send no Referer.
+  referrer: 'no-referrer',
 };
 
 // The page shows only the number from the address. There is no public order
-// lookup, because that would expose customer details.
+// lookup, because that would expose customer details. The tracking link is
+// built from the token in ?t= and never looked up here; a bad value is ignored.
 export default async function ConfirmationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orderNo: string }>;
+  searchParams: Promise<{ t?: string | string[] }>;
 }) {
   const { orderNo } = await params;
   if (!/^[A-Za-z0-9-]{4,40}$/.test(orderNo)) notFound();
+  const { t } = await searchParams;
+  const siteUrl = (
+    process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3001'
+  ).replace(/\/+$/, '');
+  const trackingUrl = isTrackingToken(t)
+    ? `${siteUrl}${trackingPath(t)}`
+    : null;
 
   return (
     <>
@@ -28,6 +42,7 @@ export default async function ConfirmationPage({
         <p>{copy.whatNext}</p>
         <p className="muted">{copy.keepNumber}</p>
       </div>
+      {trackingUrl ? <TrackingLink url={trackingUrl} /> : null}
       <WhatsAppButton message={`Hello, my order number is ${orderNo}.`} />
       <p>
         <Link href="/">{copy.backToShop}</Link>
