@@ -19,10 +19,11 @@ import { findTransition, type OrderStatusName } from './order-transitions.js';
 // checks the rule, changes the order and writes the history row in one
 // transaction.
 //
-// TODO(confirm): side effects are not built yet and belong here when they
-// are: manager and agent notifications, customer SMS on DISPATCHED, the
-// Google Sheet update, stock reservation and release (ROADMAP steps 7 to 9).
-// They will be queued in the outbox inside this transaction.
+// TODO(confirm): the customer SMS on DISPATCHED and the Google Sheet update
+// are not built yet and belong here when they are (ROADMAP step 9). The outbox
+// (src/outbox) is ready: call `OutboxService.enqueue(tx, ...)` inside the
+// transaction below. Which transitions enqueue, and what the sheet does on
+// reassignment, wait for Q5, Q6 and Q17.
 @Injectable()
 export class OrderStatusService {
   constructor(

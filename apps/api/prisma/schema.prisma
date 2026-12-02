@@ -103,6 +103,7 @@ model Order {
   payments      Payment[]
   stockMovements StockMovement[]
   notifications  Notification[]
+  outboxItems    OutboxItem[]
 
   @@index([status])
   @@index([countyId])
@@ -342,4 +343,43 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscriptions")
+}
+
+enum OutboxType {
+  SHEET_UPSERT_ORDER
+  SMS_DISPATCH
+}
+
+enum OutboxStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+// A side effect that must happen after an order change (docs/ARCHITECTURE.md
+// 4.4, AGENTS.md section 5). It is written in the same transaction as the
+// change; a worker in the API process does the external call afterwards, with
+// retries, so a failing Google Sheet or SMS provider never fails or rolls
+// back an order. Delivery is at least once: handlers must be idempotent.
+// `payload` never holds a customer's name, phone or address, and `lastError`
+// is kept short and free of personal data (AGENTS.md section 6).
+model OutboxItem {
+  id            String       @id @default(uuid())
+  type          OutboxType
+  payload       Json?
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now())
+  // A worker holds the row until this time. If it dies mid-call the lease
+  // expires and the row is picked up again.
+  lockedUntil   DateTime?
+  lastError     String?
+  orderId       String
+  createdAt     DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([orderId])
+  @@map("outbox_items")
 }

@@ -70,7 +70,9 @@ Roles are enforced with NestJS guards and checked against the database record, n
 3. **Unresponsive / Rescheduled**: status change, attempt counter, optional new date, sheet update.
 
 ### 4.4 Outbox processing
-Worker polls pending outbox rows, calls the external service, marks done or increments attempts with backoff, and marks failed after a limit. The dashboard shows failed items with a retry button. Handlers must be **idempotent** (for the sheet, find the row by Order ID and update rather than append again).
+Worker polls pending outbox rows, calls the external service, marks done or increments attempts with backoff, and marks failed after a limit. The dashboard shows failed items with a retry button.
+
+**Implemented (2026-12-01, `apps/api/src/outbox`, D43):** `OutboxItem` table, `OutboxService.enqueue(tx, ...)` (written in the caller's transaction), and a worker in the API process that polls every 5 seconds, takes up to 10 due items, claims each one (a lease of 60 s, and a match on the attempt count so two workers cannot both win it), runs the handler registered for its type (30 s limit) and marks it `DONE`. A failure schedules the next try 30 s, 1 min, 2 min ... (cap 1 hour) later; after 8 tries, or at once on a `PermanentOutboxError`, the item becomes `FAILED` with a short error text. `OutboxService.retry(id)` puts a failed item back. Delivery is at least once, so a handler can run twice and must be idempotent. Handlers register themselves with `OutboxService.register(handler)`; types with no handler are left alone, so the worker is idle today. Nothing enqueues yet: the sheet and SMS handlers wait for Q5, Q6 and Q17. The numbers are placeholders (Q38). Not built: the manager's failed-items list and retry button (API endpoint and portal). Handlers must be **idempotent** (for the sheet, find the row by Order ID and update rather than append again).
 
 ## 5. Cross-cutting concerns
 
