@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../app/auth.js';
+import { BrandLogo } from '../components/BrandLogo.js';
 import { ApiError } from '../lib/api.js';
 
 export function LoginPage() {
@@ -36,7 +37,9 @@ export function LoginPage() {
   return (
     <main className="login">
       <form className="card" onSubmit={(event) => void submit(event)}>
-        <h1>OADL</h1>
+        <h1 className="logo-heading">
+          <BrandLogo large />
+        </h1>
         <p className="muted">Sign in with your phone number and password.</p>
         <label>
           Phone number

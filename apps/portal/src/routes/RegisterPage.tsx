@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { BrandLogo } from '../components/BrandLogo.js';
 import { Turnstile } from '../components/Turnstile.js';
 import { api, ApiError } from '../lib/api.js';
 import { validateRegistration } from '../lib/registration.js';
@@ -88,6 +89,7 @@ export function RegisterPage() {
   return (
     <main className="login">
       <form className="card" onSubmit={(event) => void submit(event)}>
+        <BrandLogo large />
         <h1>Agent registration</h1>
         <p className="muted">
           Register with your name, phone number and a password. The manager

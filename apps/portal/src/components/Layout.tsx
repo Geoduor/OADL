@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../app/auth.js';
 import { useUnreadCount } from '../app/useUnreadCount.js';
 import { badgeText } from '../lib/notifications.js';
+import { BrandLogo } from './BrandLogo.js';
 
 export function Layout() {
   const { user, signOut } = useAuth();
@@ -9,7 +10,7 @@ export function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <strong className="brand">OADL</strong>
+        <BrandLogo />
         {user?.role === 'MANAGER' && (
           <nav className="nav" aria-label="Main">
             <NavLink to="/manager/orders">Orders</NavLink>
