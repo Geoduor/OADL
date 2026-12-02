@@ -59,7 +59,10 @@ Status: Draft v0.1, 2026-11-15. Items depending on open questions are tagged wit
 
 ## 3. Out of scope (Phase 1)
 
-Online payment (M-Pesa STK push or card), WhatsApp automated notifications, distance-based assignment, background Web Push when the app is closed, customer accounts, customer order tracking page, discounts, delivery fees (Q8), multi-language, native mobile apps, FastAPI services.
+Note (D49, 2026-12-02): the customer tracking page (order number and status only, no login) was moved earlier and is built; see `docs/OPEN_QUESTIONS.md`.
+
+
+Online payment (M-Pesa STK push or card), WhatsApp automated notifications, distance-based assignment, background Web Push when the app is closed, customer accounts, discounts, delivery fees (Q8), multi-language, native mobile apps, FastAPI services.
 
 ## 4. Non-functional requirements
 

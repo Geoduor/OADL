@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ApiError, submitOrder } from '../lib/api';
+import { isTrackingToken } from '../lib/tracking';
 import { copy } from '../lib/copy';
 import { formatKes } from '../lib/format';
 import { buildOrderPayload, newIdempotencyKey } from '../lib/order-payload';
@@ -73,7 +74,11 @@ export function OrderForm({
           search: window.location.search,
         }),
       );
-      router.push(`/order/${encodeURIComponent(order.orderNo)}`);
+      const token = order.trackingToken;
+      router.push(
+        `/order/${encodeURIComponent(order.orderNo)}` +
+          (isTrackingToken(token) ? `?t=${token}` : ''),
+      );
     } catch (caught) {
       setError(friendly(caught));
       // The token is single use, so ask for a new one.
