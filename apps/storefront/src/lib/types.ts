@@ -15,6 +15,12 @@ export interface Product {
   prices: Bundle[];
 }
 
+// What GET /track/:token sends: the order number and status only (Q43).
+export interface TrackedOrder {
+  orderNo: string;
+  status: string;
+}
+
 export interface County {
   id: string;
   name: string;
@@ -22,6 +28,8 @@ export interface County {
 
 export interface PlacedOrder {
   orderNo: string;
+  // Null only for orders made before tracking existed (D49).
+  trackingToken: string | null;
   status: string;
   totalKes: number;
   items: { productName: string; quantity: number; lineTotalKes: number }[];

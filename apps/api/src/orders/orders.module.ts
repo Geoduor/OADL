@@ -11,6 +11,7 @@ import { ManagerOrdersService } from './manager-orders.service.js';
 import { OrderStatusService } from './order-status.service.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersService } from './orders.service.js';
+import { TrackingController } from './tracking.controller.js';
 
 @Module({
   imports: [PrismaModule, TurnstileModule, StockModule, NotificationsModule],
@@ -18,6 +19,7 @@ import { OrdersService } from './orders.service.js';
     OrdersController,
     ManagerOrdersController,
     AgentOrdersController,
+    TrackingController,
   ],
   providers: [
     OrdersService,

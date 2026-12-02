@@ -75,6 +75,9 @@ model County {
 model Order {
   id             String      @id @default(uuid())
   orderNo        String      @unique
+  // The secret in the customer's tracking link (D49). Null for orders made
+  // before tracking existed.
+  trackingToken  String?     @unique
   idempotencyKey String?     @unique
   source         OrderSource @default(STOREFRONT)
   customerName   String

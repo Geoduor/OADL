@@ -1,4 +1,4 @@
-import type { County, PlacedOrder, Product } from './types';
+import type { County, PlacedOrder, Product, TrackedOrder } from './types';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -57,6 +57,22 @@ export function getProduct(slug: string): Promise<Product | null> {
 
 export async function getCounties(): Promise<County[]> {
   return (await read<County[]>('/counties', 3600)) ?? [];
+}
+
+// Customer tracking (D49). Never cached: the status changes and the token in
+// the address is a secret. Any miss (unknown, malformed) is null.
+export async function getTrackedOrder(
+  token: string,
+): Promise<TrackedOrder | null> {
+  const response = await fetch(
+    `${apiBase()}/track/${encodeURIComponent(token)}`,
+    { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' },
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new ApiError(response.status, `Request failed (${response.status})`);
+  }
+  return (await response.json()) as TrackedOrder;
 }
 
 // Browser call. No cookies are sent: the shop has no sign-in.
