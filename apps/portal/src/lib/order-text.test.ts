@@ -17,6 +17,7 @@ const base: ManagerOrderDetail = {
   assignedAgent: null,
   paidKes: 0,
   paymentMismatch: null,
+  trackingToken: null,
   source: 'STOREFRONT',
   notes: null,
   deliveredAt: null,

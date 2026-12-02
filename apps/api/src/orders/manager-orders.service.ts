@@ -22,6 +22,9 @@ const listSelect = {
 
 const detailSelect = {
   ...listSelect,
+  // The secret in the customer's tracking link (D49). Detail only, never the
+  // list, so the manager can copy the link for an order made by phone.
+  trackingToken: true,
   source: true,
   notes: true,
   deliveredAt: true,

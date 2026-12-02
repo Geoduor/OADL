@@ -67,6 +67,8 @@ export interface AgentView {
 }
 
 export interface ManagerOrderDetail extends ManagerOrderRow {
+  // Null for orders made before tracking existed (D49).
+  trackingToken: string | null;
   source: string;
   notes: string | null;
   deliveredAt: string | null;
