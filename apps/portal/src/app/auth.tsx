@@ -56,7 +56,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const now = Date.now();
       if (!shouldRecheck(lastChecked.current, now, !document.hidden)) return;
       lastChecked.current = now;
-      api<SessionUser>('/auth/me')
+      // The chain below turns every failure into a result, so it never rejects.
+      void api<SessionUser>('/auth/me')
         .then((me): SessionCheck => ({ kind: 'ok', me }))
         .catch((error: unknown): SessionCheck =>
           error instanceof ApiError && error.status === 401
