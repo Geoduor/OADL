@@ -73,7 +73,7 @@ Mark each as answered with a date when resolved.
 | Q15 | Policy for cancellations, returns and refused deliveries | Order lifecycle |
 | Q16 | Does the manager phone-confirm each order before assigning? (recommended to limit fake orders, not confirmed) **Answered 2026-11-19, see D21.** | Order flow |
 | Q17 | In the sheet, what should non-final statuses (Assigned, Dispatched) look like? Working assumption: leave the status cell blank, as today | Sheet sync |
-| Q18 | What does "OADL" stand for? Branding, logo and domain name | README, storefront |
+| Q18 | What does "OADL" stand for? Branding, logo and domain name. **Name, logo and domain answered (D44, D42) on 2026-12-01.** Still open: brand colours (the portal green `#14532d` is a placeholder) and whether the client has approved the logo as an app icon | README, storefront |
 | Q19 | Data retention period for customer data and registration obligations under Kenya's Data Protection Act (company to confirm) | Compliance |
 | Q20 | Should agents keep editing the sheet by hand after go-live? Recommended no (protected columns), because two writers cause drift | Sheet sync |
 | Q21 | DTO validation approach: `class-validator` or a Standard Schema library such as Zod (Nest's own guidance says both work; Zod could be shared by the storefront, portal and API). Decide before the first DTO **Answered 2026-11-19, see D19.** | API |
