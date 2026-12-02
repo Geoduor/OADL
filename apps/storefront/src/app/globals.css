@@ -39,6 +39,26 @@ body {
     sans-serif;
 }
 
+.site-header {
+  display: flex;
+}
+
+/* The logo is black artwork, so it sits on a white plate to stay readable on
+   the dark theme. The artwork itself is not changed. */
+.logo-plate {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+
+.logo-plate img {
+  display: block;
+  height: 72px;
+  width: auto;
+}
+
 .page {
   max-width: 520px;
   margin: 0 auto;
