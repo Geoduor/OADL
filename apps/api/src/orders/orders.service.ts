@@ -7,10 +7,12 @@ import type { ManagerCreateOrderInput } from './manager-create-order.schema.js';
 
 export type NewOrder = Omit<CreateOrderInput, 'turnstileToken'>;
 import { generateOrderNo } from './order-number.js';
+import { generateTrackingToken } from './tracking-token.js';
 
 // Only these fields go back to the customer. Never return a whole row.
 const publicOrderSelect = {
   orderNo: true,
+  trackingToken: true,
   status: true,
   totalKes: true,
   items: {
@@ -60,6 +62,7 @@ export class OrdersService {
         const order = await this.prisma.order.create({
           data: {
             orderNo: generateOrderNo(),
+            trackingToken: generateTrackingToken(),
             idempotencyKey: input.idempotencyKey,
             customerName: input.customerName,
             customerPhone: input.customerPhone,
@@ -140,6 +143,7 @@ export class OrdersService {
         const order = await this.prisma.order.create({
           data: {
             orderNo: generateOrderNo(),
+            trackingToken: generateTrackingToken(),
             idempotencyKey: input.idempotencyKey,
             source: 'MANAGER_CREATED',
             status: 'CONFIRMED',
@@ -259,8 +263,18 @@ export class OrdersService {
     });
   }
 
+  // For the public tracking page: the order number and status only (Q43).
+  // Orders made before tracking existed have no token and are not found.
+  findByTrackingToken(trackingToken: string) {
+    return this.prisma.order.findUnique({
+      where: { trackingToken },
+      select: { orderNo: true, status: true },
+    });
+  }
+
   private toResponse(order: {
     orderNo: string;
+    trackingToken: string | null;
     status: string;
     totalKes: number;
     items: {
@@ -271,6 +285,7 @@ export class OrdersService {
   }) {
     return {
       orderNo: order.orderNo,
+      trackingToken: order.trackingToken,
       status: order.status,
       totalKes: order.totalKes,
       items: order.items.map((item) => ({

@@ -10,6 +10,7 @@ import { assertLocalDatabase } from './support/local-database.js';
 
 type OrderJson = {
   orderNo: string;
+  trackingToken: string;
   status: string;
   totalKes: number;
   items: { productName: string; quantity: number; lineTotalKes: number }[];
@@ -128,6 +129,7 @@ describe('POST /orders (e2e)', () => {
       'orderNo',
       'status',
       'totalKes',
+      'trackingToken',
     ]);
 
     const saved = await prisma.order.findUnique({
@@ -232,5 +234,90 @@ describe('POST /orders (e2e)', () => {
       .post('/orders')
       .send(body({ idempotencyKey: undefined }))
       .expect(400);
+  });
+
+  describe('GET /track/:token', () => {
+    it('shows only the order number and status', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/orders')
+        .send(body())
+        .expect(201);
+      const order = created.body as OrderJson;
+      expect(order.trackingToken).toMatch(/^[A-Za-z0-9_-]{22}$/);
+
+      const response = await request(app.getHttpServer())
+        .get(`/track/${order.trackingToken}`)
+        .expect(200);
+      expect(response.body).toEqual({
+        orderNo: order.orderNo,
+        status: 'PLACED',
+      });
+      expect(response.headers['cache-control']).toContain('no-store');
+      const text = JSON.stringify(response.body);
+      expect(text).not.toContain('Test Customer');
+      expect(text).not.toContain('254700000000');
+      expect(text).not.toContain('Test estate');
+    });
+
+    it('reflects a status change', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/orders')
+        .send(body())
+        .expect(201);
+      const order = created.body as OrderJson;
+      // Test setup only: the real status change goes through OrderStatusService.
+      await prisma.order.update({
+        where: { orderNo: order.orderNo },
+        data: { status: 'CONFIRMED' },
+      });
+      const response = await request(app.getHttpServer())
+        .get(`/track/${order.trackingToken}`)
+        .expect(200);
+      expect((response.body as { status: string }).status).toBe('CONFIRMED');
+    });
+
+    it('returns the same token when the same idempotency key is sent twice', async () => {
+      const payload = body();
+      const first = await request(app.getHttpServer())
+        .post('/orders')
+        .send(payload)
+        .expect(201);
+      const second = await request(app.getHttpServer())
+        .post('/orders')
+        .send(payload);
+      expect((second.body as OrderJson).trackingToken).toBe(
+        (first.body as OrderJson).trackingToken,
+      );
+    });
+
+    it('answers 404 for an unknown token, a badly formed token and an order number', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/orders')
+        .send(body())
+        .expect(201);
+      const order = created.body as OrderJson;
+      await request(app.getHttpServer())
+        .get(`/track/${'A'.repeat(22)}`)
+        .expect(404);
+      await request(app.getHttpServer()).get('/track/short').expect(404);
+      await request(app.getHttpServer())
+        .get(`/track/${order.orderNo}`)
+        .expect(404);
+    });
+
+    it('does not find an order made before tracking existed', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/orders')
+        .send(body())
+        .expect(201);
+      const order = created.body as OrderJson;
+      await prisma.order.update({
+        where: { orderNo: order.orderNo },
+        data: { trackingToken: null },
+      });
+      await request(app.getHttpServer())
+        .get(`/track/${order.trackingToken}`)
+        .expect(404);
+    });
   });
 });
