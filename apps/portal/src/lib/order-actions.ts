@@ -91,7 +91,7 @@ export function actionsFor(status: OrderStatus): ManagerAction[] {
 // that has no agent yet.
 export function canAutoAssign(order: {
   status: string;
-  assignedAgent: unknown | null;
+  assignedAgent: unknown;
 }): boolean {
   return order.status === 'CONFIRMED' && !order.assignedAgent;
 }
