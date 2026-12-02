@@ -13,6 +13,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: copy.siteTitle,
   description: copy.siteDescription,
+  // Link previews (Facebook): the image comes from opengraph-image.png in this
+  // folder. Product pages set their own title, description and image.
+  openGraph: {
+    type: 'website',
+    siteName: 'OADL',
+    title: copy.siteTitle,
+    description: copy.siteDescription,
+    url: '/',
+    locale: 'en_KE',
+  },
 };
 
 export const viewport: Viewport = {
