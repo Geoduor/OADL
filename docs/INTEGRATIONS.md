@@ -8,9 +8,11 @@ Status: Draft v0.1, 2026-11-15. **Rule:** before implementing any integration be
 
 | Tab title | `sheetId` |
 |---|---|
-| `JEOFREY -NAIROBI` | 0 |
-| `ANDY COLE-COAST` | 237653016 |
-| `BRAMUEL -KSM & OTHERS` | 1797378097 |
+| Tab A: an agent's name plus `-NAIROBI` | 0 |
+| Tab B: an agent's name plus `-COAST` | 237653016 |
+| Tab C: an agent's name plus `-KSM & OTHERS` | 1797378097 |
+
+(The real tab titles start with the agent's own name. Names are left out of this public repository on purpose; read them from the sheet itself.)
 
 Tabs are linked to agents by **`sheetId`** (`Agent.sheetTabId`), never by title.
 
