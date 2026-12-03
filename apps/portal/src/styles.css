@@ -153,6 +153,21 @@ button {
   flex-wrap: wrap;
 }
 
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.title-group h1 {
+  margin: 0;
+}
+
+.order-head {
+  margin-bottom: 0.8rem;
+}
+
 .inline {
   display: flex;
   align-items: center;
