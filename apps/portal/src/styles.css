@@ -1,30 +1,16 @@
 :root {
-  --bg: #f6f7f5;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --text: #1c1f1d;
-  --muted: #5d6660;
-  --line: #dfe3df;
-  --brand: #14532d;
+  --text: #000000;
+  --muted: #595959;
+  --line: #dcdcdc;
+  --brand: #000000;
   --brand-text: #ffffff;
   --danger: #b42318;
   --warn: #92400e;
   --warn-bg: #fef3c7;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121513;
-    --surface: #1b1f1c;
-    --text: #eceeed;
-    --muted: #9aa39d;
-    --line: #2d332f;
-    --brand: #4ade80;
-    --brand-text: #052e16;
-    --danger: #f97066;
-    --warn: #fcd34d;
-    --warn-bg: #3b2f0a;
-  }
+  color-scheme: light;
+  accent-color: var(--brand);
 }
 
 * {
@@ -111,21 +97,12 @@ button {
   display: inline-flex;
   align-self: start;
   justify-self: start;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 2px 6px;
 }
 
 .logo-plate img {
   display: block;
   height: 30px;
   width: auto;
-}
-
-.logo-plate.large {
-  padding: 6px 12px;
-  border-radius: 10px;
 }
 
 .logo-plate.large img {
@@ -410,8 +387,9 @@ a {
 }
 
 .notice {
-  background: #bbf7d0;
-  color: #14532d;
+  background: #f2f2f2;
+  color: var(--text);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.6rem 0.9rem;
 }
@@ -453,8 +431,8 @@ fieldset.field {
   cursor: pointer;
 }
 .chip.active {
-  background: #1f6f43;
-  border-color: #1f6f43;
+  background: var(--brand);
+  border-color: var(--brand);
   color: #fff;
 }
 .filters {
@@ -484,7 +462,7 @@ fieldset.field {
   padding: 0 0.35rem;
   border-radius: 999px;
   background: var(--brand);
-  color: #fff;
+  color: var(--brand-text);
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
