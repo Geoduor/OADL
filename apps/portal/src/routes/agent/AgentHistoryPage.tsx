@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
+import { friendlyError } from '../../lib/errors.js';
 import { formatKes, formatNairobi } from '../../lib/format.js';
 import type { AgentHistory, HistoryRange } from '../../lib/types.js';
 
@@ -16,25 +17,30 @@ export function AgentHistoryPage() {
   const [range, setRange] = useState<HistoryRange>('week');
   const [data, setData] = useState<AgentHistory | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let current = true;
+    setData(null);
+    setError(null);
     api<AgentHistory>(`/agent/history?range=${range}`)
       .then((result) => {
-        if (current) {
+        if (!current) return;
+        if (result && Array.isArray(result.deliveries)) {
           setData(result);
-          setError(null);
+        } else {
+          setError(friendlyError(null));
         }
       })
       .catch((caught: unknown) => {
         if (current) {
-          setError(caught instanceof Error ? caught.message : 'Could not load');
+          setError(friendlyError(caught));
         }
       });
     return () => {
       current = false;
     };
-  }, [range]);
+  }, [range, reloadKey]);
 
   return (
     <section>
@@ -53,11 +59,18 @@ export function AgentHistoryPage() {
         ))}
       </div>
       {error && (
-        <p className="error" role="alert">
-          {error}
+        <div className="error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+      {!data && !error && (
+        <p className="status" role="status">
+          Loading…
         </p>
       )}
-      {!data && !error && <p className="status">Loading…</p>}
       {data && (
         <>
           <p>
