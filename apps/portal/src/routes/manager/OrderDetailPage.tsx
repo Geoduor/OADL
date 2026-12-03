@@ -180,19 +180,31 @@ export function OrderDetailPage() {
       <p>
         <Link to="/manager/orders">← All orders</Link>
       </p>
-      <div className="row">
-        <h1>{order.orderNo}</h1>
-        <span className={`badge ${order.status.toLowerCase()}`}>
-          {order.status}
-        </span>
-        <button type="button" onClick={() => void copyDetails()}>
-          {copied ? 'Copied' : 'Copy order details'}
-        </button>
-        {trackingUrl && (
-          <button type="button" onClick={() => void copyTracking()}>
-            {copiedLink ? 'Copied' : 'Copy tracking link'}
+      <div className="row order-head">
+        <div className="title-group">
+          <h1>{order.orderNo}</h1>
+          <span className={`badge ${order.status.toLowerCase()}`}>
+            {order.status}
+          </span>
+        </div>
+        <div className="actions wrap">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void copyDetails()}
+          >
+            {copied ? 'Copied' : 'Copy order details'}
           </button>
-        )}
+          {trackingUrl && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => void copyTracking()}
+            >
+              {copiedLink ? 'Copied' : 'Copy tracking link'}
+            </button>
+          )}
+        </div>
       </div>
       {error && (
         <p className="error" role="alert">
@@ -266,6 +278,7 @@ export function OrderDetailPage() {
           {canAutoAssign(order) && (
             <button
               type="button"
+              className="primary"
               disabled={busy}
               onClick={() => void autoAssign()}
             >
