@@ -1,26 +1,14 @@
 :root {
-  --bg: #f6f7f5;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --text: #1c1f1d;
-  --muted: #5d6660;
-  --line: #dfe3df;
-  --brand: #14532d;
+  --text: #000000;
+  --muted: #595959;
+  --line: #dcdcdc;
+  --brand: #000000;
   --brand-text: #ffffff;
   --danger: #b42318;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121513;
-    --surface: #1b1f1c;
-    --text: #eceeed;
-    --muted: #9aa39d;
-    --line: #2d332f;
-    --brand: #4ade80;
-    --brand-text: #052e16;
-    --danger: #f97066;
-  }
+  color-scheme: light;
+  accent-color: var(--brand);
 }
 
 * {
@@ -43,14 +31,10 @@ body {
   display: flex;
 }
 
-/* The logo is black artwork, so it sits on a white plate to stay readable on
-   the dark theme. The artwork itself is not changed. */
+/* The logo is black artwork on white, and the page is white, so it blends in
+   with no plate. The artwork itself is not changed. The class name stays. */
 .logo-plate {
   display: inline-flex;
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 6px 12px;
 }
 
 .logo-plate img {
