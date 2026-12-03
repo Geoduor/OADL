@@ -67,6 +67,20 @@ Tested by actually deploying (frankfurt, all paid): `oadl-db-staging` (Postgres 
 - **Live on 2026-11-29 (staging data):** Cloudflare zone Active (SSL/TLS Full), Render shows both custom domains verified with certificates issued. `https://oadl.co.ke` (storefront, `www` redirects to it) and `https://app.oadl.co.ke` (portal) load. Real Turnstile widget created in Cloudflare with hostnames `oadl.co.ke`, `app.oadl.co.ke` and the two `onrender.com` staging addresses; site key set on storefront and portal, secret on the API (order of change: site keys first, secret last). `CORS_ORIGINS` lists the two custom origins and the two staging origins; `NEXT_PUBLIC_SITE_URL` is one address only (a comma list broke the storefront build with `ERR_INVALID_URL`).
 - **Still to do after Cloudflare shows Active and Render verifies:** update `CORS_ORIGINS` and the storefront's API and site addresses (`NEXT_PUBLIC_*`, redeploy), real Turnstile keys and hostnames, `TRUST_PROXY` test, phone-alert test on a real phone, then remove the database's `0.0.0.0/0` inbound rule.
 
+## Releasing a change: checklist (tested 2026-12-03)
+
+Render builds from `main`. Branch `main` is protected (`protect-main` ruleset): changes arrive only through a pull request whose two CI checks pass (`.github/workflows/ci.yml`).
+
+1. **Merge the pull request** on GitHub once both checks are green.
+2. **API first** (it owns the database): Render, `oadl-api-staging`, Deploys. Check the live commit is the merge commit (auto-deploy may already have done it); otherwise Manual Deploy, Deploy latest commit. In the log, Pre-Deploy (`prisma migrate deploy`) lists any new migration, or says "No pending migrations to apply" when an earlier deploy already applied them. Finish at "Your service is live".
+3. **Check the API:** `https://oadl-api-staging.onrender.com/health` answers `{"status":"ok"}`. For a new route, open it and compare with the expected answer (for tracking: `/track/abcdefghijklmnopqrstuv` answers `{"message":"Order not found",...,"statusCode":404}`; "Cannot GET" would mean old code).
+4. **Storefront** (`oadl-storefront-staging`) and **portal** (`oadl-portal-staging`): same commit under Deploys. `NEXT_PUBLIC_*` and `VITE_*` values are fixed at build time, so after changing one, Manual Deploy that service.
+5. **Try it on the live site** with one fake order (fake name, own phone) and cancel it afterwards.
+
+Migrations only add things so far; read each new migration before deploying and ask before any that deletes data (`AGENTS.md` section 9). A failed deploy leaves the previous version running. The database has point-in-time recovery on the paid plan (see above).
+
+**Customer tracking link, tested live 2026-12-03 (D49):** order placed on `oadl.co.ke`; the confirmation page showed the link, a Copy button and the keep-private note; the tracking page showed only the order number and "We have received your order."; in the manager portal the order page showed "Copy tracking link"; after Confirm the tracking page said "Your order is confirmed."; after Cancel it said "This order was cancelled." Not yet tested: a real phone, Facebook's in-app browser, the Dispatched and Delivered wording.
+
 ## Before go-live (blocking items)
 
 0a. **Manager account and sessions:** there is no default account. Create the one manager (D23) once per environment with `MANAGER_NAME`, `MANAGER_PHONE` and `MANAGER_PASSWORD` set for that command only, then `pnpm --filter api create-manager`; it refuses to run if a manager exists. Set `CORS_ORIGINS` to the portal origin(s). Sessions live in PostgreSQL (the package refuses in-memory sessions in production). The `__Host-sid` cookie needs HTTPS and the API and portal on the same parent domain (D30, Q31 open).
