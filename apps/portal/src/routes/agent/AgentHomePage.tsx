@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatKes } from '../../lib/format.js';
+import { friendlyError } from '../../lib/errors.js';
 import type { AgentOverview, StockRow } from '../../lib/types.js';
 
 // Agent: today at a glance. Cash collected is what the agent recorded at
@@ -11,29 +12,47 @@ export function AgentHomePage() {
   const [stock, setStock] = useState<StockRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+    const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
+    let ignore = false;
+    setError(null);
     Promise.all([
       api<AgentOverview>('/agent/overview'),
       api<StockRow[]>('/agent/stock'),
     ])
       .then(([o, s]) => {
-        setOverview(o);
-        setStock(s);
+        if (ignore) return;
+        if (o && Array.isArray(s)) {
+          setOverview(o);
+          setStock(s);
+        } else {
+          setError(friendlyError(null));
+        }
       })
-      .catch((caught: unknown) =>
-        setError(caught instanceof Error ? caught.message : 'Could not load'),
-      );
-  }, []);
-
+      .catch((caught: unknown) => {
+        if (!ignore) setError(friendlyError(caught));
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
   return (
     <section>
       <h1>Today</h1>
-      {error && (
-        <p className="error" role="alert">
-          {error}
+            {error && (
+        <div className="error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+      {!overview && !error && (
+        <p className="status" role="status">
+          Loading…
         </p>
       )}
-      {!overview && !error && <p className="status">Loading…</p>}
       {overview && (
         <>
           <div className="grid2">
