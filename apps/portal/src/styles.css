@@ -423,6 +423,23 @@ fieldset.field {
   .who {
     display: none;
   }
+  /* The bar is wider than a phone: logo, Alerts and Sign out on the first line,
+     the page links on a second line (they scroll sideways if still too wide). */
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .nav {
+    order: 3;
+    flex: 1 0 100%;
+    gap: 1.25rem;
+    overflow-x: auto;
+  }
+  .nav a,
+  .bell,
+  .topbar .link {
+    padding: 0.5rem 0;
+  }
   .primary,
   .secondary {
     padding: 0.85rem 1rem;
