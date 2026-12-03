@@ -423,23 +423,27 @@ fieldset.field {
   .who {
     display: none;
   }
+
   /* The bar is wider than a phone: logo, Alerts and Sign out on the first line,
      the page links on a second line (they scroll sideways if still too wide). */
   .topbar {
     flex-wrap: wrap;
     gap: 0.25rem 1rem;
   }
+
   .nav {
     order: 3;
     flex: 1 0 100%;
     gap: 1.25rem;
     overflow-x: auto;
   }
+
   .nav a,
   .bell,
   .topbar .link {
     padding: 0.5rem 0;
   }
+
   .primary,
   .secondary {
     padding: 0.85rem 1rem;
@@ -453,6 +457,7 @@ fieldset.field {
   gap: 0.5rem;
   margin: 0.5rem 0 1rem;
 }
+
 .chip {
   padding: 0.4rem 0.8rem;
   border: 1px solid #c9ccd1;
@@ -462,14 +467,17 @@ fieldset.field {
   font: inherit;
   cursor: pointer;
 }
+
 .chip.active {
   background: var(--brand);
   border-color: var(--brand);
   color: #fff;
 }
+
 .filters {
   margin-bottom: 1rem;
 }
+
 .big {
   margin: 0;
   font-size: 1.75rem;
@@ -516,4 +524,45 @@ fieldset.field {
 .notification.unread {
   border-left: 4px solid var(--brand);
   font-weight: 600;
+}
+
+/* Accessibility pass (F1): visible focus, tap size, outdoor contrast */
+
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Darker borders so fields and chips are visible in bright light */
+input,
+select,
+.chip {
+  border-color: #767676;
+}
+
+/* Load and action errors: not colour alone, and a styled retry button */
+div.error {
+  border-left: 4px solid var(--danger);
+  padding-left: 0.75rem;
+}
+
+.error p {
+  margin: 0 0 0.5rem;
+}
+
+.error button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+}
+
+/* Thumb-sized tap targets */
+.primary,
+.secondary,
+.chip,
+.error button,
+.actions .link {
+  min-height: 44px;
 }
