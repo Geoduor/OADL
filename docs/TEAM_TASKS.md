@@ -50,6 +50,6 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 - Real product copy and images: Q14.
 - Content-Security-Policy for the storefront and portal: needs a design decision first.
 
-## No CI yet
+## CI
 
-The repository has no automated checks. Until one exists, Geofry relies on the results each person pastes into the PR. A GitHub Actions workflow for lint, typecheck and unit tests can be added later (end-to-end tests need a PostgreSQL service).
+`.github/workflows/ci.yml` (added 2026-12-03) runs on every pull request and every push to `main`: lint, typecheck and unit tests, and the API end-to-end tests against a temporary PostgreSQL 18 with fake data. **UNTESTED until it has run once on GitHub.** Keep pasting your local results in the PR as well. Once the checks have passed on a PR, Geofry can make them required in the `main` ruleset (Require status checks: `Lint, typecheck, unit tests` and `API end-to-end tests`).
