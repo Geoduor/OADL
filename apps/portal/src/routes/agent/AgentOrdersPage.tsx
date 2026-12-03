@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatKes } from '../../lib/format.js';
+import { friendlyError } from '../../lib/errors.js';
 import {
   countByStatus,
   filterAgentOrders,
@@ -27,13 +28,24 @@ export function AgentOrdersPage() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<OrderFilters>(NO_FILTERS);
 
-  useEffect(() => {
-    api<AgentOrder[]>('/agent/orders')
-      .then(setOrders)
-      .catch((caught: unknown) =>
-        setError(caught instanceof Error ? caught.message : 'Could not load'),
-      );
-  }, []);
+ const [reloadKey, setReloadKey] = useState(0);
+
+useEffect(() => {
+  let ignore = false;
+  setError(null);
+  api<AgentOrder[]>('/agent/orders')
+    .then((data) => {
+      if (ignore) return;
+      if (Array.isArray(data)) setOrders(data);
+      else setError(friendlyError(null));
+    })
+    .catch((caught: unknown) => {
+      if (!ignore) setError(friendlyError(caught));
+    });
+  return () => {
+    ignore = true;
+  };
+}, [reloadKey]);
 
   const counts = countByStatus(orders ?? []);
   const shown = orders ? filterAgentOrders(orders, filters) : [];
@@ -43,11 +55,18 @@ export function AgentOrdersPage() {
       <h1>My orders</h1>
       {notice && <p className="notice">{notice}</p>}
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {!orders && !error && <p className="status">Loading…</p>}
+  <div className="error" role="alert">
+    <p>{error}</p>
+    <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
+      Try again
+    </button>
+  </div>
+)}
+{!orders && !error && (
+  <p className="status" role="status">
+    Loading…
+  </p>
+)}
       {orders && orders.length > 0 && (
         <div className="filters">
           <div className="chips" role="group" aria-label="Status">
