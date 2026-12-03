@@ -1,0 +1,78 @@
+# Checks every pull request and every push to main: lint, typecheck, unit tests,
+# and the API end-to-end tests against a throwaway PostgreSQL.
+# No secrets are used. The database exists only for the length of the run and
+# holds fake test data. Action versions were read from each action's README on
+# 2026-12-03 (see the PR). UNTESTED until it has run once on GitHub.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The generated Prisma client is not committed; lint and typecheck need it.
+      - run: pnpm --filter api prisma:generate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  e2e:
+    name: API end-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: oadl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The e2e tests refuse any database that is not on localhost.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/oadl_test?schema=public
+      # Cloudflare's public always-pass test secret (README). The tests replace
+      # the real Turnstile check anyway.
+      CAPTCHA_SECRET: 1x0000000000000000000000000000000AA
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api prisma:generate
+      - name: Create tables and seed data
+        working-directory: apps/api
+        run: |
+          pnpm exec prisma migrate deploy
+          pnpm exec prisma db seed
+      - run: pnpm --filter api test:e2e
