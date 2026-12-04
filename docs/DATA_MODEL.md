@@ -15,7 +15,7 @@ Implemented in Prisma: `Product` and `ProductPrice` (migration `add_products`, 2
 `email` is nullable and unique when present; it is not used to sign in yet. In Phase 1 staff sign in with the phone number (D24).
 
 ### Agent
-Implemented (migration `add_agents`) except `sheetTabId`, which comes with the Sheets sync. `id`, `userId` (1:1 with a User of role AGENT), `displayName`, `active` (whether the agent receives assignments; separate from the account `status`), `sheetTabId` (the numeric Google `sheetId` of the agent's tab, **not** the tab title, because titles contain irregular text such as `JEOFREY -NAIROBI`).
+Implemented (migration `add_agents`) except `sheetTabId`, which comes with the Sheets sync. `id`, `userId` (1:1 with a User of role AGENT), `displayName`, `active` (whether the agent receives assignments; separate from the account `status`), `sheetTabId` (the numeric Google `sheetId` of the agent's tab, **not** the tab title, because titles contain irregular text such as an agent's name followed by `-NAIROBI`).
 Verified sheet tab IDs on 2026-11-15: `0`, `237653016`, `1797378097` (assignment to agents to be confirmed, Q4).
 
 ### County
