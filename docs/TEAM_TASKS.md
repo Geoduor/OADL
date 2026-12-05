@@ -36,7 +36,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 | ID | Task | Status |
 |---|---|---|
 | G1 | Review and merge every PR; invite the team with **Write** access; turn on branch protection for `main` | Todo |
-| G2 | Production-only checks: run the real backup restore, the `TRUST_PROXY` two-phone test, the Facebook in-app test order (and cancel it), remove the database `0.0.0.0/0` inbound rule | Todo |
+| G2 | Production-only checks: run the real backup restore, the `TRUST_PROXY` two-phone test, the Facebook in-app test order (and cancel it) (the database inbound rule was removed on 2026-12-05) | Todo |
 | G3 | Client answers: Q1, Q5, Q17 (Google Sheet), Q6 (SMS), Q14 (product copy), Q32 to Q37 | Waiting on the client |
 | G4 | Decide whether to add `packages/shared` (a new top-level package, `AGENTS.md` §9) | Todo |
 
