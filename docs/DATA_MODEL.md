@@ -11,7 +11,7 @@ Implemented in Prisma: `Product` and `ProductPrice` (migration `add_products`, 2
 ## Entities
 
 ### User
-`id`, `name`, `email` (nullable), `phone` (required and unique in Phase 1, E.164), `passwordHash`, `role` (`MANAGER` | `AGENT`), `status` (`PENDING` | `ACTIVE` | `DISABLED`; a self-registered agent starts `PENDING` until the manager approves, D26; only `ACTIVE` users can sign in), `createdAt`.
+`id`, `name`, `email` (nullable), `phone` (required and unique in Phase 1, E.164), `passwordHash`, `role` (`MANAGER` | `AGENT`), `status` (`PENDING` | `ACTIVE` | `DISABLED`; a self-registered agent starts `PENDING` until the manager approves, D26; only `ACTIVE` users can sign in), `createdAt`, `failedLoginCount` (wrong passwords in a row) and `lockedUntil` (nullable; the end of a sign-in pause, D50).
 `email` is nullable and unique when present; it is not used to sign in yet. In Phase 1 staff sign in with the phone number (D24).
 
 ### Agent

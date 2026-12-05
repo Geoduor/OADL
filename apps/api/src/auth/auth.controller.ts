@@ -11,8 +11,8 @@ import {
 } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 
-// TODO(confirm): the limits are starting points. There is no per-account
-// lockout yet; the IP limit and the hasher's cost are the brake on guessing.
+// TODO(confirm): the limits are starting points. Guessing is slowed by the IP
+// limit, the hasher's cost and the per-account lockout (D50, login-lockout.ts).
 @Controller('auth')
 export class AuthController {
   constructor(
