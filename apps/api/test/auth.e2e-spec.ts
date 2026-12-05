@@ -7,6 +7,7 @@ import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
+import { MAX_FAILED_LOGINS } from '../src/auth/login-lockout.js';
 
 // Test phones are in a block no real customer uses; the rows are deleted
 // afterwards. Passwords are throwaway test strings.
@@ -239,5 +240,83 @@ describe('Authentication (e2e)', () => {
       .get('/auth/me')
       .set('Cookie', agentCookie)
       .expect(200);
+  });
+  describe('login lockout (D50)', () => {
+    async function wrongPasswords(phone: string, times: number) {
+      for (let i = 0; i < times; i++) {
+        await login(phone, 'not-the-password').expect(401);
+      }
+    }
+
+    it('pauses an account after too many wrong passwords, even for the right one', async () => {
+      const phone = newPhone(40);
+      const other = newPhone(41);
+      await makeUser(phone, {});
+      await makeUser(other, {});
+
+      await wrongPasswords(phone, MAX_FAILED_LOGINS);
+
+      const paused = await login(phone).expect(429);
+      expect(paused.body.message).toMatch(/Try again in \d+ min/);
+      const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.lockedUntil).not.toBeNull();
+      // Another account is not affected.
+      await login(other).expect(200);
+    });
+
+    it('does not pause before the limit, and a correct password resets the count', async () => {
+      const phone = newPhone(42);
+      await makeUser(phone, {});
+
+      await wrongPasswords(phone, MAX_FAILED_LOGINS - 1);
+      await login(phone).expect(200);
+      const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.failedLoginCount).toBe(0);
+      expect(row.lockedUntil).toBeNull();
+
+      // The count started again from zero: another run of wrong passwords
+      // below the limit still does not pause the account.
+      await wrongPasswords(phone, MAX_FAILED_LOGINS - 1);
+      await login(phone).expect(200);
+    });
+
+    it('lets the account in again when the pause has ended', async () => {
+      const phone = newPhone(43);
+      await makeUser(phone, {});
+      await wrongPasswords(phone, MAX_FAILED_LOGINS);
+      await login(phone).expect(429);
+
+      await prisma.user.update({
+        where: { phone },
+        data: { lockedUntil: new Date(Date.now() - 1000) },
+      });
+      await login(phone).expect(200);
+      const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.failedLoginCount).toBe(0);
+      expect(row.lockedUntil).toBeNull();
+    });
+
+    it('pauses again after a single wrong password once a pause has ended', async () => {
+      const phone = newPhone(44);
+      await makeUser(phone, {});
+      await wrongPasswords(phone, MAX_FAILED_LOGINS);
+      await prisma.user.update({
+        where: { phone },
+        data: { lockedUntil: new Date(Date.now() - 1000) },
+      });
+
+      await login(phone, 'not-the-password').expect(401);
+      await login(phone).expect(429);
+    });
+
+    it('counts wrong passwords for a pending account without revealing its status', async () => {
+      const phone = newPhone(45);
+      await makeUser(phone, { status: 'PENDING' });
+      const wrong = await login(phone, 'not-the-password').expect(401);
+      const unknown = await login(newPhone(46)).expect(401);
+      expect(wrong.body).toEqual(unknown.body);
+      const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.failedLoginCount).toBe(1);
+    });
   });
 });
