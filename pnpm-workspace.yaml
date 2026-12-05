@@ -5,3 +5,11 @@ allowBuilds:
   '@prisma/engines': true
   esbuild: true
   prisma: true
+# Security overrides (pnpm audit, 2026-12-05). cross-spawn and effect arrive
+# only through the Prisma CLI's tooling; minimatch only through the Nest CLI
+# (build time). Remove when a pinned Prisma release
+# pulls in the patched versions itself. https://pnpm.io/settings/dependency-resolution
+overrides:
+  "cross-spawn": "^7.1.1"
+  "effect": "^3.22.1"
+  "minimatch@>=11.0.0 <11.0.8": "^11.0.8"
