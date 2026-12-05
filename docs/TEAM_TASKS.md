@@ -48,7 +48,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 - Manager reports beyond payments, agent earnings, tracking link, ratings: Q32 to Q36 are open, and several are Phase 2.
 - App icons: need the company logo (Q18).
 - Real product copy and images: Q14.
-- Content-Security-Policy for the storefront and portal: needs a design decision first.
+- Content-Security-Policy: storefront sends it as Report-Only (see `docs/DEPLOYMENT.md` 0b); enforcing it and a portal policy remain.
 
 ## CI
 
