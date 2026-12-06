@@ -225,6 +225,22 @@ describe('Auto-assign (e2e)', () => {
     expect(res.body.assignedAgent.userId).not.toBe(off.userId);
   });
 
+  it('never picks an agent from another county, even one with stock and no orders', async () => {
+    const county = await makeCounty();
+    const other = await makeCounty();
+    await makeAgent([other], { stock: 10 });
+    const order = await makeOrder(county);
+
+    const res = await autoAssign(order).expect(409);
+    expect(res.body).toMatchObject({
+      code: 'NO_AGENT_AVAILABLE',
+      reason: 'NO_COVERAGE',
+    });
+    const row = await prisma.order.findUniqueOrThrow({ where: { id: order } });
+    expect(row.status).toBe('CONFIRMED');
+    expect(row.assignedAgentId).toBeNull();
+  });
+
   it('leaves the order unassigned when nobody covers the county', async () => {
     const county = await makeCounty();
     const order = await makeOrder(county);
