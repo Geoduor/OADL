@@ -2,8 +2,9 @@
 // rules"). Pure: no database, so it is easy to test. Anything not listed
 // here is rejected.
 //
-// DELIVERED records the payment in the same transaction (D34). The stock
-// deduction it also requires is not built yet (ROADMAP step 7).
+// DELIVERED records the payment and deducts the agent's stock in the same
+// transaction (D34, D35); that work is done in OrderStatusService.change, not
+// here.
 
 export type OrderStatusName =
   | 'PLACED'

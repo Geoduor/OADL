@@ -139,8 +139,10 @@ export class OrderStatusService {
         });
       }
       overridden = shortfalls.length > 0;
-      // TODO(confirm): D8 auto-assign (county, stock, fewest open orders) is
-      // not built. Manual assignment does not check county coverage.
+      // TODO(confirm): manual assignment checks stock (above) but not county
+      // coverage: the manager may pick any active agent. Auto-assign (D8,
+      // auto-assign.service.ts) does check coverage. Should manual assignment
+      // warn when the agent does not cover the order's county?
     }
     if (rule.clearsAgent) {
       newAgentId = null;
