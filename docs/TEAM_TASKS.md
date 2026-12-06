@@ -19,7 +19,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 |---|---|---|---|
 | B1 | Acceptance-criteria coverage map (`docs/REQUIREMENTS.md` §5) and tests for the gaps | `test/acceptance-coverage` | Todo |
 | B2 | Unit-test audit for state machine, pricing, assignment and stock, and tests for the gaps | `test/unit-gaps` | Todo |
-| B3 | Backup and restore rehearsal runbook, using a local database and fake data | `docs/backup-restore-runbook` | Todo |
+| B3 | Backup and restore rehearsal runbook, using a local database and fake data | `docs/backup-restore-runbook` | In review |
 | B4 | `TRUST_PROXY` and client-IP behaviour: research, local tests and a staging test procedure | `test/trust-proxy` | Todo |
 
 ## Yego (documentation)
