@@ -17,6 +17,7 @@ export function Layout() {
             <NavLink to="/manager/agents">Agents</NavLink>
             <NavLink to="/manager/stock">Stock</NavLink>
             <NavLink to="/manager/payments">Payments</NavLink>
+            <NavLink to="/manager/sync">Sync</NavLink>
           </nav>
         )}
         {user?.role === 'AGENT' && (
