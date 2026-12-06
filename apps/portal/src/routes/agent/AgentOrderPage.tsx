@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../../lib/api.js';
 import { agentActionsFor, type AgentAction } from '../../lib/agent-actions.js';
+import { friendlyActionError, friendlyError } from '../../lib/errors.js';
 import { formatKes } from '../../lib/format.js';
 import type { AgentOrder } from '../../lib/types.js';
 
@@ -14,7 +15,9 @@ export function AgentOrderPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [order, setOrder] = useState<AgentOrder | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [action, setAction] = useState<AgentAction | null>(null);
   const [date, setDate] = useState('');
   const [reason, setReason] = useState('');
@@ -23,16 +26,26 @@ export function AgentOrderPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let ignore = false;
+    setOrder(null);
+    setLoadError(null);
     api<AgentOrder>(`/agent/orders/${id}`)
-      .then(setOrder)
-      .catch((caught: unknown) =>
-        setError(caught instanceof Error ? caught.message : 'Could not load'),
-      );
-  }, [id]);
+      .then((data) => {
+        if (ignore) return;
+        if (data && Array.isArray(data.items)) setOrder(data);
+        else setLoadError(friendlyError(null));
+      })
+      .catch((caught: unknown) => {
+        if (!ignore) setLoadError(friendlyError(caught));
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [id, reloadKey]);
 
   function choose(next: AgentAction) {
     setAction(next);
-    setError(null);
+    setActionError(null);
     setDate('');
     setReason('');
     setMethod('CASH');
@@ -42,7 +55,7 @@ export function AgentOrderPage() {
   async function submit() {
     if (!action || !order) return;
     setBusy(true);
-    setError(null);
+    setActionError(null);
     try {
       const body = {
         to: action.to,
@@ -66,24 +79,27 @@ export function AgentOrderPage() {
       setOrder(result as AgentOrder);
       setAction(null);
     } catch (caught) {
-      setError(
-        caught instanceof Error ? caught.message : 'Something went wrong',
-      );
+      setActionError(friendlyActionError(caught));
     } finally {
       setBusy(false);
     }
   }
 
   if (!order) {
-    return error ? (
+    return loadError ? (
       <>
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <div className="error" role="alert">
+          <p>{loadError}</p>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
         <Link to="/agent">← My orders</Link>
       </>
     ) : (
-      <p className="status">Loading…</p>
+      <p className="status" role="status">
+        Loading…
+      </p>
     );
   }
 
@@ -105,9 +121,9 @@ export function AgentOrderPage() {
           {order.status}
         </span>
       </div>
-      {error && (
+      {actionError && (
         <p className="error" role="alert">
-          {error}
+          {actionError}
         </p>
       )}
       <div className="item">

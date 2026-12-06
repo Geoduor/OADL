@@ -1,29 +1,47 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
+import { friendlyError } from '../../lib/errors.js';
 import type { StockRow } from '../../lib/types.js';
 
 // Agent: the stock I carry. Issued by the manager (D35); deliveries reduce it.
 export function AgentStockPage() {
   const [rows, setRows] = useState<StockRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let ignore = false;
+    setError(null);
     api<StockRow[]>('/agent/stock')
-      .then(setRows)
-      .catch((caught: unknown) =>
-        setError(caught instanceof Error ? caught.message : 'Could not load'),
-      );
-  }, []);
+      .then((data) => {
+        if (ignore) return;
+        if (Array.isArray(data)) setRows(data);
+        else setError(friendlyError(null));
+      })
+      .catch((caught: unknown) => {
+        if (!ignore) setError(friendlyError(caught));
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   return (
     <section>
       <h1>My stock</h1>
       {error && (
-        <p className="error" role="alert">
-          {error}
+        <div className="error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+      {!rows && !error && (
+        <p className="status" role="status">
+          Loading…
         </p>
       )}
-      {!rows && !error && <p className="status">Loading…</p>}
       {rows?.length === 0 && (
         <p className="muted">No stock has been issued to you yet.</p>
       )}
