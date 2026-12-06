@@ -12,7 +12,7 @@ export function AgentHomePage() {
   const [stock, setStock] = useState<StockRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-    const [reloadKey, setReloadKey] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -40,7 +40,7 @@ export function AgentHomePage() {
   return (
     <section>
       <h1>Today</h1>
-            {error && (
+      {error && (
         <div className="error" role="alert">
           <p>{error}</p>
           <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
