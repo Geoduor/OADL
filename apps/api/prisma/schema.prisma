@@ -175,6 +175,9 @@ model User {
   role         UserRole
   status       UserStatus @default(PENDING)
   createdAt    DateTime   @default(now())
+  // Login lockout (D50): wrong passwords in a row, and when a pause ends.
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
   agent        Agent?
   statusChanges OrderStatusHistory[]
   paymentsRecorded Payment[]

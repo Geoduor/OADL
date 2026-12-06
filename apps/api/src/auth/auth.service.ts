@@ -1,5 +1,7 @@
 import {
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -7,6 +9,11 @@ import { PasswordHasher, SignInService } from '@nestjs/authentication';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isUniqueViolation } from '../prisma/unique-violation.js';
 import type { LoginInput, RegisterInput } from './auth.schemas.js';
+import {
+  isLocked,
+  lockedUntilAfterFailure,
+  minutesLeft,
+} from './login-lockout.js';
 
 @Injectable()
 export class AuthService {
@@ -39,7 +46,11 @@ export class AuthService {
     }
   }
 
+  // Wrong passwords are counted per account and pause it after a few in a
+  // row (D50, login-lockout.ts). An unknown phone has nothing to count; the
+  // per-IP limit on the route still applies to it.
   async login(input: LoginInput) {
+    const now = new Date();
     const user = await this.prisma.user.findUnique({
       where: { phone: input.phone },
       select: {
@@ -48,13 +59,30 @@ export class AuthService {
         role: true,
         status: true,
         passwordHash: true,
+        failedLoginCount: true,
+        lockedUntil: true,
       },
     });
+    if (user && user.lockedUntil && isLocked(user.lockedUntil, now)) {
+      throw new HttpException(
+        `Too many wrong passwords. Try again in ${minutesLeft(user.lockedUntil, now)} min.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     // verify() checks a dummy hash for an unknown phone, so the response time
     // does not reveal which accounts exist.
     const valid = await this.hasher.verify(input.password, user?.passwordHash);
     if (!user || !valid) {
+      if (user) {
+        await this.recordFailure(user.id, now);
+      }
       throw new UnauthorizedException('Invalid phone number or password');
+    }
+    if (user.failedLoginCount > 0 || user.lockedUntil) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { failedLoginCount: 0, lockedUntil: null },
+      });
     }
     // Only someone who knows the password learns the account status.
     if (user.status === 'PENDING') {
@@ -73,6 +101,23 @@ export class AuthService {
     }
     await this.signInService.signIn(user.id, { method: 'password' });
     return { id: user.id, name: user.name, role: user.role };
+  }
+
+  // Counts one wrong password and pauses the account at the limit. The
+  // increment is atomic, so simultaneous guesses are all counted.
+  private async recordFailure(userId: string, now: Date): Promise<void> {
+    const { failedLoginCount } = await this.prisma.user.update({
+      where: { id: userId },
+      data: { failedLoginCount: { increment: 1 } },
+      select: { failedLoginCount: true },
+    });
+    const lockedUntil = lockedUntilAfterFailure(failedLoginCount, now);
+    if (lockedUntil) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { lockedUntil },
+      });
+    }
   }
 
   async logout(): Promise<void> {
