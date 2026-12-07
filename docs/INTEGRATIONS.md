@@ -47,9 +47,20 @@ The agents' current tabs (above) are **not changed** and are never written to. O
 | H | Location | county and the customer's free text |
 | I | Last updated | `DD/MM/YYYY HH:mm` in Africa/Nairobi, plain text |
 
-Columns A, C, E and I are formatted as plain text on the tabs. **Observed on 2026-12-07:** writing `01/12/2026` into an unformatted cell turned it into the number for 12 January, and phone numbers lose their leading 0. The handler must therefore write these values as text. TODO(confirm): read the current Sheets API documentation on `valueInputOption` (RAW or USER_ENTERED) before writing the handler; do not rely on this note.
+Columns A, C, E and I are formatted as plain text on the tabs. **Observed on 2026-12-07:** writing `01/12/2026` into an unformatted cell turned it into the number for 12 January, and phone numbers lose their leading 0. The handler must therefore write these values as text. Google's `ValueInputOption` reference (read 2026-12-07, [link](https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueInputOption)): `RAW` stores what is sent as typed, without parsing; `USER_ENTERED` parses it as if typed in the Sheets interface, so text may become numbers or dates. **Use `RAW`.** TODO(confirm): check on a real write that a string such as `0700000001` stays text in a text-formatted cell.
 
 Status colours come from conditional formatting already set on the tabs (DELIVERED green, UNRESPONSIVE red, RESCHEDULED cyan, CANCELLED grey), not from the writes. The tabs carry a warning-only protection; once the service account exists, lock them to it (agents then cannot edit by hand, Q20).
+
+### Service account setup (steps for the developer; read from Google's page on 2026-12-07)
+
+Source: [Create access credentials](https://developers.google.com/workspace/guides/create-credentials). The page does not cover creating a Google Cloud project or enabling the Sheets API; it links to separate pages for those ("Create a Google Cloud project", "Enable Google Workspace APIs"), which were **not read**. Read them first.
+
+1. In a Google Cloud project (create one if needed) enable the Google Sheets API.
+2. IAM & Admin, Service Accounts, **Create service account**. Choose a name (the generated ID cannot be changed later). Skip the optional project roles: roles do not give access to Workspace files. Click Done and note the service account's email address.
+3. Open the service account, Keys tab, **Add key**, **Create new key**, **JSON**. The file downloads once and cannot be downloaded again. It is a secret: never commit it, never paste it in chat or a screenshot.
+4. Share the sheet with the service account's email as **Editor**, as you would with a person. Untick "Notify people", because a service account has no inbox.
+5. Put the key's JSON in the API's environment as `GOOGLE_SERVICE_ACCOUNT_JSON` and the sheet's id (the part of the sheet's address between `/d/` and `/edit`) as `GOOGLE_SHEET_ID`, in Render's settings only.
+6. After the sync works, lock the three `SYSTEM:` tabs so that only the service account (and the owner) can edit them.
 
 ### Sync rules
 1. Upsert: find the row by Order ID in column A of the assigned agent's `SYSTEM:` tab; update it if found, otherwise append. Never rely on row position, so sorting or inserting rows is safe.
