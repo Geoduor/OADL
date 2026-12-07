@@ -99,6 +99,62 @@ Migrations only add things so far; read each new migration before deploying and 
 11. **pnpm build-script approval:** pnpm 11 blocks dependency install scripts by default. `pnpm-workspace.yaml` (committed) sets `allowBuilds` to `true` for `prisma` and `@prisma/engines`. Confirm that Render's pnpm honours it (unverified) and that the Prisma engine download is not blocked by the build environment.
 12. **PostgreSQL version:** local development is on 18.4; Render supports 18 (D18).
 
+## TRUST_PROXY and the client address
+
+Status (2026-12-06): the correct value on Render is **UNVERIFIED**. This section says what is documented, what is not, and how to find out on staging (decided by Geofry on 2026-12-06: run the two-phone test on the live staging API). Nothing here changes a production value.
+
+**Why it matters.** `POST /orders` is limited to 10 a minute per client address (`apps/api/test/rate-limit.e2e-spec.ts`). `apps/api/src/main.ts` sets Express's `trust proxy` from `TRUST_PROXY`, read by `parseTrustProxy()` in `apps/api/src/config/trust-proxy.ts`. Too low and every visitor shares one address, so one bucket. Too high and a visitor can type their own address into `X-Forwarded-For` and get a fresh bucket each time.
+
+**What Express documents** ([Express behind proxies](https://expressjs.com/en/guide/behind-proxies/), read 2026-12-06):
+- A number is a hop count. `req.socket.remoteAddress` is the first hop and the rest are read from `X-Forwarded-For` from right to left. `0` means no proxy, which is also the default (`false`).
+- `true` takes the left-most `X-Forwarded-For` entry as the client, which is only safe if the last trusted proxy removes or overwrites that header.
+- For a number, Express warns that there must not be several paths of different lengths to the app, otherwise the client may be fewer hops away than the setting and can supply any value.
+- An address, subnet or keyword (`loopback`, `linklocal`, `uniquelocal`) is also accepted.
+
+`parseTrustProxy()` accepts a number or a keyword or address list, and refuses the text `true` and `false`: with those Express stops startup with `invalid IP address: true`, and `true` would be unsafe anyway.
+
+**What the local tests show** (`apps/api/src/config/trust-proxy.spec.ts`, `apps/api/test/trust-proxy.e2e-spec.ts`). With a header of `forged, real-visitor, edge` and the connecting socket playing the proxy:
+
+| TRUST_PROXY | Address the limiter would use |
+|---|---|
+| not set | the proxy itself (everyone shares one address) |
+| 1 | `edge` |
+| 2 | `real-visitor`; a forged first entry changes nothing |
+| 3 | `forged`; the visitor chooses their own address |
+| `true` / `false` | the API refuses to start |
+
+The header contents in those tests are an **assumption** about what Render and Cloudflare send, not something Render documents.
+
+**What Render documents.** No reference page found on 2026-12-06 says what `X-Forwarded-For` or any client-IP header contains for web services, or how many proxies sit in front of the app: **not documented** (search https://render.com/llms.txt for `X-Forwarded-For` and `True-Client-IP` again before relying on this). Third-party sources only, not authoritative:
+- Render's article on DDoS handling (https://render.com/articles/how-render-handles-ddos-attacks) says requests pass through Cloudflare and Render's load balancers, and its example sets `trust proxy` to 1.
+- A Render community thread (https://community.render.com/t/accessing-client-ips-in-a-node-express-app/36282) reports that Render appends to a client-supplied `X-Forwarded-For` instead of replacing it, and points to a `True-Client-IP` header.
+- A GitHub issue in another project (https://github.com/FullmetalBober/Indexterity/issues/574) reports the order `client, Cloudflare edge` on Render.
+
+The candidate from this evidence is 2 (one Cloudflare hop and one Render hop, each appending once). Nothing here proves it.
+
+**Two paths, one setting.** The storefront calls the API directly, while the portal reaches it through the portal's `/api` rewrite, which may add a hop. Express's warning about paths of different lengths applies. The rate-limited public order form is the storefront path, so test that path first. If the two paths give different results, do not guess: the options (for example reading a dedicated client-IP header) need a code change and Geofry's decision.
+
+### Two-phone test on staging (Geofry, task G2)
+
+Needs: two phones on **different networks** in the same city (one on mobile data, one on Wi-Fi), both able to run `curl` (for example Termux on Android); the staging API (`https://oadl-api-staging.onrender.com`) with rate limiting ON. No order is created: an empty JSON body is rejected with 400 before anything is saved (the rate limit runs before validation, which `rate-limit.e2e-spec.ts` relies on). No secrets are needed. A wrong value can lock a visitor out for a minute, so use staging only.
+
+For each candidate value N (start with 1, then 2): set `TRUST_PROXY=N` on staging, redeploy, wait until it is live, then:
+
+1. **Shared-bucket test.** Phone A sends 11 requests within a minute:
+   ```bash
+   for i in $(seq 1 11); do curl -s -o /dev/null -w "%{http_code} " -X POST "$STAGING_URL/orders" -H 'Content-Type: application/json' -d '{}'; done; echo
+   ```
+   Expected: ten `400`s then `429`. In the same minute phone B sends ONE request (a single `curl`). `400` means B has its own bucket (good). `429` means A and B share one, so the value is too low.
+2. **Forgery test.** Wait a minute. On phone A send 15 requests, each with a different made-up header:
+   ```bash
+   for i in $(seq 1 15); do curl -s -o /dev/null -w "%{http_code} " -X POST "$STAGING_URL/orders" -H 'Content-Type: application/json' -H "X-Forwarded-For: 198.51.100.$i" -d '{}'; done; echo
+   ```
+   A `429` appears: the forged header did not give a fresh bucket (good). Only `400`s: a visitor can dodge the limit, so the value is too high.
+3. Repeat step 1 three times. Cloudflare can serve both phones from different edge addresses, so a too-low value can pass once by luck.
+4. Repeat 1 and 2 through the portal's `/api` path (the portal's address plus `/api/orders`).
+
+Pick the N where step 1 shows separate buckets every time and step 2 shows `429`. Write the result here with the date and the URLs tested. If no value passes on both paths, leave `TRUST_PROXY` as it is and tell Mark: the fix is a code change.
+
 ## Environment variables (names only; never commit values)
 
 | Variable | Used by | Purpose |

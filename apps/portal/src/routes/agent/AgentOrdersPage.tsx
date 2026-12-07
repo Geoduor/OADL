@@ -28,24 +28,24 @@ export function AgentOrdersPage() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<OrderFilters>(NO_FILTERS);
 
- const [reloadKey, setReloadKey] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
 
-useEffect(() => {
-  let ignore = false;
-  setError(null);
-  api<AgentOrder[]>('/agent/orders')
-    .then((data) => {
-      if (ignore) return;
-      if (Array.isArray(data)) setOrders(data);
-      else setError(friendlyError(null));
-    })
-    .catch((caught: unknown) => {
-      if (!ignore) setError(friendlyError(caught));
-    });
-  return () => {
-    ignore = true;
-  };
-}, [reloadKey]);
+  useEffect(() => {
+    let ignore = false;
+    setError(null);
+    api<AgentOrder[]>('/agent/orders')
+      .then((data) => {
+        if (ignore) return;
+        if (Array.isArray(data)) setOrders(data);
+        else setError(friendlyError(null));
+      })
+      .catch((caught: unknown) => {
+        if (!ignore) setError(friendlyError(caught));
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey]);
 
   const counts = countByStatus(orders ?? []);
   const shown = orders ? filterAgentOrders(orders, filters) : [];
@@ -55,18 +55,18 @@ useEffect(() => {
       <h1>My orders</h1>
       {notice && <p className="notice">{notice}</p>}
       {error && (
-  <div className="error" role="alert">
-    <p>{error}</p>
-    <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
-      Try again
-    </button>
-  </div>
-)}
-{!orders && !error && (
-  <p className="status" role="status">
-    Loading…
-  </p>
-)}
+        <div className="error" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+      {!orders && !error && (
+        <p className="status" role="status">
+          Loading…
+        </p>
+      )}
       {orders && orders.length > 0 && (
         <div className="filters">
           <div className="chips" role="group" aria-label="Status">

@@ -224,3 +224,15 @@ export interface NotificationRow {
   readAt: string | null;
   createdAt: string;
 }
+
+// GET /manager/outbox (apps/api/src/outbox). Never carries customer details.
+export interface OutboxRow {
+  id: string;
+  type: string;
+  status: 'PENDING' | 'FAILED';
+  attempts: number;
+  nextAttemptAt: string;
+  lastError: string | null;
+  createdAt: string;
+  order: { id: string; orderNo: string } | null;
+}
