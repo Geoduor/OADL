@@ -47,8 +47,9 @@ Task board items B1 to B4.
 
 Task board items D1 to D4 (user guides, QA scripts, glossary, client question list).
 
-- No commits or pull requests from this member are in the repository as of the date above.
-- **To be filled in by Yego:** what was done outside Git, if anything, and when the first pull request is expected. Do not leave this blank without saying why.
+- No commits or pull requests from this member are in the repository as of the date above. On 2026-12-07 she told Geofry she is away, so the team is working as three: Geofry, Sheryl and Mark.
+- Her four documentation tasks are not done. The README refresh part of D3 was done in PR #78 by Geofry with Claude Code; the user guides, QA scripts, glossary and client question list remain open.
+- If Yego did work outside Git, she should add it here in her own words.
 
 ## What is not claimed
 
