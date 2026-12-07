@@ -14,6 +14,14 @@ This is a real system for a real client, built by a four-person team as our Powe
 
 The live site runs on staging-grade Render services with the real domain. Do not place real orders for testing; use fake names and your own phone number, and cancel the order afterwards.
 
+## Screenshots
+
+Taken on the live site. The customer column is covered because it holds real names and phone numbers.
+
+| Manager: orders                                            | Agent: home                                           |
+| ---------------------------------------------------------- | ----------------------------------------------------- |
+| ![Manager order list](docs/screenshots/manager-orders.png) | ![Agent home screen](docs/screenshots/agent-home.png) |
+
 ## Features (built and running)
 
 **Storefront** (Next.js, server-rendered so Facebook link previews work)
