@@ -16,11 +16,11 @@ The live site runs on staging-grade Render services with the real domain. Do not
 
 ## Screenshots
 
-Taken on the live site. The customer column is covered because it holds real names and phone numbers.
+Taken on the live site. The manager's customer column is covered because it holds real names and phone numbers.
 
-| Manager: orders                                            | Agent: home                                           |
-| ---------------------------------------------------------- | ----------------------------------------------------- |
-| ![Manager order list](docs/screenshots/manager-orders.png) | ![Agent home screen](docs/screenshots/agent-home.png) |
+| Storefront                                               | Manager: orders                                            | Agent: home                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------- |
+| ![Storefront home](docs/screenshots/storefront-home.png) | ![Manager order list](docs/screenshots/manager-orders.png) | ![Agent home screen](docs/screenshots/agent-home.png) |
 
 ## Features (built and running)
 
