@@ -31,18 +31,33 @@ Use a Google **service account** and share the sheet with its email as Editor. T
 | F | Location (free text) | |
 | G | Status text, green when `DELIVERED` | Legend in row 1: DELIVERED (green), UNRESPONSIVE (red), RESCHEDULED (cyan). The legend sits in B1:D1 on one tab and C1:E1 on the others |
 
-### Proposed layout (pending the improved sheet, Q5)
-Keep columns A to G exactly as above and **add column H = Order ID** (the `orderNo`). Add a header row and protect system-written columns so agents do not edit them (Q20). The sync never relies on row position, only on the Order ID, so sorting or inserting rows is safe.
+### Layout the system writes to (decided 2026-12-07, D51 and D52)
+
+The agents' current tabs (above) are **not changed** and are never written to. On 2026-12-07 one new tab per agent was added to the live sheet, titled `SYSTEM: ` plus the old tab's title (sheet ids 1001, 1002, 1003, mapped to agents by id, never by title). Row 1 is a frozen header; the system writes from row 2.
+
+| Column | Header | Content |
+|---|---|---|
+| A | Order ID | the `orderNo`; the only key used to find a row |
+| B | Status | `ASSIGNED`, `DISPATCHED`, `RESCHEDULED`, `UNRESPONSIVE`, `DELIVERED` or `CANCELLED` |
+| C | Delivery date | `DD/MM/YYYY`, scheduled date (working assumption for Q1), plain text |
+| D | Customer name | |
+| E | Phone | local format with the leading 0, plain text |
+| F | Products | `{quantity} {PRODUCT NAME}` joined with ` + ` |
+| G | Amount (KES) | integer |
+| H | Location | county and the customer's free text |
+| I | Last updated | `DD/MM/YYYY HH:mm` in Africa/Nairobi, plain text |
+
+Columns A, C, E and I are formatted as plain text on the tabs. **Observed on 2026-12-07:** writing `01/12/2026` into an unformatted cell turned it into the number for 12 January, and phone numbers lose their leading 0. The handler must therefore write these values as text. TODO(confirm): read the current Sheets API documentation on `valueInputOption` (RAW or USER_ENTERED) before writing the handler; do not rely on this note.
+
+Status colours come from conditional formatting already set on the tabs (DELIVERED green, UNRESPONSIVE red, RESCHEDULED cyan, CANCELLED grey), not from the writes. The tabs carry a warning-only protection; once the service account exists, lock them to it (agents then cannot edit by hand, Q20).
 
 ### Sync rules
-1. On assignment, upsert a row in the assigned agent's tab (find by Order ID in column H; if missing, append).
-2. On every later status change, update the status cell (G) and any changed fields.
-3. On reassignment, remove or mark the row in the old agent's tab and create it in the new one (exact behaviour to agree, Q5).
-4. Value formats: phone as text in local display format (to agree), date as `DD/MM/YYYY`, product text as `{quantity} {PRODUCT NAME}` joined with ` + `, status text from the legend (`DELIVERED`, `UNRESPONSIVE`, `RESCHEDULED`); non-final statuses leave the cell blank, as today (Q17).
-5. Row colours come from conditional formatting set once in the sheet, not per write (confirm at implementation).
-6. Handlers are idempotent and retried by the outbox; failures are visible in the manager dashboard.
-7. Respect the Sheets API quotas (check current limits); batch writes where possible.
-8. The sync **never reads** sheet edits back into the database.
+1. Upsert: find the row by Order ID in column A of the assigned agent's `SYSTEM:` tab; update it if found, otherwise append. Never rely on row position, so sorting or inserting rows is safe.
+2. On every later status change, update column B, I and any changed fields.
+3. On reassignment, the order is written into the new agent's tab. What happens to the row in the old agent's tab is **not decided** (remove it, or keep it with a note). TODO(confirm) before building.
+4. Handlers are idempotent and retried by the outbox (D43); failures show on the manager's Sync screen.
+5. Respect the Sheets API quotas (check the current limits); batch writes where possible.
+6. The sync **never reads** sheet edits back into the database.
 
 ### Privacy
 The sheet holds customer names and phones. Restrict who it is shared with and keep the service account the only automated writer.
