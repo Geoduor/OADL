@@ -55,3 +55,21 @@ self.addEventListener('notificationclick', (event) => {
       }),
   );
 });
+
+// The browser can replace a device's push subscription without the app
+// being open (Push API, pushsubscriptionchange). MDN lists this event as
+// limited availability, so this is best effort. The worker cannot call
+// the API (it is on another origin and needs the session cookie), so it
+// only re-subscribes here. AlertsToggle sends the new subscription to the
+// server the next time the portal opens.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  // Some browsers do not give the old subscription; without it there is
+  // no key to re-subscribe with, so do nothing.
+  const options = event.oldSubscription && event.oldSubscription.options;
+  if (!options) {
+    return;
+  }
+  event.waitUntil(
+    self.registration.pushManager.subscribe(options).catch(() => {}),
+  );
+});
