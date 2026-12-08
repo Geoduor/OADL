@@ -242,6 +242,16 @@ describe('Agent orders (e2e)', () => {
     expect(order.status).toBe('ASSIGNED');
   });
 
+  it('refuses to move a delivered order backwards and saves nothing', async () => {
+    const id = await makeOrder('DELIVERED', a.agentId);
+    await agentMove(id, { to: 'DISPATCHED' }, a.cookie).expect(409);
+    const order = await prisma.order.findUniqueOrThrow({ where: { id } });
+    expect(order.status).toBe('DELIVERED');
+    expect(
+      await prisma.orderStatusHistory.count({ where: { orderId: id } }),
+    ).toBe(0);
+  });
+
   it('counts an attempt on UNRESPONSIVE and allows a retry dispatch', async () => {
     const id = await makeOrder('DISPATCHED', a.agentId);
     const res = await agentMove(id, { to: 'UNRESPONSIVE' }, a.cookie).expect(

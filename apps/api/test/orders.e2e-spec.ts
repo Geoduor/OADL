@@ -4,6 +4,7 @@ import { BadRequestException, INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { OrdersService } from '../src/orders/orders.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
@@ -161,6 +162,28 @@ describe('POST /orders (e2e)', () => {
       where: { idempotencyKey: payload.idempotencyKey },
     });
     expect(count).toBe(1);
+  });
+
+  it('creates exactly one order when the same submit runs many times at once', async () => {
+    // Straight to the service so all calls start in the same tick: each asks
+    // "does this key exist?" before any order is saved, and the unique key
+    // must stop the rest. (Over HTTP the requests arrive too far apart to
+    // reach that path reliably.)
+    const orders = app.get(OrdersService);
+    const idempotencyKey = randomUUID();
+    const input = {
+      idempotencyKey,
+      customerName: 'Test Customer',
+      customerPhone: '+254700000000',
+      countyId,
+      location: 'Test estate, near the test stage',
+      items: [{ productId, quantity: 2 }],
+    };
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () => orders.create(input)),
+    );
+    expect(new Set(results.map((r) => r.orderNo)).size).toBe(1);
+    expect(await prisma.order.count({ where: { idempotencyKey } })).toBe(1);
   });
 
   it.each([

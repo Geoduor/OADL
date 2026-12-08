@@ -1,0 +1,40 @@
+# Test coverage of the acceptance criteria
+
+Source: `docs/REQUIREMENTS.md` section 5, criteria 1 to 7. Status date: 2026-12-06. Test files are in `apps/api/test/` (end-to-end, need the local database) and `apps/api/src/**/*.spec.ts` (unit).
+
+How to read the status column:
+- **Covered**: an existing test proves the rule.
+- **Added**: a test added by this PR (task B1). Its break-it check is in the table below.
+- **Blocked**: cannot be tested yet because the feature is not built. Nothing was built to make it testable.
+
+| # | Criterion | Test file and test name | Status |
+|---|---|---|---|
+| 1 | A double-tapped "Place order" creates exactly one order | `orders.e2e-spec.ts`: "returns the first order when the same idempotency key is sent twice" (one after the other, over HTTP; the controller finds the existing order first). Added: "creates exactly one order when the same submit runs many times at once" (10 calls in the same tick, so the unique key has to catch the late ones) | Covered, plus Added |
+| 2 | An agent calling the API for another agent's order gets 403 or 404 | `agent-orders.e2e-spec.ts`: "shows an agent only their own open orders" (GET gives 404), "keeps one agent away from another agent's order" (POST gives 404, status unchanged), "does not let another agent, or the manager, deliver the order" (404, no payment), "loses access the moment the manager reassigns the order" | Covered |
+| 3 | Marking Delivered without a payment method and amount is rejected | `agent-orders.e2e-spec.ts`: "needs both a method and an amount, and nothing changes without them" (missing method, missing amount, unknown method, 0, 39.5 and -5 all give 400; status stays DISPATCHED; no payment rows) | Covered |
+| 4 | After Delivered, the agent's stock drops by the ordered quantities and a stock movement row exists | `stock.e2e-spec.ts`: "deducts stock on delivery and writes the ledger row" (on hand 5 to 3, reserved 2 to 0, one DELIVERY row of -2 with order, agent and user) | Covered |
+| 5 | If the Google Sheets API is down, the order still changes status, an outbox item is queued and it is retried later | `outbox.e2e-spec.ts` proves the outbox engine alone, with the handler mocked: "retries a failed item later, not before, and then succeeds", "gives up after the maximum number of attempts", permanent errors, leases, two workers, and "writes nothing when the order change is rolled back". `OrderStatusService.change` does not call `OutboxService.enqueue` yet (its comment says the Sheet and SMS hooks wait for Q5, Q6 and Q17), and there is no Sheets handler | **Blocked** for "a status change queues an item" and "Sheets down" |
+| 6 | An invalid transition (for example Delivered to Dispatched) is rejected and not saved | `agent-orders.e2e-spec.ts`: "refuses moves that belong to the manager or are not built", "can only deliver a dispatched order, and only once". Added: "refuses to move a delivered order backwards and saves nothing". Unit level: `order-transitions.spec.ts` and `order-transitions.doc-parity.spec.ts` (the second compares all 64 status pairs with `docs/ORDER_LIFECYCLE.md`; it comes with the `test/unit-gaps` PR) | Covered, plus Added |
+| 7 | Auto-assign never selects an inactive agent, an agent outside the county, or an agent without enough stock | `auto-assign.e2e-spec.ts`: "skips a disabled agent", "says so when covering agents lack stock, counting stock already reserved", "leaves the order unassigned when nobody covers the county". Added: "never picks an agent from another county, even one with stock and no orders". Unit level: `choose-agent.spec.ts` | Covered, plus Added |
+
+## Other rule checked while building this table
+
+Every `/manager/stock` handler calls `requireManager` itself (there is no class-level guard), and the existing test only tried two of them as an agent. Added to `stock.e2e-spec.ts`: "refuses agents on every manager stock route" (return, adjust and movements).
+
+## Break-it checks for the added tests
+
+Each check was done on 2026-12-06 against a local PostgreSQL, one change at a time, and the change was undone afterwards. A test only counts if it fails when the rule is broken.
+
+| Added test | What I broke | Result |
+|---|---|---|
+| many submits at once (`orders`) | `OrdersService.create`: stopped returning the existing order after a unique-key violation (`if (winner)` made always false) | Failed 5 runs out of 5. With the code unchanged it passed 3 runs out of 3 |
+| other-county auto-assign (`auto-assign`) | `AutoAssignService`: removed the `counties: { some: { countyId } }` filter | The new test failed (and 4 other tests in the file) |
+| delivered order backwards (`agent-orders`) | (a) added a `DELIVERED` to `DISPATCHED` rule in `order-transitions.ts`; (b) made `OrderStatusService.change` skip its "no rule" check | Failed in both cases |
+| agents on manager stock routes (`stock`) | removed `requireManager(user)` from `movements`, then `returnToStore`, then `adjust` | Failed each time |
+
+Note on criterion 1: with HTTP requests alone (`supertest`) the late requests nearly always arrive after the first order is saved, so removing the unique-key handling did not make an HTTP version of the test fail reliably (1 run in 5, then 0 in 6). The added test therefore calls `OrdersService.create` directly, so every call starts before any order exists.
+
+## Not covered, and why
+
+- Criterion 5 (see above): blocked until Q5, Q6 and Q17 are answered and the outbox is connected to `OrderStatusService.change`.
+- Pricing has no unit test: `OrdersService.priceLines` is private and reads the database. It is covered through the database in `orders.e2e-spec.ts` and `manager-create-order.e2e-spec.ts` (see the `test/unit-gaps` PR for the full audit of the four business rules).
