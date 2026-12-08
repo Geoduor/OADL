@@ -146,3 +146,7 @@ Source: [UN SDG 8](https://sdgs.un.org/goals/goal8), [UN SDG 9](https://sdgs.un.
 ## Ground rule
 
 Nothing in these docs may be treated as a business rule unless it is listed as **confirmed** in `docs/OPEN_QUESTIONS.md`. Anything marked `UNCONFIRMED` or `UNVERIFIED` must be checked with the client or the provider before it is built.
+
+## Licence
+
+[MIT](LICENSE). The licence covers the source code only. It does not cover the company's name, logo, product text or any customer data, none of which are in this repository's licence grant.
