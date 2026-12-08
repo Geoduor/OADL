@@ -8,7 +8,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 
 | ID | Task | Branch | Status |
 |---|---|---|---|
-| F1 | Loading, empty and error states, plus an accessibility pass on the agent screens (`apps/portal/src/routes/agent/`) | `feat/portal-states-a11y` | Todo |
+| F1 | Loading, empty and error states, plus an accessibility pass on the agent screens (`apps/portal/src/routes/agent/`) | `feat/portal-states-a11y` | Done (PR #72) |
 | F2 | Service worker `pushsubscriptionchange` handler (`apps/portal/public/sw.js`) | `feat/push-subscription-change` | Todo |
 | F3 | Storefront speed and accessibility check on a mid-range Android phone, then fix what is in scope | `feat/storefront-speed-a11y` | Todo |
 | F4 | Facebook in-app browser test plan for the storefront (US-9) | `docs/facebook-inapp-test-plan` | Todo |
@@ -18,9 +18,9 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 | ID | Task | Branch | Status |
 |---|---|---|---|
 | B1 | Acceptance-criteria coverage map (`docs/REQUIREMENTS.md` §5) and tests for the gaps | `test/acceptance-coverage` | Todo |
-| B2 | Unit-test audit for state machine, pricing, assignment and stock, and tests for the gaps | `test/unit-gaps` | Todo |
+| B2 | Unit-test audit for state machine, pricing, assignment and stock, and tests for the gaps | `test/unit-gaps` | In review |
 | B3 | Backup and restore rehearsal runbook, using a local database and fake data | `docs/backup-restore-runbook` | In review |
-| B4 | `TRUST_PROXY` and client-IP behaviour: research, local tests and a staging test procedure | `test/trust-proxy` | Todo |
+| B4 | `TRUST_PROXY` and client-IP behaviour: research, local tests and a staging test procedure | `test/trust-proxy` | In review |
 
 ## Yego (documentation)
 

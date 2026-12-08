@@ -224,6 +224,35 @@ describe('Agent stock (e2e)', () => {
     expect(await level(agent)).toBeUndefined();
   });
 
+  it('refuses agents on every manager stock route', async () => {
+    const agent = await makeAgent();
+    const http = app.getHttpServer();
+    // Valid bodies: validation runs before requireManager inside the handler.
+    await request(http)
+      .post('/manager/stock/return')
+      .set('Cookie', agent.cookie)
+      .send({ agentUserId: agent.userId, productId, quantity: 1 })
+      .expect(403);
+    await request(http)
+      .post('/manager/stock/adjust')
+      .set('Cookie', agent.cookie)
+      .send({
+        agentUserId: agent.userId,
+        productId,
+        quantity: 1,
+        reason: 'test',
+      })
+      .expect(403);
+    await request(http)
+      .get('/manager/stock/movements')
+      .set('Cookie', agent.cookie)
+      .query({ agentUserId: agent.userId, productId })
+      .expect(403);
+    expect(
+      await prisma.stockMovement.count({ where: { agentId: agent.agentId } }),
+    ).toBe(0);
+  });
+
   it('issues stock to an active agent and validates the request', async () => {
     const agent = await makeAgent();
     await issue(agent, 10).expect(200);

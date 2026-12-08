@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { allowedOrigins } from './config/origins.js';
+import { parseTrustProxy } from './config/trust-proxy.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -11,12 +12,9 @@ async function bootstrap() {
   // Express accepts a hop count, an address list or a keyword such as
   // "loopback" (https://docs.nestjs.com/security/rate-limiting). The right
   // value on Render is UNVERIFIED: set TRUST_PROXY only after checking it.
-  const trustProxy = process.env['TRUST_PROXY'];
-  if (trustProxy) {
-    app.set(
-      'trust proxy',
-      /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy,
-    );
+  const trustProxy = parseTrustProxy(process.env['TRUST_PROXY']);
+  if (trustProxy !== undefined) {
+    app.set('trust proxy', trustProxy);
   }
 
   // Portal and API share a parent domain (D30). Cookies need an explicit
