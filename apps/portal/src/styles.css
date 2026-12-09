@@ -208,7 +208,8 @@
     margin-bottom: 1.25rem;
   }
 
-  .inline {
+  /* Not "inline": that name is a Tailwind utility (display: inline). */
+  .inline-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
