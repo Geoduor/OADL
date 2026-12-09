@@ -2,7 +2,9 @@
 // OutboxType enum (apps/api/prisma/schema.prisma).
 const LABELS: Record<string, string> = {
   SHEET_UPSERT_ORDER: 'Google Sheet update',
-  SMS_DISPATCH: 'SMS to customer',
+  // One type for every SMS: to the customer (received, dispatched,
+  // delivered) and to the agent (assigned). The list does not say which.
+  SMS_DISPATCH: 'SMS',
 };
 
 export function outboxTypeLabel(type: string): string {
