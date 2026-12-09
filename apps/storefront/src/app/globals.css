@@ -1,204 +1,295 @@
-:root {
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --text: #000000;
-  --muted: #595959;
-  --line: #dcdcdc;
-  --brand: #000000;
-  --brand-text: #ffffff;
-  --danger: #b42318;
-  color-scheme: light;
-  accent-color: var(--brand);
+/* OADL storefront styles (D57: black and white like the logo, grey as the
+   only accent). Tailwind CSS v4 provides the reset and utility classes; the
+   named classes below are shared by the pages and the order form.
+   Source: https://tailwindcss.com/docs/guides/nextjs */
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-grey-50: #f5f5f5;
+  --color-grey-100: #ebebeb;
+  --color-grey-200: #d9d9d9;
+  --color-grey-400: #8c8c8c;
+  --color-grey-600: #595959;
+  --color-grey-800: #333333;
+  /* Errors keep a dark red: a safety signal, not branding. */
+  --color-danger: #b42318;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-ink);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2.1rem;
+    line-height: 1.05;
+    font-weight: 850;
+    font-stretch: 118%;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    font-weight: 800;
+    font-stretch: 112%;
+  }
+
+  a {
+    color: var(--color-ink);
+    text-underline-offset: 3px;
+  }
+
+  input,
+  select {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 0.9rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-ink);
+    border-radius: 0;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font:
-    16px/1.5 system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-}
+@layer components {
+  .page {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 1rem 3rem;
+    display: grid;
+    gap: 1.5rem;
+  }
 
-.site-header {
-  display: flex;
-}
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 -1rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 2px solid var(--color-ink);
+  }
 
-/* The logo is black artwork on white, and the page is white, so it blends in
-   with no plate. The artwork itself is not changed. The class name stays. */
-.logo-plate {
-  display: inline-flex;
-}
+  .logo-plate {
+    display: inline-flex;
+  }
 
-.logo-plate img {
-  display: block;
-  height: 72px;
-  width: auto;
-}
+  .logo-plate img {
+    display: block;
+    height: 46px;
+    width: auto;
+  }
 
-.page {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 1rem 1rem 3rem;
-  display: grid;
-  gap: 1rem;
-}
+  .muted {
+    color: var(--color-grey-600);
+  }
 
-h1 {
-  font-size: 1.5rem;
-  margin: 0.5rem 0 0;
-}
+  .hero {
+    width: 100%;
+    height: auto;
+    border: 1.5px solid var(--color-ink);
+  }
 
-h2 {
-  font-size: 1.05rem;
-  margin: 0.5rem 0 0;
-}
+  .card {
+    border: 2px solid var(--color-ink);
+    padding: 1.1rem 1rem;
+    display: grid;
+    gap: 0.6rem;
+  }
 
-p {
-  margin: 0;
-}
+  .card p {
+    margin: 0;
+  }
 
-a {
-  color: var(--brand);
-}
+  a.card:hover {
+    background: var(--color-grey-50);
+  }
 
-.muted {
-  color: var(--muted);
-}
+  .products {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
 
-.hero {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
+  .form {
+    display: grid;
+    gap: 1.75rem;
+  }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 1rem;
-  display: grid;
-  gap: 0.9rem;
-}
+  .form h2 {
+    margin-bottom: -0.75rem;
+  }
 
-.block {
-  color: inherit;
-  text-decoration: none;
-  gap: 0.2rem;
-}
+  .bundles {
+    display: grid;
+    gap: 0.6rem;
+  }
 
-.products {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.7rem;
-}
+  .bundle {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 64px;
+    padding: 0 1rem;
+    border: 2px solid var(--color-ink);
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
 
-.bundles {
-  display: grid;
-  gap: 0.6rem;
-}
+  .bundle span {
+    flex: 1;
+  }
 
-.bundle {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  padding: 0.8rem 0.9rem;
-  min-height: 52px;
-  cursor: pointer;
-}
+  .bundle strong {
+    font-size: 1.2rem;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+  }
 
-.bundle span {
-  flex: 1;
-}
+  .bundle input {
+    width: 1.3rem;
+    min-height: 0;
+    height: 1.3rem;
+    padding: 0;
+  }
 
-.bundle.on {
-  border-color: var(--brand);
-}
+  .bundle.on {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    accent-color: var(--color-grey-200);
+  }
 
-.field {
-  display: grid;
-  gap: 0.3rem;
-  font-size: 0.95rem;
-}
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
 
-.field small {
-  color: var(--muted);
-}
+  .field small {
+    color: var(--color-grey-600);
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
 
-input,
-select {
-  font: inherit;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.75rem 0.8rem;
-  min-height: 48px;
-  width: 100%;
-}
+  .checkout {
+    background: var(--color-grey-100);
+    padding: 1.1rem 1rem;
+    display: grid;
+    gap: 0.9rem;
+  }
 
-.bundle input {
-  width: auto;
-  min-height: 0;
-}
+  .total {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 1.05rem;
+  }
 
-.total {
-  font-size: 1.1rem;
-}
+  .total strong {
+    font-size: 2rem;
+    font-weight: 850;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+  }
 
-.note {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
+  .note {
+    margin: 0;
+    color: var(--color-grey-800);
+    font-size: 0.95rem;
+  }
 
-.error {
-  color: var(--danger);
-}
+  .error {
+    margin: 0;
+    color: var(--color-danger);
+    font-weight: 600;
+  }
 
-.primary,
-.secondary {
-  font: inherit;
-  font-weight: 600;
-  min-height: 52px;
-  border-radius: 10px;
-  padding: 0.8rem 1rem;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
+  .primary,
+  .secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 56px;
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
 
-.primary {
-  background: var(--brand);
-  color: var(--brand-text);
-  border: 0;
-}
+  .primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border: 2px solid var(--color-ink);
+  }
 
-.primary:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
+  .primary:disabled {
+    background: var(--color-grey-400);
+    border-color: var(--color-grey-400);
+    cursor: default;
+  }
 
-.secondary {
-  display: block;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
+  .secondary {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-ink);
+    font-size: 1rem;
+    font-weight: 700;
+  }
 
-.orderno {
-  font-size: 1.4rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  word-break: break-all;
+  .secondary:hover {
+    background: var(--color-grey-50);
+  }
+
+  .orderno {
+    font-size: 1.6rem;
+    font-weight: 800;
+    font-stretch: 110%;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.75rem;
+    border: 1.5px solid var(--color-ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .pill.filled {
+    background: var(--color-grey-200);
+  }
 }
