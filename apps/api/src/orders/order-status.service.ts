@@ -11,6 +11,7 @@ import {
   type NewNotification,
 } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SheetsService } from '../sheets/sheets.service.js';
 import { SmsService } from '../sms/sms.service.js';
 import { StockService } from '../stock/stock.service.js';
 import type { ChangeStatusInput } from './order-status.schemas.js';
@@ -22,7 +23,8 @@ import { findTransition, type OrderStatusName } from './order-transitions.js';
 //
 // SMS (D54, D56) is queued inside the transaction below: the agent on
 // ASSIGNED, the customer on DISPATCHED and DELIVERED. The Google Sheet update
-// is not built yet and belongs here too (ROADMAP step 9, Q5, Q17).
+// (D51, D52, D58) is queued there too, for every change of an order that has
+// or had an agent.
 @Injectable()
 export class OrderStatusService {
   constructor(
@@ -30,6 +32,7 @@ export class OrderStatusService {
     private readonly stock: StockService,
     private readonly notifications: NotificationsService,
     private readonly sms: SmsService,
+    private readonly sheets: SheetsService,
   ) {}
 
   async change(orderId: string, actor: AuthUser, input: ChangeStatusInput) {
@@ -236,6 +239,17 @@ export class OrderStatusService {
         await this.sms.enqueue(tx, order.id, 'ORDER_DISPATCHED');
       } else if (input.to === 'DELIVERED') {
         await this.sms.enqueue(tx, order.id, 'ORDER_DELIVERED');
+      }
+      // The sheet only holds orders that reached an agent (ASSIGNED onwards,
+      // docs/ORDER_LIFECYCLE.md). When the agent changes or is cleared, the
+      // previous agent's row is marked REASSIGNED (D58). Does nothing while
+      // the sync is not configured.
+      if (newAgentId || order.assignedAgentId) {
+        const released =
+          order.assignedAgentId && order.assignedAgentId !== newAgentId
+            ? order.assignedAgentId
+            : undefined;
+        await this.sheets.enqueue(tx, order.id, released);
       }
       // Written in the same transaction, so a notification exists exactly
       // when the change does. Bodies carry the order number and county only.

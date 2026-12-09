@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
+import { SheetsModule } from '../sheets/sheets.module.js';
 import { SmsModule } from '../sms/sms.module.js';
 import { StockModule } from '../stock/stock.module.js';
 import { TurnstileModule } from '../turnstile/turnstile.module.js';
@@ -21,6 +22,7 @@ import { TrackingController } from './tracking.controller.js';
     StockModule,
     NotificationsModule,
     SmsModule,
+    SheetsModule,
   ],
   controllers: [
     OrdersController,

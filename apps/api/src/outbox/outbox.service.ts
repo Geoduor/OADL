@@ -40,7 +40,9 @@ export interface NewOutboxItem {
 // SMS items (type SMS_DISPATCH, all four SMS kinds) are queued by
 // OrdersService.create and OrderStatusService.change when SMS is configured
 // (sms/sms.config.ts); without that, nothing is queued and no handler is
-// registered. The Google Sheet handler is not built yet (Q5, Q17).
+// registered. Google Sheet items (SHEET_UPSERT_ORDER) are queued by
+// OrderStatusService.change the same way when the sync is configured
+// (sheets/sheets.config.ts).
 @Injectable()
 export class OutboxService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxService.name);
