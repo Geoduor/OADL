@@ -72,9 +72,9 @@ Anything not listed is rejected. `DELIVERED` and `CANCELLED` are final; correcti
 |---|---|
 | to PLACED | Manager notification; stored notification |
 | to CONFIRMED | Stored history entry only (no SMS or sheet row yet; UNCONFIRMED) |
-| to ASSIGNED | Agent notification; sheet row created or updated |
+| to ASSIGNED | Agent notification; agent SMS (D54, wording unconfirmed, D55); sheet row created or updated |
 | to DISPATCHED | Customer SMS (outbox); sheet update |
-| to DELIVERED | Payment row; stock movement; `deliveredAt`; sheet update (status DELIVERED) |
+| to DELIVERED | Payment row; stock movement; `deliveredAt`; customer receipt SMS (D54, wording unconfirmed); sheet update (status DELIVERED) |
 | to UNRESPONSIVE / RESCHEDULED | Manager notification; sheet update |
 | to CANCELLED | Release reservation; sheet update (handling of cancelled rows, Q5) |
 
