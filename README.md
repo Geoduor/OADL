@@ -51,11 +51,11 @@ Taken on the live site. The manager's customer column is covered because it hold
 
 ## Not built yet (and why)
 
-| Item                                       | Reason                                                                                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| One-way sync to the company's Google Sheet | Waiting for the client's updated sheet layout (Q5, Q17) and a decision on an Order ID column (Q40) |
-| SMS to customers on dispatch               | No SMS provider chosen and sender registration documents needed (Q6)                               |
-| Online payment (M-Pesa)                    | Client decision is payment on delivery for now (D41)                                               |
+| Item                                       | Reason                                                                                                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One-way sync to the company's Google Sheet | Layout decided: new `SYSTEM:` tabs with an Order ID column (D51, D52; the client is not yet told). The Google service account is not set up and the sync handler is not built |
+| SMS to customers on dispatch               | No SMS provider chosen and sender registration documents needed (Q6)                                                                                                          |
+| Online payment (M-Pesa)                    | Client decision is payment on delivery for now (D41)                                                                                                                          |
 
 ## Tech stack
 
