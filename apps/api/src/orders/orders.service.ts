@@ -39,10 +39,11 @@ export class OrdersService {
 
   // Public order creation. Prices always come from the database; the
   // idempotency key makes a repeated submit return the first order.
-  // Initial status is PLACED. Later status changes belong to the state
-  // machine service (docs/ORDER_LIFECYCLE.md), which does not exist yet.
-  // Managers get a stored notification for each new order (best effort: a
-  // failure never fails the order). TODO(confirm): sheet sync is not built yet.
+  // Initial status is PLACED. Later status changes go through
+  // OrderStatusService (docs/ORDER_LIFECYCLE.md). The customer's "order
+  // received" SMS is queued with the order (D56). Managers get a stored
+  // notification for each new order (best effort: a failure never fails the
+  // order). TODO(confirm): sheet sync is not built yet.
   async create(input: NewOrder) {
     const existing = await this.findByIdempotencyKey(input.idempotencyKey);
     if (existing) {
