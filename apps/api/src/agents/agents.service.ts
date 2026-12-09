@@ -5,11 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { isUniqueViolation } from '../prisma/unique-violation.js';
 
 const agentSelect = {
   userId: true,
   displayName: true,
   active: true,
+  sheetTabId: true,
   user: { select: { phone: true, status: true } },
   counties: { select: { county: { select: { id: true, name: true } } } },
 } as const;
@@ -93,6 +95,29 @@ export class AgentsService {
     return toView(updated);
   }
 
+  // Links the agent to their `SYSTEM:` tab in the Google Sheet, or unlinks it
+  // (null). One tab per agent. Orders already queued for a tab-less agent
+  // show on the Sync screen and can be retried once the tab is linked. The
+  // tab's existence is checked when the sync writes, not here.
+  async setSheetTab(userId: string, sheetTabId: number | null) {
+    try {
+      const agent = await this.prisma.agent.update({
+        where: { userId },
+        data: { sheetTabId },
+        select: agentSelect,
+      });
+      return toView(agent);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('Another agent already uses that tab');
+      }
+      if (isNotFound(error)) {
+        throw new NotFoundException('Agent not found');
+      }
+      throw error;
+    }
+  }
+
   // Disabling stops sign-in (the account is checked on every request) and
   // stops assignments. Works on a pending registration too, which is how the
   // manager rejects it. The account row is kept, never deleted.
@@ -160,10 +185,21 @@ export class AgentsService {
   }
 }
 
+// Prisma's "record to update not found".
+function isNotFound(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'P2025'
+  );
+}
+
 function toView(agent: {
   userId: string;
   displayName: string;
   active: boolean;
+  sheetTabId: number | null;
   user: { phone: string; status: string };
   counties: { county: { id: string; name: string } }[];
 }) {
@@ -173,6 +209,7 @@ function toView(agent: {
     phone: agent.user.phone,
     status: agent.user.status,
     active: agent.active,
+    sheetTabId: agent.sheetTabId,
     counties: agent.counties.map((entry) => entry.county),
   };
 }

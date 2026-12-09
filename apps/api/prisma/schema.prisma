@@ -216,6 +216,10 @@ model Agent {
   user        User          @relation(fields: [userId], references: [id])
   displayName String
   active      Boolean       @default(true)
+  // The agent's `SYSTEM:` tab in the company's Google Sheet, by its numeric
+  // sheetId, never its title (docs/INTEGRATIONS.md, D51). Set by the manager.
+  // Null: the agent's orders are not written to the sheet.
+  sheetTabId  Int?          @unique
   counties    AgentCounty[]
   orders      Order[]
   history     OrderStatusHistory[]
