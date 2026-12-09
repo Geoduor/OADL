@@ -37,9 +37,10 @@ export interface NewOutboxItem {
 // registered for each type, and retries failures with a growing delay. A
 // failing external service can never fail or roll back an order.
 //
-// Nothing enqueues yet: the Google Sheet and SMS handlers are blocked on
-// client answers (Q5, Q6, Q17), so the worker is idle until a handler
-// registers itself.
+// SMS items (type SMS_DISPATCH, all four SMS kinds) are queued by
+// OrdersService.create and OrderStatusService.change when SMS is configured
+// (sms/sms.config.ts); without that, nothing is queued and no handler is
+// registered. The Google Sheet handler is not built yet (Q5, Q17).
 @Injectable()
 export class OutboxService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OutboxService.name);
