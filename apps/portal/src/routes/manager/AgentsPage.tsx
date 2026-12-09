@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CountyPicker } from '../../components/CountyPicker.js';
 import { api } from '../../lib/api.js';
 import { formatNairobi } from '../../lib/format.js';
+import { parseSheetTab } from '../../lib/sheet-tab.js';
 import type {
   AgentView,
   County,
@@ -13,7 +14,8 @@ function messageOf(caught: unknown): string {
 }
 
 // Manager: approve new agents (choosing their counties, D31), change an
-// agent's counties, or disable an agent. Rejecting a registration is the
+// agent's counties, link an agent to their Google Sheet tab (D58), or disable
+// an agent. Rejecting a registration is the
 // same as disabling it. The server enforces every rule.
 export function AgentsPage() {
   const [pending, setPending] = useState<PendingRegistration[] | null>(null);
@@ -23,6 +25,9 @@ export function AgentsPage() {
   // The row being edited: a pending registration id or an agent userId.
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<string[]>([]);
+  // The agent whose sheet tab is being edited, and the typed number.
+  const [tabEditing, setTabEditing] = useState<string | null>(null);
+  const [tabDraft, setTabDraft] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -51,6 +56,7 @@ export function AgentsPage() {
     try {
       await action();
       setEditing(null);
+      setTabEditing(null);
       await load();
     } catch (caught) {
       setError(messageOf(caught));
@@ -78,6 +84,19 @@ export function AgentsPage() {
         body: { countyIds: draft },
       }),
     );
+  const saveSheetTab = (userId: string) => {
+    const parsed = parseSheetTab(tabDraft);
+    if (!parsed.ok) {
+      setError(parsed.message);
+      return Promise.resolve();
+    }
+    return run(() =>
+      api(`/agents/${userId}/sheet-tab`, {
+        method: 'PUT',
+        body: { sheetTabId: parsed.value },
+      }),
+    );
+  };
   const enable = (userId: string) =>
     run(() => api(`/agents/${userId}/enable`, { method: 'POST' }));
   const disable = (userId: string, label: string) => {
@@ -185,6 +204,12 @@ export function AgentsPage() {
                         ? agent.counties.map((c) => c.name).join(', ')
                         : 'No counties'}
                     </span>
+                    <br />
+                    <span className="muted">
+                      {agent.sheetTabId === null
+                        ? 'No sheet tab: orders are not written to the Google Sheet'
+                        : `Sheet tab ${agent.sheetTabId}`}
+                    </span>
                   </div>
                   {editing !== agent.userId && (
                     <div className="actions">
@@ -199,6 +224,20 @@ export function AgentsPage() {
                         }
                       >
                         Edit counties
+                      </button>
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => {
+                          setTabEditing(agent.userId);
+                          setTabDraft(
+                            agent.sheetTabId === null
+                              ? ''
+                              : String(agent.sheetTabId),
+                          );
+                        }}
+                      >
+                        Sheet tab
                       </button>
                       {agent.active && agent.status === 'ACTIVE' && (
                         <button
@@ -230,6 +269,38 @@ export function AgentsPage() {
                 </div>
                 {editing === agent.userId &&
                   editor(() => saveCounties(agent.userId), 'Save counties')}
+                {tabEditing === agent.userId && (
+                  <form
+                    className="editor"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void saveSheetTab(agent.userId);
+                    }}
+                  >
+                    <label className="field">
+                      Tab number (the number after gid= in the tab&apos;s
+                      address; leave empty for none)
+                      <input
+                        inputMode="numeric"
+                        autoComplete="off"
+                        value={tabDraft}
+                        onChange={(event) => setTabDraft(event.target.value)}
+                      />
+                    </label>
+                    <div className="actions">
+                      <button type="submit" className="primary" disabled={busy}>
+                        Save tab
+                      </button>
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => setTabEditing(null)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
               </li>
             ))}
           </ul>

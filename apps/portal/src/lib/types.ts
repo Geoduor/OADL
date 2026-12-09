@@ -63,6 +63,8 @@ export interface AgentView {
   phone: string;
   status: string;
   active: boolean;
+  // The agent's `SYSTEM:` tab in the Google Sheet (D58), or null.
+  sheetTabId: number | null;
   counties: County[];
 }
 

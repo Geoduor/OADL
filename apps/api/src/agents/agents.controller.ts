@@ -10,7 +10,12 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import type { AuthUser } from '../auth/auth-types.js';
-import { countyIdsSchema, type CountyIdsInput } from './agents.schemas.js';
+import {
+  countyIdsSchema,
+  sheetTabSchema,
+  type CountyIdsInput,
+  type SheetTabInput,
+} from './agents.schemas.js';
 import { AgentsService } from './agents.service.js';
 
 // Every route here is for the manager only. The global guard already
@@ -56,6 +61,17 @@ export class AgentsController {
   ) {
     requireManager(user);
     return this.agents.setCounties(userId, body.countyIds);
+  }
+
+  // Links the agent to their tab in the Google Sheet (US-16, D58).
+  @Put(':userId/sheet-tab')
+  setSheetTab(
+    @CurrentUser() user: AuthUser,
+    @Param('userId') userId: string,
+    @Body({ schema: sheetTabSchema }) body: SheetTabInput,
+  ) {
+    requireManager(user);
+    return this.agents.setSheetTab(userId, body.sheetTabId);
   }
 
   @Post(':userId/enable')

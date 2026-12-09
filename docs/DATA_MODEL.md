@@ -15,8 +15,8 @@ Implemented in Prisma: `Product` and `ProductPrice` (migration `add_products`, 2
 `email` is nullable and unique when present; it is not used to sign in yet. In Phase 1 staff sign in with the phone number (D24).
 
 ### Agent
-Implemented (migration `add_agents`) except `sheetTabId`, which comes with the Sheets sync. `id`, `userId` (1:1 with a User of role AGENT), `displayName`, `active` (whether the agent receives assignments; separate from the account `status`), `sheetTabId` (the numeric Google `sheetId` of the agent's tab, **not** the tab title, because titles contain irregular text such as an agent's name followed by `-NAIROBI`).
-Verified sheet tab IDs on 2026-11-15: `0`, `237653016`, `1797378097` (assignment to agents to be confirmed, Q4).
+Implemented (migration `add_agents`; `sheetTabId` added 2026-12-09 by migration `add_agent_sheet_tab`, unique, set by the manager, D58). `id`, `userId` (1:1 with a User of role AGENT), `displayName`, `active` (whether the agent receives assignments; separate from the account `status`), `sheetTabId` (nullable; the numeric Google `sheetId` of the agent's `SYSTEM:` tab, D51, **not** the tab title, because titles contain irregular text such as an agent's name followed by `-NAIROBI`).
+Verified sheet tab IDs on 2026-11-15: `0`, `237653016`, `1797378097` (assignment to agents to be confirmed, Q4). The system writes only to the `SYSTEM:` tabs added on 2026-12-07 (`1001`, `1002`, `1003`, D51), never to these.
 
 ### County
 `id`, `name` (unique), `code` (unique integer). Seeded with the 47 counties from the First Schedule of the Constitution of Kenya (source linked in `apps/api/prisma/data/counties.ts`); `code` is the number in the Schedule. Names are as written there (for example `Nairobi City`, `Taita/Taveta`); storefront display names are to be confirmed.

@@ -8,7 +8,7 @@ How to answer: reply to each question with **OK** (accept our suggestion) or wri
 
 You asked the developer to decide, so these were done on 2026-12-07. Nothing here costs money.
 
-1. **Google Sheet (Q5, Q17, Q20, Q40).** We added three new tabs to "OADL-AGENTS SHEET ORDERS", one per agent, named `SYSTEM:` plus the agent's tab name. The system will write each order there with an Order ID, a header row and the status in words (Assigned, Dispatched, Rescheduled, Unresponsive, Delivered, Cancelled). **Your three existing tabs were not changed.** Agents should not type in the new tabs; they update orders in the app. If you dislike this, the three new tabs can be deleted and nothing else is affected.
+1. **Google Sheet (Q5, Q17, Q20, Q40).** We added three new tabs to "OADL-AGENTS SHEET ORDERS", one per agent, named `SYSTEM:` plus the agent's tab name. The system will write each order there with an Order ID, a header row and the status in words (Assigned, Dispatched, Rescheduled, Unresponsive, Delivered, Cancelled). If an order moves to another agent, its row in the first agent's tab stays and shows **Reassigned**. **Your three existing tabs were not changed.** Agents should not type in the new tabs; they update orders in the app. If you dislike this, the three new tabs can be deleted and nothing else is affected.
 2. **Failed background tasks (Q38).** If sending to the Google Sheet or an SMS fails, the system tries again several times over about an hour, then shows the item to the manager on a "Sync" screen with a "Try again" button. Customers' orders are never affected by this. Is an hour enough, or would you like it to keep trying through the night?
 3. **Login protection.** After 10 wrong passwords the account pauses for 15 minutes. This protects against password guessing.
 
@@ -49,6 +49,6 @@ We researched the options (details in `docs/INTEGRATIONS.md`). Nothing has been 
 
 ## 5. What we will do when you answer
 
-- Sheet sync is the next feature to build. It needs only your OK on section 1, item 1, and access to the sheet for our service login.
+- Sheet sync is built and switched off. We switch it on after your OK on section 1, item 1, and access to the sheet for our service login.
 - SMS cannot start until section 3 is answered and the paperwork is in hand.
 - Anything not answered stays marked `UNCONFIRMED` in the docs and is not built.

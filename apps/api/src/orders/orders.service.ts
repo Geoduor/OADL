@@ -43,7 +43,8 @@ export class OrdersService {
   // OrderStatusService (docs/ORDER_LIFECYCLE.md). The customer's "order
   // received" SMS is queued with the order (D56). Managers get a stored
   // notification for each new order (best effort: a failure never fails the
-  // order). TODO(confirm): sheet sync is not built yet.
+  // order). The order reaches the Google Sheet once it is assigned to an
+  // agent (OrderStatusService).
   async create(input: NewOrder) {
     const existing = await this.findByIdempotencyKey(input.idempotencyKey);
     if (existing) {

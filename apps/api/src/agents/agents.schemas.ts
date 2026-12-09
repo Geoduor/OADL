@@ -8,3 +8,12 @@ export const countyIdsSchema = z.object({
 });
 
 export type CountyIdsInput = z.infer<typeof countyIdsSchema>;
+
+// The agent's `SYSTEM:` tab in the Google Sheet, by its numeric sheetId
+// (D51, D58), or null to unlink it. Google's sheetId is a non-negative
+// integer; the upper bound is Postgres's INTEGER.
+export const sheetTabSchema = z.object({
+  sheetTabId: z.number().int().min(0).max(2_147_483_647).nullable(),
+});
+
+export type SheetTabInput = z.infer<typeof sheetTabSchema>;

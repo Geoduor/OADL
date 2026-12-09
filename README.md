@@ -32,7 +32,7 @@ Taken on the live site. The manager's customer column is covered because it hold
 **Manager dashboard** (React + Vite)
 
 - Order list with filters and a detail page with history; confirm, assign (manually or automatically by county and fewest open orders), move to another agent, reschedule, retry, cancel with a reason; create an order on a customer's behalf.
-- Agents: approve or reject registrations with county selection, edit counties, disable and re-enable.
+- Agents: approve or reject registrations with county selection, edit counties, link each agent's Google Sheet tab, disable and re-enable.
 - Stock: what each agent holds, issue, return and correct stock, full movement history.
 - Payments: cash and M-Pesa collected per agent by date range.
 - Sync: background tasks (Google Sheet, SMS) that failed, with a "Try again" button.
@@ -47,13 +47,13 @@ Taken on the live site. The manager's customer column is covered because it hold
 
 - State machine for order statuses, enforced in one service method that writes history, adjusts stock and creates notifications.
 - Cookie sessions with scrypt password hashing, login lockout after repeated wrong passwords, server-side role guards, rate limiting.
-- Outbox for background side effects with retries. SMS to customers (received, dispatched, delivered) and to agents (assigned) are sent through it by Celcom Africa, switched off until configured (D56). The Google Sheet handler is not built yet, see below.
+- Outbox for background side effects with retries. SMS to customers (received, dispatched, delivered) and to agents (assigned) are sent through it by Celcom Africa, switched off until configured (D56). Order changes are also written to the company's Google Sheet, one `SYSTEM:` tab per agent, switched off until configured (D58).
 
 ## Not built yet (and why)
 
 | Item                                       | Reason                                                                                                                                                                        |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One-way sync to the company's Google Sheet | Layout decided: new `SYSTEM:` tabs with an Order ID column (D51, D52; the client is not yet told). The Google service account is not set up and the sync handler is not built |
+| Writing to the live Google Sheet | Code is built (D58); waits for the Google service account and each agent's tab link. Layout decided (D51, D52, D58; the client is not yet told) |
 | Sending SMS for real                       | Code is built (D56); waits for the "OADL" sender ID registration, Celcom credentials and approved wording                                                                     |
 | Online payment (M-Pesa)                    | Client decision is payment on delivery for now (D41)                                                                                                                          |
 

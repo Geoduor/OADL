@@ -53,5 +53,5 @@ Task board items D1 to D4 (user guides, QA scripts, glossary, client question li
 
 ## What is not claimed
 
-- Google Sheet sync and customer SMS are not built (blocked on client answers, see `README.md`).
+- Google Sheet sync and customer SMS are built but switched off until their credentials are set (see `README.md`).
 - The test counts and deployment are real, but the live site still runs with staging-grade settings and test Turnstile keys until the go-live checklist in `docs/DEPLOYMENT.md` is finished.

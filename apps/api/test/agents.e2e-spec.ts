@@ -246,6 +246,92 @@ describe('Agent approval (e2e)', () => {
     expect(ids).toEqual([countyIds[1], countyIds[2]].sort());
   });
 
+  it('links an agent to a sheet tab, one tab per agent, and unlinks it (D58)', async () => {
+    const http = app.getHttpServer();
+    const tab = 700000 + base;
+    const first = await makeUser(phone(20), 'AGENT', 'PENDING');
+    const second = await makeUser(phone(21), 'AGENT', 'PENDING');
+    for (const user of [first, second]) {
+      await request(http)
+        .post(`/agents/${user.id}/approve`)
+        .set(asManager())
+        .send({ countyIds: [countyIds[0]] })
+        .expect(200);
+    }
+
+    const linked = await request(http)
+      .put(`/agents/${first.id}/sheet-tab`)
+      .set(asManager())
+      .send({ sheetTabId: tab })
+      .expect(200);
+    expect((linked.body as { sheetTabId: number }).sheetTabId).toBe(tab);
+    const list = await request(http)
+      .get('/agents')
+      .set(asManager())
+      .expect(200);
+    expect(
+      (list.body as { userId: string; sheetTabId: number | null }[]).find(
+        (a) => a.userId === first.id,
+      )?.sheetTabId,
+    ).toBe(tab);
+
+    // The same tab for a second agent is refused.
+    await request(http)
+      .put(`/agents/${second.id}/sheet-tab`)
+      .set(asManager())
+      .send({ sheetTabId: tab })
+      .expect(409);
+
+    // Unlinking frees the tab.
+    await request(http)
+      .put(`/agents/${first.id}/sheet-tab`)
+      .set(asManager())
+      .send({ sheetTabId: null })
+      .expect(200);
+    await request(http)
+      .put(`/agents/${second.id}/sheet-tab`)
+      .set(asManager())
+      .send({ sheetTabId: tab })
+      .expect(200);
+  });
+
+  it('refuses a bad sheet tab, an unknown agent, and agents', async () => {
+    const http = app.getHttpServer();
+    const user = await makeUser(phone(22), 'AGENT', 'PENDING');
+    await request(http)
+      .post(`/agents/${user.id}/approve`)
+      .set(asManager())
+      .send({ countyIds: [countyIds[0]] })
+      .expect(200);
+    for (const sheetTabId of [-1, 1.5, '1001', 2_147_483_648]) {
+      await request(http)
+        .put(`/agents/${user.id}/sheet-tab`)
+        .set(asManager())
+        .send({ sheetTabId })
+        .expect(400);
+    }
+    await request(http)
+      .put(`/agents/${user.id}/sheet-tab`)
+      .set(asManager())
+      .send({})
+      .expect(400);
+    await request(http)
+      .put('/agents/no-such-user/sheet-tab')
+      .set(asManager())
+      .send({ sheetTabId: 1 })
+      .expect(404);
+    await request(http)
+      .put(`/agents/${user.id}/sheet-tab`)
+      .set({ Cookie: agentCookie })
+      .send({ sheetTabId: 1 })
+      .expect(403);
+    const after = await prisma.agent.findUniqueOrThrow({
+      where: { userId: user.id },
+      select: { sheetTabId: true },
+    });
+    expect(after.sheetTabId).toBeNull();
+  });
+
   it('disables an agent: sessions end, sign-in is refused, assignments stop', async () => {
     const http = app.getHttpServer();
     const number = phone(7);

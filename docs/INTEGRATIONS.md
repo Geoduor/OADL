@@ -38,8 +38,8 @@ The agents' current tabs (above) are **not changed** and are never written to. O
 | Column | Header | Content |
 |---|---|---|
 | A | Order ID | the `orderNo`; the only key used to find a row |
-| B | Status | `ASSIGNED`, `DISPATCHED`, `RESCHEDULED`, `UNRESPONSIVE`, `DELIVERED` or `CANCELLED` |
-| C | Delivery date | `DD/MM/YYYY`, scheduled date (working assumption for Q1), plain text |
+| B | Status | `ASSIGNED`, `DISPATCHED`, `RESCHEDULED`, `UNRESPONSIVE`, `DELIVERED` or `CANCELLED`; `REASSIGNED` in the tab of an agent the order was taken from (D58) |
+| C | Delivery date | `DD/MM/YYYY`, scheduled date (working assumption for Q1), plain text; blank until a date is set (D58) |
 | D | Customer name | |
 | E | Phone | local format with the leading 0, plain text |
 | F | Products | `{quantity} {PRODUCT NAME}` joined with ` + ` |
@@ -59,16 +59,27 @@ Source: [Create access credentials](https://developers.google.com/workspace/guid
 2. IAM & Admin, Service Accounts, **Create service account**. Choose a name (the generated ID cannot be changed later). Skip the optional project roles: roles do not give access to Workspace files. Click Done and note the service account's email address.
 3. Open the service account, Keys tab, **Add key**, **Create new key**, **JSON**. The file downloads once and cannot be downloaded again. It is a secret: never commit it, never paste it in chat or a screenshot.
 4. Share the sheet with the service account's email as **Editor**, as you would with a person. Untick "Notify people", because a service account has no inbox.
-5. Put the key's JSON in the API's environment as `GOOGLE_SERVICE_ACCOUNT_JSON` and the sheet's id (the part of the sheet's address between `/d/` and `/edit`) as `GOOGLE_SHEET_ID`, in Render's settings only.
-6. After the sync works, lock the three `SYSTEM:` tabs so that only the service account (and the owner) can edit them.
+5. Put the key's JSON (or base64 of it) in the API's environment as `GOOGLE_SERVICE_ACCOUNT_JSON` and the sheet's id (the part of the sheet's address between `/d/` and `/edit`) as `GOOGLE_SHEET_ID`, in Render's settings only.
+6. In the portal, **Agents**, **Sheet tab**: enter each agent's tab number (the number after `gid=` in the tab's address, for example 1001). An agent with no tab gets a failed item on the Sync screen for each order, with "Try again" once the tab is linked.
+7. After the sync works, lock the three `SYSTEM:` tabs so that only the service account (and the owner) can edit them.
 
 ### Sync rules
 1. Upsert: find the row by Order ID in column A of the assigned agent's `SYSTEM:` tab; update it if found, otherwise append. Never rely on row position, so sorting or inserting rows is safe.
 2. On every later status change, update column B, I and any changed fields.
-3. On reassignment, the order is written into the new agent's tab. What happens to the row in the old agent's tab is **not decided** (remove it, or keep it with a note). TODO(confirm) before building.
+3. On reassignment, the order is written into the new agent's tab. The row in the old agent's tab is **kept, with Status `REASSIGNED`** (D58, 2026-12-09); the same happens when the manager takes an order back from an agent (D32). Rows are never deleted.
 4. Handlers are idempotent and retried by the outbox (D43); failures show on the manager's Sync screen.
 5. Respect the Sheets API quotas (check the current limits); batch writes where possible.
 6. The sync **never reads** sheet edits back into the database.
+
+### Implemented (2026-12-09, `apps/api/src/sheets`, D58)
+
+- **When:** `OrderStatusService.change` queues a `SHEET_UPSERT_ORDER` outbox item, in the same transaction, for every change of an order that has or had an agent. The payload holds at most the id of the agent the order was taken from. Orders that never reached an agent are not written. Nothing is queued while the sync is off.
+- **What it writes:** the handler reads the order's current state when it runs, so a late or repeated item still writes the truth. It marks the previous agent's row `REASSIGNED` if that tab has one (unless the order has come back to them), then upserts the current agent's row.
+- **Calls, by `sheetId` only:** `spreadsheets.get` with `fields=sheets.properties(sheetId,sheetType,gridProperties)` (does the tab exist, how many rows); `values:batchGetByDataFilter` on column A from row 2 (find the Order ID); `values:batchUpdateByDataFilter` with `RAW` for columns A to I of one row; and `spreadsheets:batchUpdate` with `appendDimension` (100 rows) when the tab is full, because the docs do not say a value write grows the grid. A new order goes below the last filled Order ID.
+- **Quota:** an item makes 3 or 4 calls, plus 3 when it also marks a previous agent's row. Against 60 reads and 60 writes per minute for the service account, that is roughly 20 items a minute, far above today's volume.
+- **One writer:** the outbox worker runs items one at a time in one API process (D43), so two new orders cannot pick the same empty row. Revisit with several API instances.
+- **Errors:** a 400 is not retried (shown on the Sync screen at once); anything else (429, 5xx, network, sign-in) is retried by the outbox (Q38). Error text holds only the HTTP status, never the response body, which could echo customer details. An agent with no tab linked, or a tab id the sheet does not have, fails at once with a plain message. TODO(confirm): the status Google returns when the sheet is not shared with the service account (403 or 404) is not documented; it is retried.
+- **Tests:** `apps/api/src/sheets/*.spec.ts` (row layout, config, writer, request shapes) and `apps/api/test/sheet-sync.e2e-spec.ts` (real database, in-memory sheet in place of Google). Not yet tested against the real sheet: do one test order on staging and check the row, the leading 0 of the phone and the text date.
 
 ### Privacy
 The sheet holds customer names and phones. Restrict who it is shared with and keep the service account the only automated writer.
