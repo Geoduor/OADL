@@ -22,6 +22,8 @@ export const copy = {
   location: 'Delivery location',
   locationHint: 'Town, estate or nearest landmark',
   total: 'Total',
+  payOnDeliveryShort: 'Pay on delivery',
+  weCallYou: 'We call you to confirm',
   payOnDelivery: 'Pay on delivery. You pay when your order is delivered.',
   submit: 'Place order',
   submitting: 'Placing your order…',

@@ -35,7 +35,20 @@ export default async function ConfirmationPage({
 
   return (
     <>
-      <h1>{copy.thanksHeading}</h1>
+      <div className="mt-6 flex size-12 items-center justify-center bg-grey-200">
+        <svg
+          aria-hidden="true"
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </div>
+      <h1 className="-mt-2">{copy.thanksHeading}</h1>
       <div className="card">
         <p className="muted">{copy.orderNumber}</p>
         <p className="orderno">{orderNo}</p>

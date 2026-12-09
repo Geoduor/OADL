@@ -49,13 +49,32 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <h1>{product.name}</h1>
-      {image && (
+      <h1 className="mt-5 text-[2.1rem] leading-[0.95] [overflow-wrap:anywhere] [font-stretch:125%]">
+        {product.name}
+      </h1>
+      {image ? (
         // A plain image: the address comes from our own catalogue.
         // oxlint-disable-next-line nextjs/no-img-element
         <img className="hero" src={image} alt={product.name} />
+      ) : (
+        // No photo yet (the client will send them, Q14, D57): the product
+        // name set large on grey stands in, so the page never looks broken.
+        <div
+          aria-hidden="true"
+          className="flex aspect-[4/3] items-end bg-grey-100 p-5"
+        >
+          <span className="text-[1.9rem] leading-[0.95] font-black text-grey-400 [overflow-wrap:anywhere] [font-stretch:125%]">
+            {product.name}
+          </span>
+        </div>
       )}
-      {product.description && <p>{product.description}</p>}
+      {product.description && (
+        <p className="text-[1.05rem] leading-relaxed">{product.description}</p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <span className="pill filled">{copy.payOnDeliveryShort}</span>
+        <span className="pill">{copy.weCallYou}</span>
+      </div>
       <OrderForm product={product} counties={counties} />
       <WhatsAppButton
         message={`Hello, I have a question about ${product.name}.`}

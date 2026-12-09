@@ -11,18 +11,23 @@ export default async function HomePage() {
   const products = await getProducts();
   return (
     <>
-      <h1>{copy.homeHeading}</h1>
+      <h1 className="mt-4">{copy.homeHeading}</h1>
       {products.length === 0 && <p className="muted">{copy.homeEmpty}</p>}
       <ul className="products">
         {products.map((product) => {
           const lowest = Math.min(...product.prices.map((p) => p.priceKes));
           return (
             <li key={product.id}>
-              <Link href={`/products/${product.slug}`} className="card block">
-                <strong>{product.name}</strong>
+              <Link
+                href={`/products/${product.slug}`}
+                className="card min-h-24 content-center no-underline"
+              >
+                <span className="text-2xl font-extrabold [font-stretch:115%]">
+                  {product.name}
+                </span>
                 {Number.isFinite(lowest) && (
-                  <span className="muted">
-                    {copy.from} {formatKes(lowest)}
+                  <span className="text-[1.05rem]">
+                    {copy.from} <strong>{formatKes(lowest)}</strong>
                   </span>
                 )}
               </Link>

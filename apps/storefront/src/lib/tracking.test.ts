@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { copy } from './copy';
-import { isTrackingToken, statusMessage, trackingPath } from './tracking';
+import {
+  isTrackingToken,
+  statusMessage,
+  trackingPath,
+  trackingStep,
+} from './tracking';
 
 describe('isTrackingToken', () => {
   it('accepts 22 URL-safe characters only', () => {
@@ -37,5 +42,18 @@ describe('statusMessage', () => {
 describe('trackingPath', () => {
   it('builds the page address', () => {
     expect(trackingPath('abc')).toBe('/track/abc');
+  });
+});
+
+describe('trackingStep', () => {
+  it('places each status on the four steps, or off them', () => {
+    expect(trackingStep('PLACED')).toBe(0);
+    expect(trackingStep('CONFIRMED')).toBe(1);
+    expect(trackingStep('ASSIGNED')).toBe(1);
+    expect(trackingStep('DISPATCHED')).toBe(2);
+    expect(trackingStep('DELIVERED')).toBe(3);
+    expect(trackingStep('UNRESPONSIVE')).toBeNull();
+    expect(trackingStep('RESCHEDULED')).toBeNull();
+    expect(trackingStep('CANCELLED')).toBeNull();
   });
 });

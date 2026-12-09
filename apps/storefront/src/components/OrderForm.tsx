@@ -88,7 +88,7 @@ export function OrderForm({
   }
 
   return (
-    <form className="card" onSubmit={(event) => void submit(event)}>
+    <form className="form" onSubmit={(event) => void submit(event)}>
       <h2>{copy.chooseBundle}</h2>
       <div className="bundles" role="radiogroup" aria-label={copy.chooseBundle}>
         {product.prices.map((price) => (
@@ -171,21 +171,22 @@ export function OrderForm({
         />
       )}
 
-      <p className="total">
-        {copy.total}:{' '}
-        <strong>{selected ? formatKes(selected.priceKes) : '—'}</strong>
-      </p>
-      <p className="note">{copy.payOnDelivery}</p>
-
-      {!botCheckAvailable && <p className="error">{copy.botCheckMissing}</p>}
-      {error && (
-        <p className="error" role="alert">
-          {error}
+      <div className="checkout">
+        <p className="total">
+          {copy.total}
+          <strong>{selected ? formatKes(selected.priceKes) : '—'}</strong>
         </p>
-      )}
-      <button type="submit" className="primary" disabled={busy || !ready}>
-        {busy ? copy.submitting : copy.submit}
-      </button>
+        {!botCheckAvailable && <p className="error">{copy.botCheckMissing}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="primary" disabled={busy || !ready}>
+          {busy ? copy.submitting : copy.submit}
+        </button>
+        <p className="note">{copy.payOnDelivery}</p>
+      </div>
     </form>
   );
 }
