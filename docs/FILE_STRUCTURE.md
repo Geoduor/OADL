@@ -58,7 +58,7 @@ OADL/
 │  │  │     ├─ notifications/   # stored notifications
 │  │  │     ├─ realtime/        # WebSocket gateway
 │  │  │     ├─ sms/             # SmsProvider interface + implementation
-│  │  │     ├─ sheets-sync/     # outbox handler for Google Sheets
+│  │  │     ├─ sheets/          # Google Sheet outbox handler (built: apps/api/src/sheets)
 │  │  │     ├─ outbox/          # worker, retry, failure handling
 │  │  │     ├─ audit/
 │  │  │     └─ health/

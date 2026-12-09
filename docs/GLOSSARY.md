@@ -16,6 +16,7 @@ An order is always in exactly one status. Only one service method in the API may
 | `UNRESPONSIVE` | The customer could not be reached (by the agent, or by the manager at confirmation). Adds one to the order's attempt count | agent or manager |
 | `RESCHEDULED` | A new delivery date was agreed; a date is required | agent or manager |
 | `CANCELLED` | Order cancelled; a reason is required. **Final** | manager |
+| `REASSIGNED` (sheet only) | Not an order status. Shown in the Google Sheet, in the tab of an agent an order was taken from (D58) | the system |
 
 - **Final status:** `DELIVERED` and `CANCELLED`. An order never leaves them; corrections need a separate audited adjustment that is not designed yet (Q15).
 - **Transition:** one allowed move from a status to another, for example `DISPATCHED` to `DELIVERED`. Anything not listed is rejected.
