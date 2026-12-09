@@ -5,8 +5,9 @@ import { formatKes } from '../../lib/format.js';
 import { friendlyError } from '../../lib/errors.js';
 import type { AgentOverview, StockRow } from '../../lib/types.js';
 
-// Agent: today at a glance. Cash collected is what the agent recorded at
-// delivery (D38), not earnings: there is no fee rule yet (Q34).
+// Agent: today at a glance. "Collected" is what the agent recorded at
+// delivery, cash and M-Pesa together (D38, D57), not earnings: there is no
+// fee rule yet (Q34).
 export function AgentHomePage() {
   const [overview, setOverview] = useState<AgentOverview | null>(null);
   const [stock, setStock] = useState<StockRow[] | null>(null);
@@ -55,50 +56,75 @@ export function AgentHomePage() {
       )}
       {overview && (
         <>
-          <div className="grid2">
-            <div className="item">
-              <h2>Completed today</h2>
-              <p className="big">
-                {overview.completedToday.done} / {overview.completedToday.of}
-              </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid gap-1 bg-ink p-4 text-paper">
+              <span className="text-sm text-grey-200">Completed today</span>
+              <span className="big">
+                {overview.completedToday.done} of {overview.completedToday.of}
+              </span>
             </div>
-            <div className="item">
-              <h2>Cash collected today</h2>
-              <p className="big">{formatKes(overview.collectedTodayKes)}</p>
-              <p className="muted">
-                {overview.deliveredToday} delivered · as you recorded it
-              </p>
+            <div className="grid gap-1 border-2 border-ink p-4">
+              <span className="text-sm text-grey-600">Collected today</span>
+              <span className="big text-[1.3rem] leading-[1.6] whitespace-nowrap [font-stretch:100%]">
+                {formatKes(overview.collectedTodayKes)}
+              </span>
+              <span className="text-sm text-grey-600">
+                Cash and M-Pesa, as you recorded it ({overview.deliveredToday}{' '}
+                delivered)
+              </span>
             </div>
           </div>
-          <div className="item">
-            <h2>
-              Open orders: {overview.open.total}{' '}
-              <Link to="/agent/orders">See all</Link>
-            </h2>
-            <ul className="plain">
-              <li>Assigned: {overview.open.assigned}</li>
-              <li>Dispatched: {overview.open.dispatched}</li>
-              <li>Rescheduled: {overview.open.rescheduled}</li>
-              <li>Customer unresponsive: {overview.open.unresponsive}</li>
-            </ul>
+          <div className="mt-6 flex items-center justify-between">
+            <h2 className="m-0">Open orders · {overview.open.total}</h2>
+            <Link to="/agent/orders" className="font-semibold">
+              See all
+            </Link>
           </div>
-        </>
-      )}
-      {stock && (
-        <div className="item">
-          <h2>
-            My stock <Link to="/agent/stock">Details</Link>
-          </h2>
-          {stock.length === 0 && (
-            <p className="muted">No stock has been issued to you yet.</p>
-          )}
-          <ul className="plain">
-            {stock.map((row) => (
-              <li key={row.productId}>
-                {row.productName}: {row.available} free ({row.onHand} on hand)
+          <ul className="plain mt-2 border-t-2 border-ink">
+            {[
+              ['Assigned', overview.open.assigned],
+              ['Dispatched', overview.open.dispatched],
+              ['Rescheduled', overview.open.rescheduled],
+              ['Customer unresponsive', overview.open.unresponsive],
+            ].map(([label, count]) => (
+              <li key={label} className="border-b border-grey-200">
+                <Link
+                  to="/agent/orders"
+                  className="flex min-h-13 items-center justify-between text-[1.05rem] no-underline"
+                >
+                  <span>{label}</span>
+                  <strong
+                    className={
+                      count === 0 ? 'text-xl text-grey-600' : 'text-xl'
+                    }
+                  >
+                    {count}
+                  </strong>
+                </Link>
               </li>
             ))}
           </ul>
+        </>
+      )}
+      {stock && (
+        <div className="mt-5 flex items-center justify-between bg-grey-100 p-4">
+          <div className="grid gap-0.5">
+            <span className="text-sm text-grey-600">My stock</span>
+            {stock.length === 0 && (
+              <span>No stock has been issued to you yet.</span>
+            )}
+            {stock.map((row) => (
+              <span key={row.productId}>
+                <strong>
+                  {row.productName}: {row.available} free
+                </strong>{' '}
+                <span className="text-grey-600">({row.onHand} on hand)</span>
+              </span>
+            ))}
+          </div>
+          <Link to="/agent/stock" className="font-semibold">
+            Details
+          </Link>
         </div>
       )}
     </section>

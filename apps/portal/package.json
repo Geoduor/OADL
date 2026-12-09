@@ -16,11 +16,13 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" index.html"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router": "7.18.5"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -28,6 +30,7 @@
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
     "prettier": "^3.4.2",
+    "tailwindcss": "4.3.5",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"

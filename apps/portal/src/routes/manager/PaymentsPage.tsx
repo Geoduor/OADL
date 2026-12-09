@@ -71,7 +71,7 @@ export function PaymentsPage() {
         </button>
       </div>
       <div className="actions wrap">
-        <label className="inline">
+        <label className="inline-row">
           From
           <input
             type="date"
@@ -80,7 +80,7 @@ export function PaymentsPage() {
             onChange={(event) => setFrom(event.target.value)}
           />
         </label>
-        <label className="inline">
+        <label className="inline-row">
           To
           <input
             type="date"
