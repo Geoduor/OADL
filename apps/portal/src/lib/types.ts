@@ -65,6 +65,8 @@ export interface AgentView {
   active: boolean;
   // The agent's `SYSTEM:` tab in the Google Sheet (D58), or null.
   sheetTabId: number | null;
+  // Off duty: auto-assign skips them (D59).
+  onDuty: boolean;
   counties: County[];
 }
 
@@ -184,6 +186,7 @@ export type HistoryRange = 'today' | 'week' | 'month' | 'all';
 
 export interface AgentOverview {
   date: string;
+  onDuty: boolean;
   deliveredToday: number;
   collectedTodayKes: number;
   open: {

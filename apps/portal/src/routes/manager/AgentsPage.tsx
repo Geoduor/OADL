@@ -8,6 +8,7 @@ import type {
   County,
   PendingRegistration,
 } from '../../lib/types.js';
+import { dutyLabel } from '../../lib/duty.js';
 
 function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : 'Something went wrong';
@@ -231,6 +232,17 @@ export function AgentsPage() {
                     {(!agent.active || agent.status !== 'ACTIVE') && (
                       <span className="badge cancelled">Disabled</span>
                     )}
+                    {agent.active && agent.status === 'ACTIVE' && (
+                      <span
+                        className={
+                          agent.onDuty
+                            ? 'badge delivered'
+                            : 'badge unresponsive'
+                        }
+                      >
+                        {dutyLabel(agent.onDuty)}
+                      </span>
+                    )}
                     <br />
                     <span className="muted">{agent.phone}</span>
                     <br />
@@ -267,6 +279,23 @@ export function AgentsPage() {
                       >
                         Sheet tab
                       </button>
+                      {agent.active && agent.status === 'ACTIVE' && (
+                        <button
+                          type="button"
+                          className="link"
+                          disabled={busy}
+                          onClick={() =>
+                            void run(() =>
+                              api(`/agents/${agent.userId}/duty`, {
+                                method: 'PUT',
+                                body: { onDuty: !agent.onDuty },
+                              }),
+                            )
+                          }
+                        >
+                          {agent.onDuty ? 'Set off duty' : 'Set on duty'}
+                        </button>
+                      )}
                       {agent.active && agent.status === 'ACTIVE' && (
                         <button
                           type="button"

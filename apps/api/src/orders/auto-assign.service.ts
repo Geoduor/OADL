@@ -55,7 +55,7 @@ export class AutoAssignService {
         user: { status: 'ACTIVE', role: 'AGENT' },
         counties: { some: { countyId: order.countyId } },
       },
-      select: { id: true, userId: true, displayName: true },
+      select: { id: true, userId: true, displayName: true, onDuty: true },
     });
     const ids = agents.map((agent) => agent.id);
     const [levels, openCounts] = await Promise.all([
@@ -74,6 +74,7 @@ export class AutoAssignService {
       userId: agent.userId,
       displayName: agent.displayName,
       openOrders: open.get(agent.id) ?? 0,
+      onDuty: agent.onDuty,
       hasStock:
         findShortfalls(levels.get(agent.id) ?? new Map(), order.items)
           .length === 0,
@@ -92,7 +93,7 @@ export class AutoAssignService {
       to: 'ASSIGNED',
       agentUserId: choice.agent.userId,
       reason:
-        'Auto-assigned: covers the county, has the stock, fewest open orders',
+        'Auto-assigned: covers the county, on duty, has the stock, fewest open orders',
     });
   }
 }

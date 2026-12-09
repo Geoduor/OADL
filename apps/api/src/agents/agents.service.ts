@@ -12,6 +12,7 @@ const agentSelect = {
   displayName: true,
   active: true,
   sheetTabId: true,
+  onDuty: true,
   user: { select: { phone: true, status: true } },
   counties: { select: { county: { select: { id: true, name: true } } } },
 } as const;
@@ -118,6 +119,24 @@ export class AgentsService {
     }
   }
 
+  // The manager switches an agent on or off duty (D59). Off duty only takes
+  // them out of auto-assign; their open orders stay with them.
+  async setDuty(userId: string, onDuty: boolean) {
+    try {
+      const agent = await this.prisma.agent.update({
+        where: { userId },
+        data: { onDuty },
+        select: agentSelect,
+      });
+      return toView(agent);
+    } catch (error) {
+      if (isNotFound(error)) {
+        throw new NotFoundException('Agent not found');
+      }
+      throw error;
+    }
+  }
+
   // Disabling stops sign-in (the account is checked on every request) and
   // stops assignments. Works on a pending registration too, which is how the
   // manager rejects it. The account row is kept, never deleted.
@@ -200,6 +219,7 @@ function toView(agent: {
   displayName: string;
   active: boolean;
   sheetTabId: number | null;
+  onDuty: boolean;
   user: { phone: string; status: string };
   counties: { county: { id: string; name: string } }[];
 }) {
@@ -210,6 +230,7 @@ function toView(agent: {
     status: agent.user.status,
     active: agent.active,
     sheetTabId: agent.sheetTabId,
+    onDuty: agent.onDuty,
     counties: agent.counties.map((entry) => entry.county),
   };
 }

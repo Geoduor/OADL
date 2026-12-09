@@ -220,6 +220,11 @@ model Agent {
   // sheetId, never its title (docs/INTEGRATIONS.md, D51). Set by the manager.
   // Null: the agent's orders are not written to the sheet.
   sheetTabId  Int?          @unique
+  // Duty status (D59): an agent who is off duty is skipped by auto-assign; the
+  // manager can still assign by hand, with a warning. The agent and the
+  // manager can both change it. It never resets by itself; new agents start
+  // on duty.
+  onDuty      Boolean       @default(true)
   counties    AgentCounty[]
   orders      Order[]
   history     OrderStatusHistory[]

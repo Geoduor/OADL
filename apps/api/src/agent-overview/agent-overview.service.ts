@@ -58,8 +58,13 @@ export class AgentOverviewService {
       openTotal += row._count._all;
     }
     const deliveredToday = today._count._all;
+    const { onDuty } = await this.prisma.agent.findUniqueOrThrow({
+      where: { id: agentId },
+      select: { onDuty: true },
+    });
     return {
       date,
+      onDuty,
       deliveredToday,
       collectedTodayKes: today._sum.amountKes ?? 0,
       open: {
@@ -75,6 +80,17 @@ export class AgentOverviewService {
       // what the 17 counts.
       completedToday: { done: deliveredToday, of: deliveredToday + openTotal },
     };
+  }
+
+  // The agent switches themselves on or off duty (D59). Only their own row.
+  async setDuty(userId: string, onDuty: boolean) {
+    const agentId = await this.agentIdFor(userId);
+    const agent = await this.prisma.agent.update({
+      where: { id: agentId },
+      data: { onDuty },
+      select: { onDuty: true },
+    });
+    return { onDuty: agent.onDuty };
   }
 
   // Delivered orders with what was collected. Deliberately no customer name,

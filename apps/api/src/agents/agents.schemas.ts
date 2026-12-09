@@ -17,3 +17,8 @@ export const sheetTabSchema = z.object({
 });
 
 export type SheetTabInput = z.infer<typeof sheetTabSchema>;
+
+// On duty or off duty (D59). Used by the manager and by the agent.
+export const dutySchema = z.object({ onDuty: z.boolean() });
+
+export type DutyInput = z.infer<typeof dutySchema>;

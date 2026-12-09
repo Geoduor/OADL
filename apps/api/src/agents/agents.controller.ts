@@ -12,8 +12,10 @@ import { CurrentUser } from '@nestjs/authentication';
 import type { AuthUser } from '../auth/auth-types.js';
 import {
   countyIdsSchema,
+  dutySchema,
   sheetTabSchema,
   type CountyIdsInput,
+  type DutyInput,
   type SheetTabInput,
 } from './agents.schemas.js';
 import { AgentsService } from './agents.service.js';
@@ -72,6 +74,17 @@ export class AgentsController {
   ) {
     requireManager(user);
     return this.agents.setSheetTab(userId, body.sheetTabId);
+  }
+
+  // Puts an agent on or off duty (D59).
+  @Put(':userId/duty')
+  setDuty(
+    @CurrentUser() user: AuthUser,
+    @Param('userId') userId: string,
+    @Body({ schema: dutySchema }) body: DutyInput,
+  ) {
+    requireManager(user);
+    return this.agents.setDuty(userId, body.onDuty);
   }
 
   @Post(':userId/enable')

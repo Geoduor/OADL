@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatKes } from '../../lib/format.js';
+import { dutyLabel } from '../../lib/duty.js';
 import { friendlyError } from '../../lib/errors.js';
 import type { AgentOverview, StockRow } from '../../lib/types.js';
 
@@ -14,6 +15,27 @@ export function AgentHomePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [reloadKey, setReloadKey] = useState(0);
+  const [dutyBusy, setDutyBusy] = useState(false);
+  const [dutyError, setDutyError] = useState<string | null>(null);
+
+  // The agent's own on/off duty switch (D59).
+  async function toggleDuty(next: boolean) {
+    setDutyBusy(true);
+    setDutyError(null);
+    try {
+      const result = await api<{ onDuty: boolean }>('/agent/duty', {
+        method: 'PUT',
+        body: { onDuty: next },
+      });
+      setOverview((current) =>
+        current ? { ...current, onDuty: result.onDuty } : current,
+      );
+    } catch (caught) {
+      setDutyError(friendlyError(caught));
+    } finally {
+      setDutyBusy(false);
+    }
+  }
 
   useEffect(() => {
     let ignore = false;
@@ -56,6 +78,40 @@ export function AgentHomePage() {
       )}
       {overview && (
         <>
+          <div
+            className={`mb-4 flex items-center justify-between gap-3 border-2 border-ink p-3 ${
+              overview.onDuty ? '' : 'bg-grey-200'
+            }`}
+          >
+            <div className="grid gap-0.5">
+              <strong>{dutyLabel(overview.onDuty)}</strong>
+              <span className="text-sm text-grey-800">
+                {overview.onDuty
+                  ? 'New orders can be given to you automatically.'
+                  : 'Automatic assignment skips you. The manager can still give you an order.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              className={
+                overview.onDuty ? 'secondary shrink-0' : 'primary shrink-0'
+              }
+              disabled={dutyBusy}
+              aria-pressed={overview.onDuty}
+              onClick={() => void toggleDuty(!overview.onDuty)}
+            >
+              {dutyBusy
+                ? 'Saving…'
+                : overview.onDuty
+                  ? 'Go off duty'
+                  : 'Go on duty'}
+            </button>
+          </div>
+          {dutyError && (
+            <p className="error" role="alert">
+              {dutyError}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="grid gap-1 bg-ink p-4 text-paper">
               <span className="text-sm text-grey-200">Completed today</span>
