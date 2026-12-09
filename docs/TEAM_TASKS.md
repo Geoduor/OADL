@@ -28,7 +28,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 |---|---|---|---|
 | D1 | Manager guide and agent guide in plain language (`docs/guides/`) | `docs/user-guides` | Todo |
 | D2 | QA test scripts per role (`docs/qa/`) mapped to the acceptance criteria and user stories | `docs/qa-scripts` | Todo |
-| D3 | Glossary of terms used in the code, and a refresh of the stale `README.md` status | `docs/glossary-readme` | Glossary done (PR #86) |
+| D3 | Glossary of terms used in the code, and a refresh of the stale `README.md` status | `docs/glossary-readme` | Done (glossary PR #86, README PR #78) |
 | D4 | Plain-language list of the open client questions, grouped by what each one unblocks | `docs/client-questions` | Done (PR #85) |
 
 ## Geofry
