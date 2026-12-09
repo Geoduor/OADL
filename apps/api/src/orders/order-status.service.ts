@@ -11,6 +11,7 @@ import {
   type NewNotification,
 } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SmsService } from '../sms/sms.service.js';
 import { StockService } from '../stock/stock.service.js';
 import type { ChangeStatusInput } from './order-status.schemas.js';
 import { findTransition, type OrderStatusName } from './order-transitions.js';
@@ -19,17 +20,16 @@ import { findTransition, type OrderStatusName } from './order-transitions.js';
 // checks the rule, changes the order and writes the history row in one
 // transaction.
 //
-// TODO(confirm): the customer SMS on DISPATCHED and the Google Sheet update
-// are not built yet and belong here when they are (ROADMAP step 9). The outbox
-// (src/outbox) is ready: call `OutboxService.enqueue(tx, ...)` inside the
-// transaction below. Which transitions enqueue, and what the sheet does on
-// reassignment, wait for Q5, Q6 and Q17.
+// SMS (D54, D56) is queued inside the transaction below: the agent on
+// ASSIGNED, the customer on DISPATCHED and DELIVERED. The Google Sheet update
+// is not built yet and belongs here too (ROADMAP step 9, Q5, Q17).
 @Injectable()
 export class OrderStatusService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly stock: StockService,
     private readonly notifications: NotificationsService,
+    private readonly sms: SmsService,
   ) {}
 
   async change(orderId: string, actor: AuthUser, input: ChangeStatusInput) {
@@ -228,6 +228,15 @@ export class OrderStatusService {
           changedByUserId: actor.id,
         },
       });
+      // Queued in the same transaction, so an SMS exists exactly when the
+      // change does. Does nothing while SMS is not configured.
+      if (input.to === 'ASSIGNED' && newAgentId) {
+        await this.sms.enqueue(tx, order.id, 'AGENT_ASSIGNED', newAgentId);
+      } else if (input.to === 'DISPATCHED') {
+        await this.sms.enqueue(tx, order.id, 'ORDER_DISPATCHED');
+      } else if (input.to === 'DELIVERED') {
+        await this.sms.enqueue(tx, order.id, 'ORDER_DELIVERED');
+      }
       // Written in the same transaction, so a notification exists exactly
       // when the change does. Bodies carry the order number and county only.
       await this.notifications.createMany(
