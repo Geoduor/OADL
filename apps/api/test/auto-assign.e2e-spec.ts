@@ -266,6 +266,130 @@ describe('Auto-assign (e2e)', () => {
     });
   });
 
+  describe('duty status (D59)', () => {
+    const setOwnDuty = (agent: TestAgent, onDuty: boolean) =>
+      request(app.getHttpServer())
+        .put('/agent/duty')
+        .set('Cookie', agent.cookie)
+        .send({ onDuty });
+    const setDutyAsManager = (
+      agent: TestAgent,
+      onDuty: boolean,
+      cookie = managerCookie,
+    ) =>
+      request(app.getHttpServer())
+        .put(`/agents/${agent.userId}/duty`)
+        .set('Cookie', cookie)
+        .send({ onDuty });
+
+    it('starts every agent on duty, and lets the agent switch themselves', async () => {
+      const county = await makeCounty();
+      const agent = await makeAgent([county]);
+      const overview = await request(app.getHttpServer())
+        .get('/agent/overview')
+        .set('Cookie', agent.cookie)
+        .expect(200);
+      expect(overview.body.onDuty).toBe(true);
+
+      const off = await setOwnDuty(agent, false).expect(200);
+      expect(off.body).toEqual({ onDuty: false });
+      const after = await request(app.getHttpServer())
+        .get('/agent/overview')
+        .set('Cookie', agent.cookie)
+        .expect(200);
+      expect(after.body.onDuty).toBe(false);
+      await setOwnDuty(agent, true).expect(200);
+    });
+
+    it('lets the manager switch an agent and shows it in the agent list', async () => {
+      const county = await makeCounty();
+      const agent = await makeAgent([county]);
+      const res = await setDutyAsManager(agent, false).expect(200);
+      expect(res.body).toMatchObject({ userId: agent.userId, onDuty: false });
+      const list = await request(app.getHttpServer())
+        .get('/agents')
+        .set('Cookie', managerCookie)
+        .expect(200);
+      const row = (list.body as { userId: string; onDuty: boolean }[]).find(
+        (entry) => entry.userId === agent.userId,
+      );
+      expect(row?.onDuty).toBe(false);
+    });
+
+    it('refuses bad input, other roles and unknown agents', async () => {
+      const county = await makeCounty();
+      const agent = await makeAgent([county]);
+      await setDutyAsManager(agent, false, agent.cookie).expect(403);
+      await request(app.getHttpServer())
+        .put('/agent/duty')
+        .set('Cookie', managerCookie)
+        .send({ onDuty: false })
+        .expect(403);
+      await request(app.getHttpServer())
+        .put('/agent/duty')
+        .send({ onDuty: false })
+        .expect(401);
+      await setOwnDuty(agent, 'no' as unknown as boolean).expect(400);
+      await request(app.getHttpServer())
+        .put('/agents/missing-user/duty')
+        .set('Cookie', managerCookie)
+        .send({ onDuty: false })
+        .expect(404);
+    });
+
+    it('skips an off-duty agent, even one with no orders', async () => {
+      const county = await makeCounty();
+      const resting = await makeAgent([county], { stock: 10, name: 'Resting' });
+      const working = await makeAgent([county], { stock: 10, name: 'Working' });
+      await makeOrder(county, { status: 'ASSIGNED', agent: working });
+      await setOwnDuty(resting, false).expect(200);
+      const order = await makeOrder(county);
+      const res = await autoAssign(order).expect(200);
+      expect(res.body.assignedAgent.userId).toBe(working.userId);
+    });
+
+    it('says so when everyone covering the county is off duty', async () => {
+      const county = await makeCounty();
+      const agent = await makeAgent([county], { stock: 10 });
+      await setDutyAsManager(agent, false).expect(200);
+      const order = await makeOrder(county);
+      const res = await autoAssign(order).expect(409);
+      expect(res.body).toMatchObject({
+        code: 'NO_AGENT_AVAILABLE',
+        reason: 'ALL_OFF_DUTY',
+      });
+      const row = await prisma.order.findUniqueOrThrow({
+        where: { id: order },
+      });
+      expect(row.assignedAgentId).toBeNull();
+    });
+
+    it('still lets the manager assign an off-duty agent by hand', async () => {
+      const county = await makeCounty();
+      const agent = await makeAgent([county], { stock: 10 });
+      await setOwnDuty(agent, false).expect(200);
+      const order = await makeOrder(county);
+      const res = await request(app.getHttpServer())
+        .post(`/manager/orders/${order}/status`)
+        .set('Cookie', managerCookie)
+        .send({ to: 'ASSIGNED', agentUserId: agent.userId })
+        .expect(200);
+      expect(res.body.assignedAgent.userId).toBe(agent.userId);
+    });
+
+    it("keeps an off-duty agent's open orders with them", async () => {
+      const county = await makeCounty();
+      const agent = await makeAgent([county], { stock: 10 });
+      const order = await makeOrder(county, { status: 'ASSIGNED', agent });
+      await setOwnDuty(agent, false).expect(200);
+      const row = await prisma.order.findUniqueOrThrow({
+        where: { id: order },
+      });
+      expect(row.assignedAgentId).toBe(agent.agentId);
+      expect(row.status).toBe('ASSIGNED');
+    });
+  });
+
   it('only works on a confirmed order that has no agent yet', async () => {
     const county = await makeCounty();
     const agent = await makeAgent([county], { stock: 10 });

@@ -15,6 +15,7 @@ import type {
   StockShortfall,
 } from '../../lib/types.js';
 import { StatusBadge } from '../../components/StatusBadge.js';
+import { agentOptionLabel, offDutyWarning } from '../../lib/duty.js';
 import { methodLabel, statusLabel } from '../../lib/status-text.js';
 
 function messageOf(caught: unknown): string {
@@ -139,8 +140,15 @@ export function OrderDetailPage() {
       agent,
       covers: agent.counties.some((county) => county.id === order.county.id),
     }))
-    // Agents who cover the order's county first.
-    .sort((a, b) => Number(b.covers) - Number(a.covers));
+    // Agents who cover the order's county first, on-duty agents before
+    // off-duty ones (D59).
+    .sort(
+      (a, b) =>
+        Number(b.covers) - Number(a.covers) ||
+        Number(b.agent.onDuty) - Number(a.agent.onDuty),
+    );
+  const chosen = assignable.find(({ agent }) => agent.userId === agentUserId);
+  const chosenOffDuty = chosen && !chosen.agent.onDuty ? chosen.agent : null;
 
   const ready =
     !!action &&
@@ -318,12 +326,16 @@ export function OrderDetailPage() {
                 <option value="">Choose an agent</option>
                 {assignable.map(({ agent, covers }) => (
                   <option key={agent.userId} value={agent.userId}>
-                    {agent.displayName}
-                    {covers ? ' (covers this county)' : ''}
+                    {agentOptionLabel(agent.displayName, covers, agent.onDuty)}
                   </option>
                 ))}
               </select>
             </label>
+          )}
+          {action.needs === 'agent' && chosenOffDuty && (
+            <p className="warn-box" role="status">
+              {offDutyWarning(chosenOffDuty.displayName)}
+            </p>
           )}
           {action.needs === 'date' && (
             <label className="field">

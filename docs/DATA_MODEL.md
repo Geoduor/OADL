@@ -15,7 +15,7 @@ Implemented in Prisma: `Product` and `ProductPrice` (migration `add_products`, 2
 `email` is nullable and unique when present; it is not used to sign in yet. In Phase 1 staff sign in with the phone number (D24).
 
 ### Agent
-Implemented (migration `add_agents`; `sheetTabId` added 2026-12-09 by migration `add_agent_sheet_tab`, unique, set by the manager, D58). `id`, `userId` (1:1 with a User of role AGENT), `displayName`, `active` (whether the agent receives assignments; separate from the account `status`), `sheetTabId` (nullable; the numeric Google `sheetId` of the agent's `SYSTEM:` tab, D51, **not** the tab title, because titles contain irregular text such as an agent's name followed by `-NAIROBI`).
+Implemented (migration `add_agents`; `sheetTabId` added 2026-12-09 by migration `add_agent_sheet_tab`, unique, set by the manager, D58). `id`, `userId` (1:1 with a User of role AGENT), `displayName`, `active` (whether the agent receives assignments; separate from the account `status`), `sheetTabId` (nullable; the numeric Google `sheetId` of the agent's `SYSTEM:` tab, D51, **not** the tab title, because titles contain irregular text such as an agent's name followed by `-NAIROBI`). `onDuty` (boolean, default true; added 2026-12-09 by migration `add_agent_on_duty`, D59): off-duty agents are skipped by auto-assign.
 Verified sheet tab IDs on 2026-11-15: `0`, `237653016`, `1797378097` (assignment to agents to be confirmed, Q4). The system writes only to the `SYSTEM:` tabs added on 2026-12-07 (`1001`, `1002`, `1003`, D51), never to these.
 
 ### County
