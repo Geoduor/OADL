@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatKes, formatNairobi } from '../../lib/format.js';
+import { PlusIcon } from '../../components/Icons.js';
+import { StatusBadge } from '../../components/StatusBadge.js';
+import { statusLabel } from '../../lib/status-text.js';
 import {
   ORDER_STATUSES,
   type ManagerOrderList,
@@ -38,27 +41,28 @@ export function OrdersPage() {
 
   return (
     <section>
-      <div className="row">
+      <div className="row mb-5">
         <h1>Orders</h1>
-        <Link to="/manager/orders/new" className="secondary linklike">
+        <Link
+          to="/manager/orders/new"
+          className="primary linklike gap-2 no-underline"
+        >
+          <PlusIcon size={18} />
           New order
         </Link>
-        <label className="inline">
-          Status
-          <select
-            value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as OrderStatus | '')
-            }
+      </div>
+      <div className="chips" role="group" aria-label="Filter by status">
+        {(['', ...ORDER_STATUSES] as const).map((value) => (
+          <button
+            key={value || 'ALL'}
+            type="button"
+            className={status === value ? 'chip active' : 'chip'}
+            aria-pressed={status === value}
+            onClick={() => setStatus(value)}
           >
-            <option value="">All</option>
-            {ORDER_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
-        </label>
+            {value === '' ? 'All' : statusLabel(value)}
+          </button>
+        ))}
       </div>
 
       {error && (
@@ -92,14 +96,15 @@ export function OrdersPage() {
                 {data.orders.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <Link to={`/manager/orders/${order.id}`}>
+                      <Link
+                        to={`/manager/orders/${order.id}`}
+                        className="font-bold"
+                      >
                         {order.orderNo}
                       </Link>
                     </td>
                     <td>
-                      <span className={`badge ${order.status.toLowerCase()}`}>
-                        {order.status}
-                      </span>
+                      <StatusBadge status={order.status} />
                       {order.paymentMismatch && (
                         <span
                           className="badge warn"

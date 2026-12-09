@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { BackIcon, PhoneIcon } from '../../components/Icons.js';
+import { StatusBadge } from '../../components/StatusBadge.js';
 import { api } from '../../lib/api.js';
 import { agentActionsFor, type AgentAction } from '../../lib/agent-actions.js';
 import { friendlyActionError, friendlyError } from '../../lib/errors.js';
@@ -69,8 +71,10 @@ export function AgentOrderPage() {
         AgentOrder | { id: string; status: 'DELIVERED' }
       >(`/agent/orders/${id}/status`, { method: 'POST', body });
       if (action.to === 'DELIVERED') {
-        // A delivered order leaves the agent's list at once.
-        void navigate('/agent', {
+        // A delivered order leaves the agent's list at once. The orders list
+        // is the screen that shows the notice (it used to go to Home, which
+        // did not show it).
+        void navigate('/agent/orders', {
           replace: true,
           state: { notice: `${order.orderNo} marked as delivered.` },
         });
@@ -94,7 +98,7 @@ export function AgentOrderPage() {
             Try again
           </button>
         </div>
-        <Link to="/agent">← My orders</Link>
+        <BackToOrders />
       </>
     ) : (
       <p className="status" role="status">
@@ -112,49 +116,60 @@ export function AgentOrderPage() {
 
   return (
     <section>
-      <p>
-        <Link to="/agent">← My orders</Link>
-      </p>
-      <div className="row">
-        <h1>{order.orderNo}</h1>
-        <span className={`badge ${order.status.toLowerCase()}`}>
-          {order.status}
-        </span>
+      <BackToOrders />
+      <div className="row order-head">
+        <h1 className="text-[1.4rem]">{order.orderNo}</h1>
+        <StatusBadge status={order.status} />
       </div>
       {actionError && (
         <p className="error" role="alert">
           {actionError}
         </p>
       )}
-      <div className="item">
-        <strong>{order.customerName}</strong>
-        <br />
-        <a href={`tel:${order.customerPhone}`}>{order.customerPhone}</a>
-        <br />
-        {order.location}, {order.county.name}
-        <ul className="plain">
-          {order.items.map((item, index) => (
-            <li key={index}>
-              {item.quantity} × {item.product.name}
-            </li>
-          ))}
-        </ul>
-        <strong>Collect {formatKes(order.totalKes)}</strong>
-        {order.scheduledDate && (
-          <div className="muted">Scheduled {order.scheduledDate}</div>
-        )}
+      <div className="border-2 border-ink">
+        <div className="grid gap-1 p-4">
+          <strong className="text-xl">{order.customerName}</strong>
+          <span className="text-grey-800">
+            {order.location}, {order.county.name}
+          </span>
+        </div>
+        <a
+          href={`tel:${order.customerPhone}`}
+          className="flex min-h-14 items-center justify-center gap-2.5 border-t-2 border-ink text-[1.05rem] font-extrabold no-underline hover:bg-grey-50"
+        >
+          <PhoneIcon size={20} />
+          Call {order.customerPhone}
+        </a>
       </div>
+      <ul className="plain mt-4 border-b border-grey-200 pb-3 text-[1.05rem]">
+        {order.items.map((item, index) => (
+          <li key={index}>
+            {item.quantity} × {item.product.name}
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-baseline justify-between">
+        <span className="text-[1.05rem] font-bold">Collect</span>
+        <span className="big">{formatKes(order.totalKes)}</span>
+      </div>
+      {order.scheduledDate && (
+        <p className="muted mt-1">Scheduled {order.scheduledDate}</p>
+      )}
 
       <h2>What happened?</h2>
       {agentActionsFor(order.status).length === 0 ? (
         <p className="muted">Nothing to do on this order.</p>
       ) : (
-        <div className="actions wrap">
+        <div className="grid grid-cols-2 gap-2.5">
           {agentActionsFor(order.status).map((option) => (
             <button
               key={option.key}
               type="button"
-              className={option.to === 'DELIVERED' ? 'primary' : 'secondary'}
+              className={
+                option.to === 'DELIVERED'
+                  ? 'primary col-span-2 min-h-16 text-lg'
+                  : 'secondary min-h-14'
+              }
               onClick={() => choose(option)}
             >
               {option.label}
@@ -174,9 +189,9 @@ export function AgentOrderPage() {
           <strong>{action.label}</strong>
           {action.needs === 'payment' && (
             <>
-              <fieldset className="field">
-                <legend>Paid by</legend>
-                <label className="check">
+              <fieldset className="field grid-cols-2">
+                <legend className="mb-2">Paid by</legend>
+                <label className="check min-h-12 border-[1.5px] border-ink px-3 has-checked:bg-ink has-checked:text-paper">
                   <input
                     type="radio"
                     name="method"
@@ -185,7 +200,7 @@ export function AgentOrderPage() {
                   />
                   Cash
                 </label>
-                <label className="check">
+                <label className="check min-h-12 border-[1.5px] border-ink px-3 has-checked:bg-ink has-checked:text-paper">
                   <input
                     type="radio"
                     name="method"
@@ -237,7 +252,11 @@ export function AgentOrderPage() {
             </label>
           )}
           <div className="actions">
-            <button type="submit" className="primary" disabled={busy || !ready}>
+            <button
+              type="submit"
+              className="primary flex-1"
+              disabled={busy || !ready}
+            >
               {busy ? 'Saving…' : 'Confirm'}
             </button>
             <button
@@ -251,5 +270,17 @@ export function AgentOrderPage() {
         </form>
       )}
     </section>
+  );
+}
+
+function BackToOrders() {
+  return (
+    <Link
+      to="/agent/orders"
+      className="mb-3 inline-flex min-h-11 items-center gap-1.5 font-semibold no-underline"
+    >
+      <BackIcon size={18} />
+      My orders
+    </Link>
   );
 }
