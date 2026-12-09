@@ -45,8 +45,8 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 - Google Sheet sync: needs Q1, Q5, Q17 and Q40. (The outbox worker is built, O1 and O2.)
 - SMS: built (ROADMAP SMS S1, D56), off until `SMS_PROVIDER` is set; going live needs the registered sender ID (Q6) and the client's approval of the wording.
 - Live in-app pop-up (N2): not verified through Render's rewrite.
-- Manager reports beyond payments, agent earnings, tracking link, ratings: Q32 to Q36 are open, and several are Phase 2.
-- App icons: need the company logo (Q18).
+- Manager reports beyond payments, agent earnings, ratings: Q32 to Q36 are open, and several are Phase 2. (The customer tracking page is built, D49; the manager's "Copy tracking link" button is not.)
+- App icons: built from the company logo (D44); the client has not yet approved the logo as an app icon (Q18).
 - Real product copy and images: Q14.
 - Content-Security-Policy: storefront sends it as Report-Only (see `docs/DEPLOYMENT.md` 0b); enforcing it and a portal policy remain.
 
