@@ -166,8 +166,9 @@ Pick the N where step 1 shows separate buckets every time and step 2 shows `429`
 | `CORS_ORIGINS` | api | Allowed front-end origins |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | api | Service account credentials (consider base64) |
 | `GOOGLE_SHEET_ID` | api | Target spreadsheet |
-| `SMS_PROVIDER` | api | Provider selector |
-| `SMS_API_KEY`, `SMS_USERNAME`, `SMS_SENDER_ID` | api | Provider credentials (names depend on provider) |
+| `SMS_PROVIDER` | api | `celcom` (real sending, Celcom Africa, D56) or `log` (sends nothing, for staging and local). Empty or unknown: SMS is off and nothing is queued |
+| `CELCOM_API_KEY`, `CELCOM_PARTNER_ID` | api | Celcom credentials, from its dashboard ("GET API KEY & PARTNER ID"). Secret; never commit |
+| `SMS_SENDER_ID` | api | The sender name approved for the company (for example `OADL`) |
 | `CAPTCHA_SECRET` | api | Bot-protection verification (Cloudflare Turnstile secret key, D22) |
 | `NEXT_PUBLIC_API_URL` | storefront | API base URL, no trailing slash. Required in production (the build fails loudly if it is missing). The browser calls the API directly, not through Vercel, so the rate limit sees each customer's own IP |
 | `NEXT_PUBLIC_SITE_URL` | storefront | The storefront's public address, used for link-preview (Open Graph) URLs |
