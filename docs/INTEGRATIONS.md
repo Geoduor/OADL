@@ -131,3 +131,22 @@ Facts below come from each vendor's own page, read on 2026-12-02. Prices and rul
 **What we do not know yet:** which provider the client prefers, the order volume, whether the company will register a sender name such as OADL or its full name, who holds the registration documents, and whether the client approves the cost (Q6).
 
 Sources: [Africa's Talking pricing](https://africastalking.com/pricing), [Celcom Africa bulk SMS Kenya](https://www.celcomafrica.com/bulk-sms-kenya), [Twilio Kenya SMS guidelines](https://www.twilio.com/en-us/guidelines/ke/sms), [Twilio SMS pricing for Kenya](https://www.twilio.com/en-us/sms/pricing/ke), [Infobip Kenya Letter of Authorization guidelines](https://www.infobip.com/docs/essentials/africa-registration/kenya-letter-of-authorization-loa-guidelines.md), [AWS Kenya sender ID registration](https://docs.aws.amazon.com/sms-voice/latest/userguide/registrations-kenya.html), [Telerivet blog on Kenya sender IDs (vendor blog)](https://www.telerivet.com/blog/kenya-sms-sender-id-compliance-safaricom).
+
+## SMS: what is built (2026-12-09, D54, D56)
+
+Code in `apps/api/src/sms`. SMS is queued through the outbox inside the order's transaction and sent by a worker; a failed SMS never fails an order. It is **off** until `SMS_PROVIDER` is set (`docs/DEPLOYMENT.md`), and nothing is queued while it is off, so switching it on never sends old events.
+
+| When | To | Content (draft wording, not approved by the client) |
+|---|---|---|
+| Storefront order placed | Customer | Order number, items, total, pay on delivery |
+| Agent marks Dispatched | Customer | Order number, agent name and phone, amount to pay |
+| Agent marks Delivered | Customer | Receipt: order number, date, items, amount and method collected, agent name |
+| Manager assigns or reassigns | The new agent | Order number, customer name and phone, county, location, items, amount to collect |
+
+Rules in the code: the outbox row holds the kind (and the agent id) only; the text is built at send time from the order and is never stored or logged; error text holds no phone number or message text. An agent is not texted if the order has since moved to another agent or status. Texts are folded to a safe GSM-7 subset; long ones become several SMS (cost per part UNVERIFIED).
+
+**Provider: Celcom Africa** (D56). Verified from its API page (https://celcomafrica.com/developers, read 2026-12-09): `POST https://isms.celcomafrica.com/api/services/sendsms/` with JSON `partnerID`, `apikey`, `mobile`, `message`, `shortcode` (the registered sender ID); the response lists `respose-code` (200 is success) and `messageid`; error codes 1001 invalid sender ID, 1003 invalid mobile, 1004 low credit, 1006 invalid credentials. **UNVERIFIED, check with one real test send before go-live:** the phone format the endpoint wants (the code sends `2547...`), the full response sample, whether a not-yet-approved sender ID can send, message-length limits, and delivery reports (the page documents polling by message id, not a callback). Celcom's sender ID page lists no documents and says approval takes 3 to 5 business days in Kenya; the earlier note of about 5 to 7 days and KES 6,500 per network came from another page and is also unconfirmed.
+
+**Sender ID paperwork:** the sender name belongs to the company, so the client signs the company documents (certificate of registration; most providers also want a dated, signed, stamped letter authorising the name, check Celcom's list) and the developer submits them in the provider's portal. Register for Safaricom first.
+
+Not built: delivery reports, a tracking link in the SMS (D48, Q43), SMS to the agent they lose an order from, and SMS for manager-created orders.

@@ -70,7 +70,7 @@ Anything not listed is rejected. `DELIVERED` and `CANCELLED` are final; correcti
 
 | Transition | Side effects |
 |---|---|
-| to PLACED | Manager notification; stored notification |
+| to PLACED | Manager notification; stored notification; customer "order received" SMS for storefront orders (D56; manager-created orders start CONFIRMED and send none, TODO(confirm)) |
 | to CONFIRMED | Stored history entry only (no SMS or sheet row yet; UNCONFIRMED) |
 | to ASSIGNED | Agent notification; sheet row created or updated |
 | to DISPATCHED | Customer SMS (outbox); sheet update |

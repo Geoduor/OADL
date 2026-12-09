@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { SmsService } from '../sms/sms.service.js';
 import { isUniqueViolation } from '../prisma/unique-violation.js';
 import type { CreateOrderInput } from './create-order.schema.js';
 import type { ManagerCreateOrderInput } from './manager-create-order.schema.js';
@@ -33,6 +34,7 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly sms: SmsService,
   ) {}
 
   // Public order creation. Prices always come from the database; the
@@ -59,29 +61,34 @@ export class OrdersService {
 
     for (let attempt = 1; attempt <= MAX_ORDER_NO_ATTEMPTS; attempt++) {
       try {
-        const order = await this.prisma.order.create({
-          data: {
-            orderNo: generateOrderNo(),
-            trackingToken: generateTrackingToken(),
-            idempotencyKey: input.idempotencyKey,
-            customerName: input.customerName,
-            customerPhone: input.customerPhone,
-            countyId: input.countyId,
-            location: input.location,
-            landingSlug: input.landingSlug,
-            utmSource: input.utmSource,
-            utmMedium: input.utmMedium,
-            utmCampaign: input.utmCampaign,
-            utmContent: input.utmContent,
-            totalKes,
-            items: { create: lines },
-            history: { create: [{ toStatus: 'PLACED' }] },
-          },
-          select: {
-            ...publicOrderSelect,
-            id: true,
-            county: { select: { name: true } },
-          },
+        const order = await this.prisma.$transaction(async (tx) => {
+          const created = await tx.order.create({
+            data: {
+              orderNo: generateOrderNo(),
+              trackingToken: generateTrackingToken(),
+              idempotencyKey: input.idempotencyKey,
+              customerName: input.customerName,
+              customerPhone: input.customerPhone,
+              countyId: input.countyId,
+              location: input.location,
+              landingSlug: input.landingSlug,
+              utmSource: input.utmSource,
+              utmMedium: input.utmMedium,
+              utmCampaign: input.utmCampaign,
+              utmContent: input.utmContent,
+              totalKes,
+              items: { create: lines },
+              history: { create: [{ toStatus: 'PLACED' }] },
+            },
+            select: {
+              ...publicOrderSelect,
+              id: true,
+              county: { select: { name: true } },
+            },
+          });
+          // The customer's "order received" SMS (D56). Queued with the order.
+          await this.sms.enqueue(tx, created.id, 'ORDER_RECEIVED');
+          return created;
         });
         await this.notifyManagersOfNewOrder(order);
         return this.toResponse(order);
