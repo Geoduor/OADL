@@ -12,6 +12,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "create-manager": "tsx scripts/create-manager.ts",
     "clear-test-data": "tsx scripts/clear-test-data.ts",
+    "ui-test-users": "tsx scripts/ui-test-users.ts",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
