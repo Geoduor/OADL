@@ -1,6 +1,6 @@
 # Decisions and Open Questions
 
-Last updated: 2026-11-19. This file is the register of what is confirmed and what is not. Move an item from "Open" to "Confirmed" only when the client or developer has said so, and record the date.
+Last updated: 2026-12-09. This file is the register of what is confirmed and what is not. Move an item from "Open" to "Confirmed" only when the client or developer has said so, and record the date.
 
 ## Confirmed decisions
 
