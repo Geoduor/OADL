@@ -47,15 +47,15 @@ Taken on the live site. The manager's customer column is covered because it hold
 
 - State machine for order statuses, enforced in one service method that writes history, adjusts stock and creates notifications.
 - Cookie sessions with scrypt password hashing, login lockout after repeated wrong passwords, server-side role guards, rate limiting.
-- Outbox for background side effects with retries (the handlers for the Google Sheet and SMS are not built yet, see below).
+- Outbox for background side effects with retries. SMS to customers (received, dispatched, delivered) and to agents (assigned) are sent through it by Celcom Africa, switched off until configured (D56). The Google Sheet handler is not built yet, see below.
 
 ## Not built yet (and why)
 
-| Item                                       | Reason                                                                                             |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| One-way sync to the company's Google Sheet | Waiting for the client's updated sheet layout (Q5, Q17) and a decision on an Order ID column (Q40) |
-| SMS to customers on dispatch               | No SMS provider chosen and sender registration documents needed (Q6)                               |
-| Online payment (M-Pesa)                    | Client decision is payment on delivery for now (D41)                                               |
+| Item                                       | Reason                                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| One-way sync to the company's Google Sheet | Waiting for the client's updated sheet layout (Q5, Q17) and a decision on an Order ID column (Q40)        |
+| Sending SMS for real                       | Code is built (D56); waits for the "OADL" sender ID registration, Celcom credentials and approved wording |
+| Online payment (M-Pesa)                    | Client decision is payment on delivery for now (D41)                                                      |
 
 ## Tech stack
 

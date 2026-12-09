@@ -43,7 +43,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 ## Not on the board yet (blocked)
 
 - Google Sheet sync and the outbox worker: need Q1, Q5 and Q17.
-- SMS on dispatch: needs Q6 and a paid-service approval.
+- Sending SMS for real: the code is built (D56, 2026-12-09); it waits for the "OADL" sender ID registration, the Celcom credentials and the client's approval of the wording.
 - Live in-app pop-up (N2): not verified through Render's rewrite.
 - Manager reports beyond payments, agent earnings, tracking link, ratings: Q32 to Q36 are open, and several are Phase 2.
 - App icons: need the company logo (Q18).
