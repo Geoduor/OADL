@@ -21,7 +21,11 @@ export function AgentsPage() {
   const [pending, setPending] = useState<PendingRegistration[] | null>(null);
   const [agents, setAgents] = useState<AgentView[] | null>(null);
   const [counties, setCounties] = useState<County[]>([]);
+  // Page-level problems (loading, reject, disable, re-enable) show at the
+  // top. A failed save in an editor shows inside that editor, next to the
+  // field, so it is seen even far down the list.
   const [error, setError] = useState<string | null>(null);
+  const [editorError, setEditorError] = useState<string | null>(null);
   // The row being edited: a pending registration id or an agent userId.
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<string[]>([]);
@@ -50,51 +54,77 @@ export function AgentsPage() {
     void load();
   }, [load]);
 
-  async function run(action: () => Promise<unknown>) {
+  async function run(
+    action: () => Promise<unknown>,
+    from: 'page' | 'editor' = 'page',
+  ) {
     setBusy(true);
     setError(null);
+    setEditorError(null);
     try {
       await action();
       setEditing(null);
       setTabEditing(null);
       await load();
     } catch (caught) {
-      setError(messageOf(caught));
+      (from === 'editor' ? setEditorError : setError)(messageOf(caught));
     } finally {
       setBusy(false);
     }
   }
 
+  // Only one editor is open at a time, so an editor error has one home.
   function startEdit(id: string, current: string[]) {
+    setTabEditing(null);
+    setEditorError(null);
     setEditing(id);
     setDraft(current);
   }
 
+  function startTabEdit(agent: AgentView) {
+    setEditing(null);
+    setEditorError(null);
+    setTabEditing(agent.userId);
+    setTabDraft(agent.sheetTabId === null ? '' : String(agent.sheetTabId));
+  }
+
+  function closeEditors() {
+    setEditing(null);
+    setTabEditing(null);
+    setEditorError(null);
+  }
+
   const approve = (userId: string) =>
-    run(() =>
-      api(`/agents/${userId}/approve`, {
-        method: 'POST',
-        body: { countyIds: draft },
-      }),
+    run(
+      () =>
+        api(`/agents/${userId}/approve`, {
+          method: 'POST',
+          body: { countyIds: draft },
+        }),
+      'editor',
     );
   const saveCounties = (userId: string) =>
-    run(() =>
-      api(`/agents/${userId}/counties`, {
-        method: 'PUT',
-        body: { countyIds: draft },
-      }),
+    run(
+      () =>
+        api(`/agents/${userId}/counties`, {
+          method: 'PUT',
+          body: { countyIds: draft },
+        }),
+      'editor',
     );
   const saveSheetTab = (userId: string) => {
     const parsed = parseSheetTab(tabDraft);
     if (!parsed.ok) {
-      setError(parsed.message);
+      setEditorError(parsed.message);
       return Promise.resolve();
     }
-    return run(() =>
-      api(`/agents/${userId}/sheet-tab`, {
-        method: 'PUT',
-        body: { sheetTabId: parsed.value },
-      }),
+    return run(
+      () =>
+        api(`/agents/${userId}/sheet-tab`, {
+          method: 'PUT',
+          body: { sheetTabId: parsed.value },
+        }),
+      'editor',
     );
   };
   const enable = (userId: string) =>
@@ -109,6 +139,11 @@ export function AgentsPage() {
   const editor = (onSave: () => Promise<unknown>, saveLabel: string) => (
     <div className="editor">
       <CountyPicker counties={counties} selected={draft} onChange={setDraft} />
+      {editorError && (
+        <p className="error" role="alert">
+          {editorError}
+        </p>
+      )}
       <div className="actions">
         <button
           type="button"
@@ -118,7 +153,7 @@ export function AgentsPage() {
         >
           {saveLabel}
         </button>
-        <button type="button" className="link" onClick={() => setEditing(null)}>
+        <button type="button" className="link" onClick={closeEditors}>
           Cancel
         </button>
       </div>
@@ -228,14 +263,7 @@ export function AgentsPage() {
                       <button
                         type="button"
                         className="link"
-                        onClick={() => {
-                          setTabEditing(agent.userId);
-                          setTabDraft(
-                            agent.sheetTabId === null
-                              ? ''
-                              : String(agent.sheetTabId),
-                          );
-                        }}
+                        onClick={() => startTabEdit(agent)}
                       >
                         Sheet tab
                       </button>
@@ -284,9 +312,24 @@ export function AgentsPage() {
                         inputMode="numeric"
                         autoComplete="off"
                         value={tabDraft}
+                        aria-invalid={editorError ? true : undefined}
+                        aria-describedby={
+                          editorError
+                            ? `sheet-tab-error-${agent.userId}`
+                            : undefined
+                        }
                         onChange={(event) => setTabDraft(event.target.value)}
                       />
                     </label>
+                    {editorError && (
+                      <p
+                        id={`sheet-tab-error-${agent.userId}`}
+                        className="error"
+                        role="alert"
+                      >
+                        {editorError}
+                      </p>
+                    )}
                     <div className="actions">
                       <button type="submit" className="primary" disabled={busy}>
                         Save tab
@@ -294,7 +337,7 @@ export function AgentsPage() {
                       <button
                         type="button"
                         className="link"
-                        onClick={() => setTabEditing(null)}
+                        onClick={closeEditors}
                       >
                         Cancel
                       </button>
