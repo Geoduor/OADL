@@ -56,6 +56,14 @@ Tested by actually deploying (frankfurt, all paid): `oadl-db-staging` (Postgres 
 - **Staging Turnstile:** Cloudflare's published test keys (always pass): site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA` (verified in Cloudflare's testing docs). They give no real bot protection: replace both before launch.
 - **Do not run one-off commands in Render's web shell on a 512 MB service.** `create-manager` ran the instance out of memory ("Ran out of memory (used over 512MB)"), the shell disconnected silently and the API restarted. Run `prisma db seed` and `create-manager` from a developer machine instead, with `DATABASE_URL` set to the database's **External** URL for that command only, adding `?sslmode=require` (pg treats it as verify-full; a harmless warning is printed). Close the terminal afterwards.
 - **Database inbound rule (done 2026-12-05):** Render creates the rule as `0.0.0.0/0`. On `oadl-db-staging` the database's own rule list is now empty, and the Dashboard banner reads "All internet traffic is blocked by PostgreSQL inbound IP rules"; the API's `/health` (which runs `SELECT 1`) still answers ok over the private network. To seed or run `create-manager` from a developer machine, add your current IP under **Networking, PostgreSQL Inbound IP Rules, Add source**, run the command, then delete the rule again. Repeat the check for the production database when it exists.
+- **Clearing test orders before real use (script added 2026-12-09):** `apps/api/scripts/clear-test-data.ts` deletes every order with its items, history, payments, stock moves (all agents' stock goes back to zero), notifications and outbox tasks. It keeps users, sessions, agents (counties, duty status), products, prices, counties and phone alert devices. It cannot be undone, so:
+  1. In Render, open the database, **Recovery**, **Create export**, and wait until the export is listed (kept 7 days).
+  2. Add your current IP under **Networking, PostgreSQL Inbound IP Rules** (as above).
+  3. On your machine, in `apps/api`, set the URL without saving it in your shell history: `read -rs DATABASE_URL` (paste the **External** URL with `?sslmode=require` added, then Enter), then `export DATABASE_URL`.
+  4. Count first: `pnpm clear-test-data`. Check the printed host is the right database and the counts look like test data.
+  5. Delete: `CONFIRM_DATABASE_HOST=<the printed host> pnpm clear-test-data --delete`. It runs in one transaction and prints the rows left (expect 0).
+  6. `unset DATABASE_URL`, delete the inbound IP rule, close the terminal.
+  7. Give agents stock again on the Stock page before assigning orders: auto-assign needs stock.
 - Seed is silent on success. Check with `GET /counties` and `GET /products` on the API.
 - Still open: portal sign-in needs the portal and API on one parent domain (D30, Q31); `TRUST_PROXY` value; real Turnstile keys; backups restore test.
 
