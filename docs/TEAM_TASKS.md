@@ -42,7 +42,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 
 ## Not on the board yet (blocked)
 
-- Google Sheet sync and the outbox worker: need Q1, Q5 and Q17.
+- Google Sheet sync: the layout is decided (`SYSTEM:` tabs, D51 and D52, which settle Q5 and Q17 for the developer; the client is not yet told). Still needed: the Google service account, the sync handler, and Q1 (what the delivery date column holds). The outbox worker itself is built (O1, O2) and already carries SMS.
 - SMS on dispatch: needs Q6 and a paid-service approval.
 - Live in-app pop-up (N2): not verified through Render's rewrite.
 - Manager reports beyond payments, agent earnings, tracking link, ratings: Q32 to Q36 are open, and several are Phase 2.
