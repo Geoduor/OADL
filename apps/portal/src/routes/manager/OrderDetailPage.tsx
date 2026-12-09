@@ -14,6 +14,8 @@ import type {
   ManagerOrderDetail,
   StockShortfall,
 } from '../../lib/types.js';
+import { StatusBadge } from '../../components/StatusBadge.js';
+import { methodLabel, statusLabel } from '../../lib/status-text.js';
 
 function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : 'Something went wrong';
@@ -183,9 +185,7 @@ export function OrderDetailPage() {
       <div className="row order-head">
         <div className="title-group">
           <h1>{order.orderNo}</h1>
-          <span className={`badge ${order.status.toLowerCase()}`}>
-            {order.status}
-          </span>
+          <StatusBadge status={order.status} />
         </div>
         <div className="actions wrap">
           <button
@@ -255,8 +255,8 @@ export function OrderDetailPage() {
           <ul className="plain">
             {order.payments.map((payment, index) => (
               <li key={index}>
-                {formatKes(payment.amountKes)} by {payment.method} — collected
-                by {payment.agent?.displayName ?? 'unknown'},{' '}
+                {formatKes(payment.amountKes)} by {methodLabel(payment.method)}{' '}
+                — collected by {payment.agent?.displayName ?? 'unknown'},{' '}
                 {formatNairobi(payment.createdAt)}
               </li>
             ))}
@@ -391,8 +391,8 @@ export function OrderDetailPage() {
         {order.history.map((entry, index) => (
           <li key={index} className="item">
             <strong>
-              {entry.fromStatus ? `${entry.fromStatus} → ` : ''}
-              {entry.toStatus}
+              {entry.fromStatus ? `${statusLabel(entry.fromStatus)} → ` : ''}
+              {statusLabel(entry.toStatus)}
             </strong>
             <br />
             <span className="muted">

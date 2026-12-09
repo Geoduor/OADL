@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { StatusBadge } from '../../components/StatusBadge.js';
 import { api } from '../../lib/api.js';
 import { formatKes } from '../../lib/format.js';
 import { friendlyError } from '../../lib/errors.js';
@@ -84,7 +85,7 @@ export function AgentOrdersPage() {
               </button>
             ))}
           </div>
-          <label className="field">
+          <label className="field flex items-center justify-between font-normal text-grey-600">
             Scheduled date
             <input
               type="date"
@@ -116,19 +117,19 @@ export function AgentOrdersPage() {
           <li key={order.id}>
             <Link to={`/agent/orders/${order.id}`} className="item block">
               <div className="row">
-                <strong>{order.customerName}</strong>
-                <span className={`badge ${order.status.toLowerCase()}`}>
-                  {order.status}
-                </span>
+                <strong className="text-lg">{order.customerName}</strong>
+                <StatusBadge status={order.status} />
               </div>
-              <div className="muted">
+              <div className="mt-1 text-grey-800">
                 {order.location}, {order.county.name}
               </div>
-              <div>
-                {order.items
-                  .map((item) => `${item.quantity} × ${item.product.name}`)
-                  .join(', ')}{' '}
-                · {formatKes(order.totalKes)}
+              <div className="mt-1 flex justify-between gap-3">
+                <span>
+                  {order.items
+                    .map((item) => `${item.quantity} × ${item.product.name}`)
+                    .join(', ')}
+                </span>
+                <strong>{formatKes(order.totalKes)}</strong>
               </div>
               {order.scheduledDate && (
                 <div className="muted">Scheduled {order.scheduledDate}</div>

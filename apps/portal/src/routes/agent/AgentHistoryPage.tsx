@@ -74,7 +74,7 @@ export function AgentHistoryPage() {
       {data && (
         <>
           <p>
-            <strong>{data.count}</strong> delivered · cash collected{' '}
+            <strong>{data.count}</strong> delivered · collected{' '}
             <strong>{formatKes(data.collectedKes)}</strong>
           </p>
           {data.count > data.deliveries.length && (

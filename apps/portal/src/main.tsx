@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './app/App.js';
 import { AuthProvider } from './app/auth.js';
+import '@fontsource-variable/archivo/wdth.css';
 import './styles.css';
 
 const root = document.getElementById('root');
