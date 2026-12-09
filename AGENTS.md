@@ -74,6 +74,8 @@ pnpm --filter api test:e2e    # API end-to-end tests (needs the local database, 
 
 From `apps/api`: `pnpm exec prisma migrate dev --name <change>`, `pnpm exec prisma validate`, `pnpm exec prisma db seed` (seeds PROSTGUARD only; safe to run repeatedly).
 
+To see a portal change working in a real browser, follow `.claude/skills/run-portal/SKILL.md` (Claude Code loads it as `/run-portal`). It uses `pnpm --filter api ui-test-users setup|cleanup`, which creates and removes throwaway sign-in users and refuses any database that is not on localhost.
+
 ## 8. Definition of done
 
 - Behaviour matches `docs/REQUIREMENTS.md` and `docs/ORDER_LIFECYCLE.md`.
