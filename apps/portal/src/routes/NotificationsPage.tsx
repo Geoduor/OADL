@@ -85,6 +85,9 @@ export function NotificationsPage() {
           </button>
         )}
       </div>
+      <p className="page-intro">
+        Alerts about your orders. Tap one to open the order.
+      </p>
       <AlertsToggle />
       {error && (
         <p className="error" role="alert">

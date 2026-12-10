@@ -93,7 +93,7 @@ export function CreateOrderPage() {
         <Link to="/manager/orders">← All orders</Link>
       </p>
       <h1>New order</h1>
-      <p className="muted">
+      <p className="page-intro">
         For a customer who contacted you directly. The order starts as
         Confirmed.
       </p>

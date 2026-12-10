@@ -49,7 +49,7 @@ export function SyncPage() {
   return (
     <section>
       <h1>Sync</h1>
-      <p className="muted">
+      <p className="page-intro">
         Tasks that could not be finished after several tries. Orders are not
         affected.
       </p>

@@ -45,6 +45,9 @@ export function AgentHistoryPage() {
   return (
     <section>
       <h1>History</h1>
+      <p className="page-intro">
+        Orders you delivered and what you collected. Pick a period to see more.
+      </p>
       <div className="chips" role="group" aria-label="Period">
         {RANGES.map((entry) => (
           <button

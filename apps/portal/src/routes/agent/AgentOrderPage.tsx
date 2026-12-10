@@ -126,7 +126,7 @@ export function AgentOrderPage() {
           {actionError}
         </p>
       )}
-      <div className="border-2 border-ink">
+      <div className="item overflow-hidden p-0">
         <div className="grid gap-1 p-4">
           <strong className="text-xl">{order.customerName}</strong>
           <span className="text-grey-800">
@@ -135,7 +135,7 @@ export function AgentOrderPage() {
         </div>
         <a
           href={`tel:${order.customerPhone}`}
-          className="flex min-h-14 items-center justify-center gap-2.5 border-t-2 border-ink text-[1.05rem] font-extrabold no-underline hover:bg-grey-50"
+          className="flex min-h-14 items-center justify-center gap-2.5 bg-ink text-[1.05rem] font-extrabold text-paper no-underline hover:bg-grey-800"
         >
           <PhoneIcon size={20} />
           Call {order.customerPhone}
@@ -191,7 +191,7 @@ export function AgentOrderPage() {
             <>
               <fieldset className="field grid-cols-2">
                 <legend className="mb-2">Paid by</legend>
-                <label className="check min-h-12 border-[1.5px] border-ink px-3 has-checked:bg-ink has-checked:text-paper">
+                <label className="check min-h-12 rounded-xl border-[1.5px] border-grey-300 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper">
                   <input
                     type="radio"
                     name="method"
@@ -200,7 +200,7 @@ export function AgentOrderPage() {
                   />
                   Cash
                 </label>
-                <label className="check min-h-12 border-[1.5px] border-ink px-3 has-checked:bg-ink has-checked:text-paper">
+                <label className="check min-h-12 rounded-xl border-[1.5px] border-grey-300 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper">
                   <input
                     type="radio"
                     name="method"

@@ -54,6 +54,10 @@ export function AgentOrdersPage() {
   return (
     <section>
       <h1>My orders</h1>
+      <p className="page-intro">
+        Orders given to you. Tap one to call the customer and record what
+        happened.
+      </p>
       {notice && <p className="notice">{notice}</p>}
       {error && (
         <div className="error" role="alert">
