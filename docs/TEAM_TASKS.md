@@ -9,7 +9,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 | ID | Task | Branch | Status |
 |---|---|---|---|
 | F1 | Loading, empty and error states, plus an accessibility pass on the agent screens (`apps/portal/src/routes/agent/`) | `feat/portal-states-a11y` | Done (PR #72) |
-| F2 | Service worker `pushsubscriptionchange` handler (`apps/portal/public/sw.js`) | `feat/push-subscription-change` | In review (PR #93) |
+| F2 | Service worker `pushsubscriptionchange` handler (`apps/portal/public/sw.js`) | `feat/push-subscription-change` | Done (PR #93) |
 | F3 | Storefront speed and accessibility check on a mid-range Android phone, then fix what is in scope | `feat/storefront-speed-a11y` | Started: smaller logo file (PR #77); the phone check is not recorded |
 | F4 | Facebook in-app browser test plan for the storefront (US-9) | `docs/facebook-inapp-test-plan` | Done: plan written (#79 and its follow-up); not yet run on real phones |
 
