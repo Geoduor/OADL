@@ -29,6 +29,10 @@ export function AgentStockPage() {
   return (
     <section>
       <h1>My stock</h1>
+      <p className="page-intro">
+        What you hold. Free units can go to new orders; reserved units are for
+        orders you already have.
+      </p>
       {error && (
         <div className="error" role="alert">
           <p>{error}</p>

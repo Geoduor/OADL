@@ -164,6 +164,10 @@ export function AgentsPage() {
   return (
     <section>
       <h1>Agents</h1>
+      <p className="page-intro">
+        Approve new agents, choose the counties each one covers, and switch them
+        on or off duty.
+      </p>
       {error && (
         <p className="error" role="alert">
           {error}

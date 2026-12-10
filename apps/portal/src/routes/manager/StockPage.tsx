@@ -99,6 +99,10 @@ export function StockPage() {
   return (
     <section>
       <h1>Stock</h1>
+      <p className="page-intro">
+        Give stock to agents, record what they return and fix counts. Agents can
+        only deliver what they hold.
+      </p>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -228,7 +232,48 @@ export function StockPage() {
           <p className="muted">
             Latest {moves.movements.length} of {moves.total} moves
           </p>
-          <div className="table-wrap">
+          {/* Phone: one card per move. */}
+          <ul className="list md:hidden">
+            {moves.movements.map((move, index) => (
+              <li key={index} className="item">
+                <div className="flex items-baseline justify-between gap-3">
+                  <strong>{movementLabel(move.type)}</strong>
+                  <strong className="text-lg">
+                    {move.quantity > 0 ? '+' : ''}
+                    {move.quantity}
+                  </strong>
+                </div>
+                <div className="text-sm text-grey-600">
+                  {formatNairobi(move.createdAt)}
+                </div>
+                <div className="mt-1 border-t border-grey-100 pt-1">
+                  <div className="fact">
+                    <span>Agent</span>
+                    <span>{move.agent.displayName}</span>
+                  </div>
+                  <div className="fact">
+                    <span>Product</span>
+                    <span>{move.product.name}</span>
+                  </div>
+                  {(move.order || move.note || move.createdBy) && (
+                    <div className="fact">
+                      <span>Detail</span>
+                      <span className="text-right">
+                        {[
+                          move.order?.orderNo,
+                          move.note,
+                          move.createdBy ? `by ${move.createdBy.name}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="table-wrap hidden md:block">
             <table>
               <thead>
                 <tr>

@@ -41,7 +41,7 @@ export function OrdersPage() {
 
   return (
     <section>
-      <div className="row mb-5">
+      <div className="row mb-4">
         <h1>Orders</h1>
         <Link
           to="/manager/orders/new"
@@ -51,7 +51,15 @@ export function OrdersPage() {
           New order
         </Link>
       </div>
-      <div className="chips" role="group" aria-label="Filter by status">
+      <p className="page-intro">
+        Every order from the shop and from phone calls. Tap an order to confirm
+        it, give it to an agent or cancel it.
+      </p>
+      <div
+        className="chips -mx-4 flex-nowrap overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+        role="group"
+        aria-label="Filter by status"
+      >
         {(['', ...ORDER_STATUSES] as const).map((value) => (
           <button
             key={value || 'ALL'}
@@ -72,14 +80,71 @@ export function OrdersPage() {
       )}
       {!data && !error && <p className="status">Loading…</p>}
       {data && data.orders.length === 0 && (
-        <p className="muted">No orders yet.</p>
+        <div className="item text-center">
+          <p className="m-0 font-semibold">
+            {status === ''
+              ? 'No orders yet.'
+              : `No ${statusLabel(status).toLowerCase()} orders.`}
+          </p>
+          <p className="muted m-0 mt-1">
+            New orders from the shop appear here by themselves. For a customer
+            who calls you, use New order.
+          </p>
+        </div>
       )}
       {data && data.orders.length > 0 && (
         <>
           <p className="muted">
             Showing {data.orders.length} of {data.total}
           </p>
-          <div className="table-wrap">
+          {/* Phone: one card per order. */}
+          <ul className="list md:hidden">
+            {data.orders.map((order) => (
+              <li key={order.id}>
+                <Link
+                  to={`/manager/orders/${order.id}`}
+                  className="item block no-underline"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="grid">
+                      <strong className="text-[1.05rem]">
+                        {order.customerName}
+                      </strong>
+                      <span className="text-sm text-grey-600">
+                        {order.orderNo}
+                      </span>
+                    </span>
+                    <StatusBadge status={order.status} />
+                  </div>
+                  {order.paymentMismatch && (
+                    <span className="badge warn mt-2">Amount differs</span>
+                  )}
+                  <div className="mt-2 border-t border-grey-100 pt-1">
+                    <div className="fact">
+                      <span>County</span>
+                      <span>{order.county.name}</span>
+                    </div>
+                    <div className="fact">
+                      <span>Agent</span>
+                      <span>
+                        {order.assignedAgent?.displayName ?? 'Not assigned'}
+                      </span>
+                    </div>
+                    <div className="fact">
+                      <span>Placed</span>
+                      <span>{formatNairobi(order.createdAt)}</span>
+                    </div>
+                    <div className="fact">
+                      <span>Total</span>
+                      <strong>{formatKes(order.totalKes)}</strong>
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {/* Wide screens: a table. */}
+          <div className="table-wrap hidden md:block">
             <table>
               <thead>
                 <tr>
@@ -120,9 +185,13 @@ export function OrdersPage() {
                       <span className="muted">{order.customerPhone}</span>
                     </td>
                     <td>{order.county.name}</td>
-                    <td>{formatKes(order.totalKes)}</td>
+                    <td className="whitespace-nowrap">
+                      {formatKes(order.totalKes)}
+                    </td>
                     <td>{order.assignedAgent?.displayName ?? '—'}</td>
-                    <td>{formatNairobi(order.createdAt)}</td>
+                    <td className="whitespace-nowrap">
+                      {formatNairobi(order.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

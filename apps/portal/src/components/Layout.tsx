@@ -4,15 +4,42 @@ import { useAuth } from '../app/auth.js';
 import { useUnreadCount } from '../app/useUnreadCount.js';
 import { badgeText } from '../lib/notifications.js';
 import { BrandLogo } from './BrandLogo.js';
-import { BellIcon, BoxIcon, ClockIcon, HomeIcon, ListIcon } from './Icons.js';
+import {
+  BellIcon,
+  BoxIcon,
+  ClockIcon,
+  HomeIcon,
+  ListIcon,
+  OrdersIcon,
+  SyncIcon,
+  UsersIcon,
+  WalletIcon,
+} from './Icons.js';
 
-// Two shells (D57 redesign). Managers work at a desk: a black side menu.
-// Agents work on a phone in the field: a top bar and a bottom tab bar within
-// thumb reach.
+// Two shells (D57, D60). Both work on a phone: a top bar with the alerts bell
+// and a bottom tab bar within thumb reach. On a wide screen the manager gets a
+// side menu instead of the bottom tabs.
 export function Layout() {
   const { user } = useAuth();
   return user?.role === 'MANAGER' ? <ManagerShell /> : <AgentShell />;
 }
+
+type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };
+
+const MANAGER_NAV: NavItem[] = [
+  { to: '/manager/orders', label: 'Orders', icon: <OrdersIcon /> },
+  { to: '/manager/agents', label: 'Agents', icon: <UsersIcon /> },
+  { to: '/manager/stock', label: 'Stock', icon: <BoxIcon /> },
+  { to: '/manager/payments', label: 'Payments', icon: <WalletIcon /> },
+  { to: '/manager/sync', label: 'Sync', icon: <SyncIcon /> },
+];
+
+const AGENT_NAV: NavItem[] = [
+  { to: '/agent', label: 'Home', icon: <HomeIcon />, end: true },
+  { to: '/agent/orders', label: 'Orders', icon: <ListIcon /> },
+  { to: '/agent/history', label: 'History', icon: <ClockIcon /> },
+  { to: '/agent/stock', label: 'My stock', icon: <BoxIcon /> },
+];
 
 function useAlerts() {
   const { user } = useAuth();
@@ -22,59 +49,105 @@ function useAlerts() {
   return { unread, label };
 }
 
-const sideLink = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center justify-between px-3 no-underline ${
-    isActive
-      ? 'bg-grey-200 font-extrabold text-ink'
-      : 'text-paper hover:bg-grey-800'
-  }`;
+function TopBar({ wideHidden }: { wideHidden: boolean }) {
+  const { user, signOut } = useAuth();
+  const { unread, label } = useAlerts();
+  return (
+    <header
+      className={`sticky top-0 z-20 flex items-center gap-3 border-b border-grey-200 bg-paper/95 px-4 py-2 backdrop-blur ${
+        wideHidden ? 'md:hidden' : ''
+      }`}
+    >
+      <BrandLogo />
+      <span className="flex-1" />
+      <span className="hidden text-sm text-grey-600 sm:inline">
+        {user?.name}
+      </span>
+      <NavLink
+        to="/notifications"
+        aria-label={label}
+        className="relative flex size-11 items-center justify-center rounded-full hover:bg-grey-100"
+      >
+        <BellIcon size={24} />
+        {unread > 0 && (
+          <span className="count absolute top-0.5 right-0">
+            {badgeText(unread)}
+          </span>
+        )}
+      </NavLink>
+      <button type="button" className="link" onClick={() => void signOut()}>
+        Sign out
+      </button>
+    </header>
+  );
+}
+
+function BottomTabs({
+  items,
+  wideHidden,
+}: {
+  items: NavItem[];
+  wideHidden: boolean;
+}) {
+  return (
+    <nav
+      aria-label="Main"
+      className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-grey-200 bg-paper px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] ${
+        wideHidden ? 'md:hidden' : ''
+      }`}
+      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+    >
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.end ?? false}
+          className={({ isActive }) =>
+            `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.75rem] no-underline ${
+              isActive
+                ? 'bg-grey-100 font-extrabold'
+                : 'font-semibold text-grey-600'
+            }`
+          }
+        >
+          {item.icon}
+          {item.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
 
 function ManagerShell() {
   const { user, signOut } = useAuth();
   const { unread, label } = useAlerts();
+  const side = ({ isActive }: { isActive: boolean }) =>
+    `flex min-h-11 items-center gap-3 rounded-xl px-3 no-underline ${
+      isActive
+        ? 'bg-paper font-extrabold text-ink'
+        : 'text-grey-200 hover:bg-grey-800 hover:text-paper'
+    }`;
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex flex-col gap-4 bg-ink p-4 text-paper md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:gap-7 md:py-5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="bg-paper px-2 py-1.5">
-            <BrandLogo />
-          </span>
-          <button
-            type="button"
-            className="link text-paper md:hidden"
-            onClick={() => void signOut()}
-          >
-            Sign out
-          </button>
-        </div>
-        <nav
-          aria-label="Main"
-          className="-mx-1 flex gap-1 overflow-x-auto md:mx-0 md:flex-col md:overflow-visible"
-        >
-          <NavLink to="/manager/orders" className={sideLink}>
-            Orders
-          </NavLink>
-          <NavLink to="/manager/agents" className={sideLink}>
-            Agents
-          </NavLink>
-          <NavLink to="/manager/stock" className={sideLink}>
-            Stock
-          </NavLink>
-          <NavLink to="/manager/payments" className={sideLink}>
-            Payments
-          </NavLink>
-          <NavLink to="/manager/sync" className={sideLink}>
-            Sync
-          </NavLink>
-          <NavLink to="/notifications" className={sideLink} aria-label={label}>
-            <span className="flex items-center gap-2">
-              <BellIcon size={18} />
-              Alerts
-            </span>
+    <div className="min-h-screen md:flex">
+      <TopBar wideHidden />
+      <aside className="hidden bg-ink p-4 text-paper md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:gap-8">
+        <span className="self-start rounded-xl bg-paper px-2.5 py-1.5">
+          <BrandLogo />
+        </span>
+        <nav aria-label="Main" className="flex flex-col gap-1">
+          {MANAGER_NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} className={side}>
+              {item.icon}
+              {item.label}
+            </NavLink>
+          ))}
+          <NavLink to="/notifications" className={side} aria-label={label}>
+            <BellIcon />
+            <span className="flex-1">Alerts</span>
             {unread > 0 && <span className="count">{badgeText(unread)}</span>}
           </NavLink>
         </nav>
-        <div className="mt-auto hidden flex-col gap-1 border-t border-grey-600 pt-4 text-[0.95rem] md:flex">
+        <div className="mt-auto flex flex-col gap-1 border-t border-grey-600 pt-4 text-[0.95rem]">
           <span className="text-grey-200">{user?.name}</span>
           <button
             type="button"
@@ -85,89 +158,24 @@ function ManagerShell() {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-8">
+      <main className="min-w-0 flex-1 px-4 pt-5 pb-28 md:px-10 md:py-9">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>
       </main>
+      <BottomTabs items={MANAGER_NAV} wideHidden />
     </div>
   );
 }
 
-function Tab({
-  to,
-  end,
-  icon,
-  children,
-}: {
-  to: string;
-  end?: boolean;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <NavLink
-      to={to}
-      end={end ?? false}
-      className={({ isActive }) =>
-        `flex flex-col items-center justify-center gap-1 text-[0.8rem] no-underline ${
-          isActive ? 'bg-grey-200 font-extrabold' : 'font-semibold'
-        }`
-      }
-    >
-      {icon}
-      {children}
-    </NavLink>
-  );
-}
-
 function AgentShell() {
-  const { user, signOut } = useAuth();
-  const { unread, label } = useAlerts();
   return (
-    <div className="min-h-screen pb-[76px]">
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b-2 border-ink bg-paper px-4 py-2">
-        <BrandLogo />
-        <span className="flex-1" />
-        <span className="hidden text-sm text-grey-600 sm:inline">
-          {user?.name}
-        </span>
-        <NavLink
-          to="/notifications"
-          aria-label={label}
-          className="relative flex size-11 items-center justify-center"
-        >
-          <BellIcon size={24} />
-          {unread > 0 && (
-            <span className="count absolute top-1 right-0">
-              {badgeText(unread)}
-            </span>
-          )}
-        </NavLink>
-        <button type="button" className="link" onClick={() => void signOut()}>
-          Sign out
-        </button>
-      </header>
+    <div className="min-h-screen pb-24">
+      <TopBar wideHidden={false} />
       <main className="mx-auto max-w-2xl px-4 py-5">
         <Outlet />
       </main>
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 grid h-[72px] grid-cols-4 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)]"
-      >
-        <Tab to="/agent" end icon={<HomeIcon />}>
-          Home
-        </Tab>
-        <Tab to="/agent/orders" icon={<ListIcon />}>
-          Orders
-        </Tab>
-        <Tab to="/agent/history" icon={<ClockIcon />}>
-          History
-        </Tab>
-        <Tab to="/agent/stock" icon={<BoxIcon />}>
-          My stock
-        </Tab>
-      </nav>
+      <BottomTabs items={AGENT_NAV} wideHidden={false} />
     </div>
   );
 }

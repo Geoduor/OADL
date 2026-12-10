@@ -63,6 +63,9 @@ export function AgentHomePage() {
   return (
     <section>
       <h1>Today</h1>
+      <p className="page-intro">
+        Your day at a glance. Tap a line to see those orders.
+      </p>
       {error && (
         <div className="error" role="alert">
           <p>{error}</p>
@@ -79,8 +82,8 @@ export function AgentHomePage() {
       {overview && (
         <>
           <div
-            className={`mb-4 flex items-center justify-between gap-3 border-2 border-ink p-3 ${
-              overview.onDuty ? '' : 'bg-grey-200'
+            className={`item mb-4 flex items-center justify-between gap-3 ${
+              overview.onDuty ? '' : 'bg-grey-100'
             }`}
           >
             <div className="grid gap-0.5">
@@ -113,13 +116,13 @@ export function AgentHomePage() {
             </p>
           )}
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="grid gap-1 bg-ink p-4 text-paper">
+            <div className="grid gap-1 rounded-2xl bg-ink p-4 text-paper">
               <span className="text-sm text-grey-200">Completed today</span>
               <span className="big">
                 {overview.completedToday.done} of {overview.completedToday.of}
               </span>
             </div>
-            <div className="grid gap-1 border-2 border-ink p-4">
+            <div className="item grid gap-1 p-4">
               <span className="text-sm text-grey-600">Collected today</span>
               <span className="big text-[1.3rem] leading-[1.6] whitespace-nowrap [font-stretch:100%]">
                 {formatKes(overview.collectedTodayKes)}
@@ -136,14 +139,17 @@ export function AgentHomePage() {
               See all
             </Link>
           </div>
-          <ul className="plain mt-2 border-t-2 border-ink">
+          <ul className="plain item mt-2 px-4 py-0">
             {[
               ['Assigned', overview.open.assigned],
               ['Dispatched', overview.open.dispatched],
               ['Rescheduled', overview.open.rescheduled],
               ['Customer unresponsive', overview.open.unresponsive],
             ].map(([label, count]) => (
-              <li key={label} className="border-b border-grey-200">
+              <li
+                key={label}
+                className="border-b border-grey-100 last:border-b-0"
+              >
                 <Link
                   to="/agent/orders"
                   className="flex min-h-13 items-center justify-between text-[1.05rem] no-underline"
@@ -163,7 +169,7 @@ export function AgentHomePage() {
         </>
       )}
       {stock && (
-        <div className="mt-5 flex items-center justify-between bg-grey-100 p-4">
+        <div className="item mt-5 flex items-center justify-between">
           <div className="grid gap-0.5">
             <span className="text-sm text-grey-600">My stock</span>
             {stock.length === 0 && (
