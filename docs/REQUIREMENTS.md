@@ -23,7 +23,7 @@ Status: Draft v0.1, 2026-11-15. Items depending on open questions are tagged wit
 - US-5: As a customer I can tap "Talk to us" to open WhatsApp with the manager and a pre-filled message (Q9).
 - US-6: Product pages carry Open Graph tags (for organic shares) and load fast on mobile data, because ad traffic arrives on phones.
 - US-7: The order form resists bots and double submits (rate limit, idempotency key, bot protection that is as invisible as possible so it does not hurt conversion).
-- US-8: The landing URL's UTM parameters (source, medium, campaign, content) and the product slug are saved on the order, so the client can see which ad produced which order. Meta Pixel or Conversions API tracking is **not** Phase 1 (Q27).
+- US-8: The landing URL's UTM parameters (source, medium, campaign, content) and the product slug are saved on the order, so the client can see which ad produced which order. Meta Pixel or Conversions API tracking is **not** Phase 1 (Q27). The manager's "Orders by ad" report (2026-12-11, ROADMAP Reports R3) shows orders and deliveries per tag.
 - US-9: The pages must work inside Facebook's in-app browser on real Android and iPhone devices. This is **UNVERIFIED** and must be tested early: form submit, `tel:` and `wa.me` links, and no reliance on browser storage.
 
 ### 2.2 Manager dashboard
