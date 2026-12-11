@@ -1,6 +1,6 @@
 # Customer Records and Reorders (proposal)
 
-Status: Proposal v0.1, 2026-11-22. Nothing here is confirmed by the client. It answers the developer's suggestion of 2026-11-22: **keep customer records on the manager side, so the manager can send a new order to an agent when a past customer, including one who did not take an earlier order, orders again.** It also proposes an answer to Q30 (how long agents see customer details). This is **not legal advice**; the legal points must be checked with the client's lawyer (Q19).
+Status: Proposal v0.1, 2026-11-22. Nothing here is confirmed by the client. (2026-12-11: only a same-phone warning on the manager's order page is built, ROADMAP Orders R1; it adds no `Customer` table and keeps nothing beyond the orders themselves.) It answers the developer's suggestion of 2026-11-22: **keep customer records on the manager side, so the manager can send a new order to an agent when a past customer, including one who did not take an earlier order, orders again.** It also proposes an answer to Q30 (how long agents see customer details). This is **not legal advice**; the legal points must be checked with the client's lawyer (Q19).
 
 ## 1. Proposed design
 

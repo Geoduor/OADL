@@ -10,6 +10,7 @@ import {
   type ManagerAction,
 } from '../../lib/order-actions.js';
 import type {
+  SamePhoneSummary,
   AgentView,
   ManagerOrderDetail,
   StockShortfall,
@@ -17,6 +18,7 @@ import type {
 import { StatusBadge } from '../../components/StatusBadge.js';
 import { agentOptionLabel, offDutyWarning } from '../../lib/duty.js';
 import { methodLabel, statusLabel } from '../../lib/status-text.js';
+import { openOrderLines, pastOrdersText } from '../../lib/same-phone.js';
 
 function messageOf(caught: unknown): string {
   return caught instanceof Error ? caught.message : 'Something went wrong';
@@ -235,6 +237,7 @@ export function OrderDetailPage() {
             Placed {formatNairobi(order.createdAt)}
             {order.source === 'MANAGER_CREATED' ? ' · entered by manager' : ''}
           </p>
+          <SamePhone summary={order.samePhone} />
         </div>
         <div className="item">
           <h2>Order</h2>
@@ -417,5 +420,34 @@ export function OrderDetailPage() {
         ))}
       </ul>
     </section>
+  );
+}
+
+// Other orders from the same phone number (information only, nothing is
+// blocked). An open one is likely a duplicate: check before confirming.
+function SamePhone({ summary }: { summary: SamePhoneSummary }) {
+  const open = openOrderLines(summary);
+  const past = pastOrdersText(summary);
+  if (open.length === 0 && !past) return null;
+  return (
+    <div className="notice" role="note">
+      {open.length > 0 && (
+        <>
+          <strong>
+            Same phone number has {open.length} other open{' '}
+            {open.length === 1 ? 'order' : 'orders'}. Check it is not a
+            duplicate.
+          </strong>
+          <ul className="plain">
+            {summary.openOrders.map((other, index) => (
+              <li key={other.id}>
+                <Link to={`/manager/orders/${other.id}`}>{open[index]}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {past && <span>{past}</span>}
+    </div>
   );
 }

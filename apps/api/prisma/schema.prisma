@@ -112,6 +112,8 @@ model Order {
   @@index([countyId])
   @@index([createdAt])
   @@index([assignedAgentId])
+  // Same-phone warning on the manager's order page and list.
+  @@index([customerPhone])
   @@map("orders")
 }
 
