@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
@@ -20,6 +21,7 @@ describe('Rate limit on POST /orders (e2e)', () => {
       .useValue({ verify: vi.fn() })
       .compile();
     app = moduleRef.createNestApplication();
+    useLiveAdapter(app);
     await app.init();
   });
 

@@ -4,6 +4,7 @@ import { useAuth } from '../app/auth.js';
 import { useUnreadCount } from '../app/useUnreadCount.js';
 import { badgeText } from '../lib/notifications.js';
 import { BrandLogo } from './BrandLogo.js';
+import { LivePopup } from './LivePopup.js';
 import {
   BellIcon,
   BoxIcon,
@@ -21,7 +22,12 @@ import {
 // side menu instead of the bottom tabs.
 export function Layout() {
   const { user } = useAuth();
-  return user?.role === 'MANAGER' ? <ManagerShell /> : <AgentShell />;
+  return (
+    <>
+      {user?.role === 'MANAGER' ? <ManagerShell /> : <AgentShell />}
+      <LivePopup />
+    </>
+  );
 }
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };

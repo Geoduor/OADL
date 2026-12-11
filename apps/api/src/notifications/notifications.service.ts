@@ -19,7 +19,7 @@ export interface NewNotification {
 }
 
 // Explicit allow-list so a new internal column cannot leak.
-const select = {
+export const notificationSelect = {
   id: true,
   type: true,
   title: true,
@@ -60,7 +60,7 @@ export class NotificationsService {
         userId,
         ...(query.unread === 'true' ? { readAt: null } : {}),
       },
-      select,
+      select: notificationSelect,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit,
     });
@@ -90,7 +90,7 @@ export class NotificationsService {
     }
     return this.prisma.notification.findFirstOrThrow({
       where: { id, userId },
-      select,
+      select: notificationSelect,
     });
   }
 

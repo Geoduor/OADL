@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
@@ -18,6 +19,7 @@ describe('GET /counties (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = moduleRef.createNestApplication();
+    useLiveAdapter(app);
     await app.init();
     prisma = moduleRef.get(PrismaService);
     const county = await prisma.county.create({

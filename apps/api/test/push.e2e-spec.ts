@@ -4,6 +4,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { PushService } from '../src/push/push.service.js';
 import { PushSender } from '../src/push/push-sender.js';
@@ -87,6 +88,7 @@ describe('Web Push (e2e)', () => {
       .useValue({ isEnabled: () => true, send })
       .compile();
     app = moduleRef.createNestApplication();
+    useLiveAdapter(app);
     await app.init();
     prisma = moduleRef.get(PrismaService);
     push = moduleRef.get(PushService);

@@ -4,6 +4,7 @@ import { BadRequestException, INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { OrdersService } from '../src/orders/orders.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
@@ -49,6 +50,7 @@ describe('POST /orders (e2e)', () => {
       .useValue({ verify })
       .compile();
     app = moduleRef.createNestApplication();
+    useLiveAdapter(app);
     await app.init();
     prisma = moduleRef.get(PrismaService);
 

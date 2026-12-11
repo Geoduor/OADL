@@ -44,7 +44,7 @@ Every task below uses work that already exists in `docs/ROADMAP.md` and does not
 
 - Google Sheet sync: built (Sheets G1, D58), off until the Google service account is set up (steps in `docs/INTEGRATIONS.md`) and each agent is linked to their tab. Before switching it on: one test write on staging, and telling the client (`docs/CLIENT_QUESTIONS.md` section 1). Q1 (what the delivery date column holds) is still open.
 - SMS: built (ROADMAP SMS S1, D56), off until `SMS_PROVIDER` is set; going live needs the registered sender ID (Q6) and the client's approval of the wording.
-- Live in-app pop-up (N2): not verified through Render's rewrite.
+- Live in-app pop-up (N2): built (ROADMAP N2); whether it works through Render's `/api/*` rewrite is not verified (staging check in `docs/DEPLOYMENT.md` 0c). If it does not, alerts still arrive through the 20-second check.
 - Manager reports beyond payments, agent earnings, ratings: Q32 to Q36 are open, and several are Phase 2. (The customer tracking page and the manager's "Copy tracking link" button are built, D49.)
 - App icons: built from the company logo (D44); the client has not yet approved the logo as an app icon (Q18).
 - Real product copy and images: Q14.

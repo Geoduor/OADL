@@ -2,7 +2,8 @@
 // (D30), so every call sends credentials. No token is ever kept in the
 // browser's storage.
 
-const base = (import.meta.env['VITE_API_URL'] as string | undefined) || '/api';
+export const apiBase =
+  (import.meta.env['VITE_API_URL'] as string | undefined) || '/api';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -33,7 +34,7 @@ export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
-  const response = await fetch(`${base}${path}`, {
+  const response = await fetch(`${apiBase}${path}`, {
     method: options.method ?? 'GET',
     credentials: 'include',
     headers:

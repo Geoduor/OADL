@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { allowedOrigins } from './config/origins.js';
+import { useLiveAdapter } from './live/live.adapter.js';
 import { parseTrustProxy } from './config/trust-proxy.js';
 
 async function bootstrap() {
@@ -23,6 +24,8 @@ async function bootstrap() {
   app.enableCors({ origin: origins, credentials: true });
   app.enableCsrfProtection({ trustedOrigins: origins });
   app.useSecurityHeaders();
+  // WebSocket gateways (live pop-ups, N2) use the plain ws library.
+  useLiveAdapter(app);
 
   await app.listen(process.env.PORT ?? 3000);
 }
