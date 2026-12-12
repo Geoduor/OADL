@@ -8,6 +8,7 @@ import { AgentStockPage } from '../routes/agent/AgentStockPage.js';
 import { LoginPage } from '../routes/LoginPage.js';
 import { RegisterPage } from '../routes/RegisterPage.js';
 import { NotificationsPage } from '../routes/NotificationsPage.js';
+import { AgentReportPage } from '../routes/manager/AgentReportPage.js';
 import { AgentsPage } from '../routes/manager/AgentsPage.js';
 import { CreateOrderPage } from '../routes/manager/CreateOrderPage.js';
 import { PaymentsPage } from '../routes/manager/PaymentsPage.js';
@@ -32,6 +33,10 @@ export function App() {
             <Route path="/manager/orders/new" element={<CreateOrderPage />} />
             <Route path="/manager/orders/:id" element={<OrderDetailPage />} />
             <Route path="/manager/agents" element={<AgentsPage />} />
+            <Route
+              path="/manager/agents/report"
+              element={<AgentReportPage />}
+            />
             <Route path="/manager/stock" element={<StockPage />} />
             <Route path="/manager/payments" element={<PaymentsPage />} />
             <Route path="/manager/ads" element={<AdsPage />} />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { ReportDates, useReportDates } from '../../components/ReportDates.js';
 import { api } from '../../lib/api.js';
 import { rateText } from '../../lib/campaigns.js';
-import { formatKes, nairobiDate } from '../../lib/format.js';
+import { formatKes } from '../../lib/format.js';
 import type { CampaignReport } from '../../lib/types.js';
 
 // Manager: orders per ad, by the ad tags saved on each storefront order
@@ -9,8 +10,8 @@ import type { CampaignReport } from '../../lib/types.js';
 // ad is only as good as the orders customers accept, so the delivered count
 // and the cash collected matter more than the orders placed.
 export function AdsPage() {
-  const [from, setFrom] = useState(() => nairobiDate(new Date(), 29));
-  const [to, setTo] = useState(() => nairobiDate());
+  const dates = useReportDates();
+  const { from, to } = dates;
   const [data, setData] = useState<CampaignReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,11 +38,6 @@ export function AdsPage() {
     };
   }, [from, to]);
 
-  function preset(daysBack: number) {
-    setFrom(nairobiDate(new Date(), daysBack));
-    setTo(nairobiDate());
-  }
-
   return (
     <section>
       <h1>Orders by ad</h1>
@@ -51,37 +47,7 @@ export function AdsPage() {
         (delivered or cancelled); open orders are still on their way.
       </p>
 
-      <div className="actions wrap">
-        <button type="button" className="secondary" onClick={() => preset(6)}>
-          Last 7 days
-        </button>
-        <button type="button" className="secondary" onClick={() => preset(29)}>
-          Last 30 days
-        </button>
-        <button type="button" className="secondary" onClick={() => preset(89)}>
-          Last 90 days
-        </button>
-      </div>
-      <div className="actions wrap">
-        <label className="inline-row">
-          From
-          <input
-            type="date"
-            value={from}
-            max={to || undefined}
-            onChange={(event) => setFrom(event.target.value)}
-          />
-        </label>
-        <label className="inline-row">
-          To
-          <input
-            type="date"
-            value={to}
-            min={from || undefined}
-            onChange={(event) => setTo(event.target.value)}
-          />
-        </label>
-      </div>
+      <ReportDates {...dates} />
 
       {error && (
         <p className="error" role="alert">

@@ -20,3 +20,7 @@ export const campaignReportQuerySchema = z
   );
 
 export type CampaignReportQuery = z.infer<typeof campaignReportQuerySchema>;
+
+// Deliveries per agent: the same date range rules.
+export const agentReportQuerySchema = campaignReportQuerySchema;
+export type AgentReportQuery = CampaignReportQuery;
