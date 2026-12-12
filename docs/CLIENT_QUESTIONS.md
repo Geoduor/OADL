@@ -1,6 +1,6 @@
 # Questions for the client
 
-Plain-language list of what we still need from the company, written so it can be sent to management as it is. Technical details are in `docs/OPEN_QUESTIONS.md` (the source of truth; question numbers in brackets match it). Status date: 2026-12-07. Every "we suggest" below is a proposal, not a confirmed rule.
+Plain-language list of what we still need from the company, written so it can be sent to management as it is. Technical details are in `docs/OPEN_QUESTIONS.md` (the source of truth; question numbers in brackets match it). Status date: 2026-12-11. Every "we suggest" below is a proposal, not a confirmed rule.
 
 How to answer: reply to each question with **OK** (accept our suggestion) or write your own answer. A short answer is enough.
 
@@ -46,6 +46,11 @@ We researched the options (details in `docs/INTEGRATIONS.md`). Nothing has been 
 | 13 | **Shop extras (Q25, Q27).** Struck-through "was" prices and "Save %" badges (these must show a genuine earlier price), and who runs the Facebook ads and what tracking is wanted. | Needs a privacy review first. Not part of the first launch. |
 | 14 | **Tie-break for auto-assign (Q37).** If two agents have the same number of open orders, who gets it? | Today: the earlier name. |
 | 15 | **Hosting (Q7, Q28).** Approval of the paid hosting plans and their monthly cost. | Check the current prices on Render's pricing page before approving. |
+| 16 | **Why a delivery failed (Q44).** Please check our draft list of reasons an agent can pick when a delivery fails, and say what should happen next for each: customer not picking up; phone off or not reachable; customer asked to come another day; customer has no money now; customer refused the order; wrong or unclear location; customer cancelled; other (with a note). | Lets you see why orders fail, per agent and per ad, instead of one "unresponsive" label. |
+| 17 | **Cash agents hold (Q45).** How and when do agents hand over the cash they collect, and is there a limit on how much they may hold? | Today we record what each agent collected, not what they handed over. |
+| 18 | **When to stop trying (Q46).** After how many failed tries, or how many days, should an order be cancelled and its stock returned? | Today an order can be retried forever. |
+| 19 | **Reminder SMS (Q47).** Should customers get a reminder the day before a rescheduled delivery? | Needs SMS (section 3) first. |
+| 20 | **Proof of delivery (Q48).** Is the agent's word plus the payment record enough, or do you want a code the customer gives the agent, or a photo? | A code needs SMS; photos need paid file storage. |
 
 ## 5. What we will do when you answer
 
