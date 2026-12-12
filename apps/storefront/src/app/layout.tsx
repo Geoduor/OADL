@@ -4,7 +4,10 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import logo from '../assets/oadl-logo.png';
 import { copy } from '../lib/copy';
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
+import '@fontsource/lato/latin-900.css';
 import './globals.css';
 
 // Needed so link previews get absolute image and page URLs.

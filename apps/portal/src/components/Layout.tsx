@@ -182,7 +182,7 @@ function ManagerShell() {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 pt-5 pb-28 md:px-10 md:py-9">
+      <main className="min-w-0 flex-1 px-5 pt-7 pb-28 md:px-10 md:py-10">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>
@@ -196,7 +196,7 @@ function AgentShell() {
   return (
     <div className="min-h-screen pb-24">
       <TopBar wideHidden={false} />
-      <main className="mx-auto max-w-2xl px-4 py-5">
+      <main className="mx-auto max-w-2xl px-5 py-7">
         <Outlet />
       </main>
       <BottomTabs items={AGENT_NAV} wideHidden={false} />

@@ -7,8 +7,11 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans:
-    'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Montserrat for headings and big numbers, Lato for reading text. Both
+     are self-hosted through @fontsource (never loaded from Google). */
+  --font-sans: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:
+    'Montserrat Variable', 'Lato', system-ui, -apple-system, sans-serif;
   --color-ink: #000000;
   --color-paper: #ffffff;
   --color-canvas: #f4f4f5;
@@ -36,24 +39,28 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  .big {
+    font-family: var(--font-display);
   }
 
   h1 {
-    margin: 0 0 1rem;
-    font-size: 1.85rem;
-    line-height: 1.1;
+    margin: 0 0 1.25rem;
+    font-size: 1.75rem;
+    line-height: 1.15;
     font-weight: 800;
-    font-stretch: 112%;
     letter-spacing: -0.01em;
   }
 
   h2 {
-    margin: 1.75rem 0 0.75rem;
-    font-size: 1.2rem;
-    line-height: 1.2;
-    font-weight: 800;
-    font-stretch: 110%;
+    margin: 2rem 0 0.9rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    font-weight: 700;
   }
 
   a {
@@ -232,7 +239,7 @@
   }
 
   .order-head {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
   }
 
   /* Not "inline": that name is a Tailwind utility (display: inline). */
@@ -253,8 +260,8 @@
      see they can be tapped. */
   .item .actions {
     flex-wrap: wrap;
-    margin-top: 0.75rem;
-    gap: 0.5rem;
+    margin-top: 1rem;
+    gap: 0.6rem;
   }
 
   .item .actions .link {
@@ -285,7 +292,7 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.6rem;
+    gap: 0.9rem;
   }
 
   .plain {
@@ -298,7 +305,7 @@
     background: var(--color-paper);
     border: 1px solid var(--color-grey-200);
     border-radius: var(--radius-card);
-    padding: 1.1rem;
+    padding: 1.25rem 1.25rem 1.35rem;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
   }
 
@@ -315,16 +322,15 @@
   .grid2 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 0.8rem;
-    margin-bottom: 0.8rem;
+    gap: 1rem;
+    margin-bottom: 1rem;
   }
 
   .big {
     margin: 0;
     font-size: 2rem;
-    line-height: 1.1;
-    font-weight: 850;
-    font-stretch: 112%;
+    line-height: 1.15;
+    font-weight: 800;
   }
 
   /* Long forms stay readable on a wide screen. */
@@ -333,9 +339,9 @@
   }
 
   .editor {
-    margin-top: 0.8rem;
+    margin-top: 1rem;
     display: grid;
-    gap: 0.9rem;
+    gap: 1.15rem;
   }
 
   .field {
@@ -464,7 +470,7 @@
   .table-wrap th,
   .table-wrap td {
     text-align: left;
-    padding: 0.75rem 0.9rem;
+    padding: 0.9rem 1rem;
     border-bottom: 1px solid var(--color-grey-200);
     vertical-align: top;
   }
@@ -549,8 +555,8 @@
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.5rem 0 1rem;
+    gap: 0.6rem;
+    margin: 0.5rem 0 1.25rem;
   }
 
   .chip {
@@ -572,7 +578,7 @@
   }
 
   .filters {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
   }
 
   /* Alerts */
@@ -623,7 +629,7 @@
 
   /* Page title with a one-line explanation for first-time users. */
   .page-intro {
-    margin: -0.5rem 0 1.25rem;
+    margin: 0.4rem 0 1.75rem;
     max-width: 60ch;
     color: var(--color-grey-600);
   }
@@ -633,7 +639,7 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.35rem 0;
+    padding: 0.5rem 0;
     font-size: 0.95rem;
   }
 

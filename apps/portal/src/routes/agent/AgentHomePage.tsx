@@ -124,7 +124,7 @@ export function AgentHomePage() {
             </div>
             <div className="item grid gap-1 p-4">
               <span className="text-sm text-grey-600">Collected today</span>
-              <span className="big text-[1.3rem] leading-[1.6] whitespace-nowrap [font-stretch:100%]">
+              <span className="big text-[1.3rem] leading-[1.6] whitespace-nowrap">
                 {formatKes(overview.collectedTodayKes)}
               </span>
               <span className="text-sm text-grey-600">
