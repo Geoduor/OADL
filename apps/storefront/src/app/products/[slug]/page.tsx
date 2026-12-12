@@ -43,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      <h1 className="mt-5 text-[2.1rem] leading-[0.95] [overflow-wrap:anywhere] [font-stretch:125%]">
+      <h1 className="mt-5 text-[2.1rem] leading-[1.05] [overflow-wrap:anywhere]">
         {product.name}
       </h1>
       {image ? (
@@ -62,9 +62,9 @@ export default async function ProductPage({ params }: Props) {
         // name set large on grey stands in, so the page never looks broken.
         <div
           aria-hidden="true"
-          className="flex aspect-[4/3] items-end bg-grey-100 p-5"
+          className="flex aspect-[4/3] items-end rounded-[var(--radius-control)] bg-grey-100 p-5"
         >
-          <span className="text-[1.9rem] leading-[0.95] font-black text-grey-400 [overflow-wrap:anywhere] [font-stretch:125%]">
+          <span className="text-[1.9rem] leading-[0.95] font-display font-black text-grey-400 [overflow-wrap:anywhere]">
             {product.name}
           </span>
         </div>

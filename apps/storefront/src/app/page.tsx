@@ -39,7 +39,7 @@ export default async function HomePage() {
                     fetchPriority={index === 0 ? 'high' : 'auto'}
                   />
                 )}
-                <span className="text-2xl font-extrabold [font-stretch:115%]">
+                <span className="font-display text-2xl font-extrabold">
                   {product.name}
                 </span>
                 {Number.isFinite(lowest) && (
