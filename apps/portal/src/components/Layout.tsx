@@ -7,6 +7,7 @@ import { BrandLogo } from './BrandLogo.js';
 import {
   BellIcon,
   BoxIcon,
+  ChartIcon,
   ClockIcon,
   HomeIcon,
   ListIcon,
@@ -31,6 +32,7 @@ const MANAGER_NAV: NavItem[] = [
   { to: '/manager/agents', label: 'Agents', icon: <UsersIcon /> },
   { to: '/manager/stock', label: 'Stock', icon: <BoxIcon /> },
   { to: '/manager/payments', label: 'Payments', icon: <WalletIcon /> },
+  { to: '/manager/ads', label: 'Ads', icon: <ChartIcon /> },
   { to: '/manager/sync', label: 'Sync', icon: <SyncIcon /> },
 ];
 

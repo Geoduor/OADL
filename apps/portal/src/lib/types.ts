@@ -55,6 +55,24 @@ export interface SamePhoneSummary {
   unresponsiveTimes: number;
 }
 
+// GET /manager/reports/campaigns: orders per ad (UTM tags, US-8).
+export interface CampaignReport {
+  from: string;
+  to: string;
+  rows: {
+    key: string;
+    utmSource: string | null;
+    utmCampaign: string | null;
+    manager: boolean;
+    orders: number;
+    delivered: number;
+    cancelled: number;
+    open: number;
+    deliveredRate: number | null;
+    collectedKes: number;
+  }[];
+}
+
 export interface ManagerOrderList {
   total: number;
   orders: ManagerOrderRow[];
