@@ -4,17 +4,11 @@ import { OrderForm } from '../../../components/OrderForm';
 import { WhatsAppButton } from '../../../components/WhatsAppButton';
 import { getCounties, getProduct } from '../../../lib/api';
 import { copy } from '../../../lib/copy';
+import { safeImage } from '../../../lib/image';
 
 export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ slug: string }> };
-
-// Only show an image address that is safe to load.
-function safeImage(url: string | null): string | null {
-  return url && (url.startsWith('https://') || url.startsWith('/'))
-    ? url
-    : null;
-}
 
 // Facebook reads these tags from the server HTML (docs: generateMetadata).
 // The same fetch is reused by the page below (Next.js memoises it).
@@ -56,7 +50,7 @@ export default async function ProductPage({ params }: Props) {
         // A plain image: the address comes from our own catalogue.
         // oxlint-disable-next-line nextjs/no-img-element
         <img
-          className="hero aspect-[4/3] bg-grey-100 object-contain"
+          className="hero aspect-[4/3] bg-white object-contain"
           src={image}
           alt={product.name}
           width={1200}
