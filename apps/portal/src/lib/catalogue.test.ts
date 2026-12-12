@@ -6,6 +6,7 @@ import {
   parseBundleQuantity,
   parsePriceKes,
   slugFromName,
+  stockProductOptions,
 } from './catalogue.js';
 
 describe('slugFromName', () => {
@@ -74,5 +75,21 @@ describe('bundles', () => {
 
   it('counts bundles on sale', () => {
     expect(bundlesOnSale(prices)).toBe(2);
+  });
+});
+
+describe('stockProductOptions', () => {
+  it('lists shown products first, then hidden ones labelled', () => {
+    expect(
+      stockProductOptions([
+        { id: 'a', name: 'Alpha', active: false },
+        { id: 'b', name: 'Beta', active: true },
+        { id: 'c', name: 'Gamma', active: true },
+      ]),
+    ).toEqual([
+      { id: 'b', label: 'Beta' },
+      { id: 'c', label: 'Gamma' },
+      { id: 'a', label: 'Alpha (hidden from shop)' },
+    ]);
   });
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
+import { stockProductOptions } from '../../lib/catalogue.js';
 import { formatNairobi } from '../../lib/format.js';
 import {
   STOCK_ACTIONS,
@@ -9,7 +10,7 @@ import {
   type StockAction,
 } from '../../lib/stock-actions.js';
 import type {
-  Product,
+  ManagerProduct,
   StockMovementRow,
   StockOverviewAgent,
 } from '../../lib/types.js';
@@ -22,7 +23,7 @@ function messageOf(caught: unknown): string {
 // history of every move. The server enforces the rules.
 export function StockPage() {
   const [overview, setOverview] = useState<StockOverviewAgent[] | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ManagerProduct[]>([]);
   const [moves, setMoves] = useState<{
     total: number;
     movements: StockMovementRow[];
@@ -39,7 +40,9 @@ export function StockPage() {
     try {
       const [o, p, m] = await Promise.all([
         api<StockOverviewAgent[]>('/manager/stock'),
-        api<Product[]>('/products'),
+        // The manager's list, so stock can be given for a product that is
+        // not on the shop yet (hidden products too).
+        api<ManagerProduct[]>('/manager/products'),
         api<{ total: number; movements: StockMovementRow[] }>(
           '/manager/stock/movements?limit=50',
         ),
@@ -155,9 +158,9 @@ export function StockPage() {
               onChange={(event) => setProductId(event.target.value)}
             >
               <option value="">Choose a product</option>
-              {products.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name}
+              {stockProductOptions(products).map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
                 </option>
               ))}
             </select>

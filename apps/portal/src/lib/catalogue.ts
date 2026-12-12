@@ -64,3 +64,20 @@ export function nextBundleQuantity(prices: readonly Bundle[]): number {
 export function bundlesOnSale(prices: readonly Bundle[]): number {
   return prices.filter((price) => price.active).length;
 }
+
+// Products for the Stock page's dropdown: the manager can give stock for a
+// product before it is on the shop, so hidden ones are listed too, after the
+// shown ones and labelled. Order within each group is kept.
+export function stockProductOptions(
+  products: readonly { id: string; name: string; active: boolean }[],
+): { id: string; label: string }[] {
+  const shown = products.filter((product) => product.active);
+  const hidden = products.filter((product) => !product.active);
+  return [
+    ...shown.map((product) => ({ id: product.id, label: product.name })),
+    ...hidden.map((product) => ({
+      id: product.id,
+      label: `${product.name} (hidden from shop)`,
+    })),
+  ];
+}
