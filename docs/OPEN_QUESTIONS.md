@@ -86,7 +86,7 @@ Mark each as answered with a date when resolved.
 | Q11 | What phones do agents use (Android or iPhone)? Affects background push in Phase 2 (unverified) | Phase 2 |
 | Q12 | Stock workflow, **partly answered** (D35: the manager issues stock to agents). Still open: how returns, damages and stock counts are recorded in practice (built as `RETURN_TO_STORE` and `ADJUSTMENT` with a reason, per the design), and whether agents also receive stock from anywhere else | Stock module |
 | Q13 | Does the storefront block or warn when the covering agent is out of stock? | Storefront |
-| Q14 | Product copy for the storefront (descriptions, images, any allowed claims). The client should approve all wording | Storefront |
+| Q14 | Product copy for the storefront (descriptions, images, any allowed claims). The client should approve all wording. **2026-12-12: PROSTGUARD photo added** (the developer's photo of the bottle, background removed; `apps/storefront/public/products/prostguard.jpg`, set by migration `set_prostguard_image`). Descriptions and claims still open | Storefront |
 | Q15 | Policy for cancellations, returns and refused deliveries | Order lifecycle |
 | Q16 | Does the manager phone-confirm each order before assigning? (recommended to limit fake orders, not confirmed) **Answered 2026-11-19, see D21.** | Order flow |
 | Q17 | In the sheet, what should non-final statuses (Assigned, Dispatched) look like? Working assumption: leave the status cell blank, as today **2026-12-07: decided by the developer for the new tabs, see D52; client not yet told.** | Sheet sync |
