@@ -38,6 +38,39 @@ export interface ManagerOrderRow {
   assignedAgent: { userId: string; displayName: string } | null;
   paidKes: number;
   paymentMismatch: boolean | null;
+  // Other open orders with the same customer phone (information only).
+  otherOpenOrders: number;
+}
+
+// Other orders from the same phone, on the manager's order page.
+export interface SamePhoneSummary {
+  openOrders: {
+    id: string;
+    orderNo: string;
+    status: OrderStatus;
+    createdAt: string;
+  }[];
+  delivered: number;
+  cancelled: number;
+  unresponsiveTimes: number;
+}
+
+// GET /manager/reports/campaigns: orders per ad (UTM tags, US-8).
+export interface CampaignReport {
+  from: string;
+  to: string;
+  rows: {
+    key: string;
+    utmSource: string | null;
+    utmCampaign: string | null;
+    manager: boolean;
+    orders: number;
+    delivered: number;
+    cancelled: number;
+    open: number;
+    deliveredRate: number | null;
+    collectedKes: number;
+  }[];
 }
 
 export interface ManagerOrderList {
@@ -76,6 +109,7 @@ export interface ManagerOrderDetail extends ManagerOrderRow {
   source: string;
   notes: string | null;
   deliveredAt: string | null;
+  samePhone: SamePhoneSummary;
   items: {
     quantity: number;
     lineTotalKes: number;

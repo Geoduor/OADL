@@ -31,7 +31,7 @@ declare global {
   }
 }
 
-const SCRIPT_SRC =
+export const SCRIPT_SRC =
   'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 function loadScript(): Promise<TurnstileApi> {

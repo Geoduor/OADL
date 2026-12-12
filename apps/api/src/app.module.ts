@@ -7,6 +7,7 @@ import { AgentsModule } from './agents/agents.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PaymentsModule } from './payments/payments.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { StockModule } from './stock/stock.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { allowedOrigins } from './config/origins.js';
@@ -42,6 +43,7 @@ import { ProductsModule } from './products/products.module.js';
     AgentsModule,
     StockModule,
     PaymentsModule,
+    ReportsModule,
     ProductsModule,
     CountiesModule,
     HealthModule,

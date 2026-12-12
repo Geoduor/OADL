@@ -17,6 +17,13 @@ const base: ManagerOrderDetail = {
   assignedAgent: null,
   paidKes: 0,
   paymentMismatch: null,
+  otherOpenOrders: 0,
+  samePhone: {
+    openOrders: [],
+    delivered: 0,
+    cancelled: 0,
+    unresponsiveTimes: 0,
+  },
   trackingToken: null,
   source: 'STOREFRONT',
   notes: null,
