@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
 describe('Health (e2e)', () => {
@@ -14,6 +15,7 @@ describe('Health (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = moduleRef.createNestApplication();
+    useLiveAdapter(app);
     await app.init();
   });
 

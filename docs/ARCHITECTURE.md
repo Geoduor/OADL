@@ -77,7 +77,7 @@ Worker polls pending outbox rows, calls the external service, marks done or incr
 ## 5. Cross-cutting concerns
 
 - **Auth**: phone number plus password for staff in Phase 1 (D24), email later; one manager (D23); login lifetime per D25, with the user's account status (`ACTIVE`) checked in the database on every request. Agents register themselves and wait for the manager's approval (D26). Agents never see other agents' data, and see a customer's details only for orders currently assigned to them (D27); the server enforces this in every query, not only in the app. Implemented with `@nestjs/authentication` (D28): HttpOnly session cookies (D30), sessions in PostgreSQL, passwords hashed with scrypt (D29). Customers do not log in.
-- **Real-time**: Socket.IO or native WebSocket gateway in NestJS (pick one at implementation). Every pop-up is also a stored `Notification`, so reconnects and offline users lose nothing.
+- **Real-time**: native WebSocket gateway in NestJS (`@nestjs/platform-ws`, picked at implementation in N2, 2026-12-10: server-to-client only, so Socket.IO's rooms and fallbacks are not needed; the portal's 20-second check is the fallback). Every pop-up is also a stored `Notification`, so reconnects and offline users lose nothing.
 - **Validation and errors**: DTO validation on all inputs; consistent error format; no stack traces to clients.
 - **Audit**: status history, stock movements and payments are append-only.
 - **Config**: environment variables validated at start-up (`DEPLOYMENT.md`).

@@ -18,6 +18,9 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         rewrite: (path) => path.replace(/^\/api/, ''),
+        // Pass the live pop-up's WebSocket (/api/live) through as well (N2).
+        // https://vite.dev/config/server-options#server-proxy
+        ws: true,
       },
     },
   },

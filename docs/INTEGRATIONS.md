@@ -100,6 +100,8 @@ Automated WhatsApp notifications are Phase 3 and need the provider's business AP
 
 WebSocket gateway for live pop-ups plus a stored `Notification` list. On reconnect, the client fetches unread notifications.
 
+**Built (N2, 2026-12-10):** `wss://<api>/live` with the plain `ws` library ([NestJS adapter docs](https://docs.nestjs.com/websockets/adapter), read 2026-12-10). The session cookie of the upgrade request signs the connection in (`WsAuthenticator` from `@nestjs/authentication`); a handshake from another site is refused unless its origin is in `CORS_ORIGINS`. The server only sends: each new unread notification of the user, with the same fields as `GET /notifications`. Sessions are checked again every minute and pinged every 30 seconds. Render facts ([Render WebSockets](https://render.com/docs/websocket), read 2026-12-10): web services accept inbound WebSockets with no maximum duration, connections close when an instance is replaced (every deploy), and reconnects may reach another instance. Render's [rewrite page](https://render.com/docs/redirects-rewrites) does not say whether a static-site rewrite passes WebSockets: **UNVERIFIED**, see the staging check in `DEPLOYMENT.md`.
+
 ## 5. Web Push (Phase 2)
 
 Service worker plus push subscriptions so agents are notified when the app is closed. Platform support, especially on iPhone, must be checked against current documentation (Q11).

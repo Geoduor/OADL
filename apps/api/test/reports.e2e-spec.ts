@@ -4,6 +4,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
@@ -103,6 +104,7 @@ describe('Ad report (e2e)', () => {
       .useValue(hasher)
       .compile();
     app = moduleRef.createNestApplication();
+    useLiveAdapter(app);
     await app.init();
     prisma = moduleRef.get(PrismaService);
     countyId = (
