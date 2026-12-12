@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js';
 import { formatKes, formatNairobi } from '../../lib/format.js';
 import { PlusIcon } from '../../components/Icons.js';
 import { StatusBadge } from '../../components/StatusBadge.js';
+import { repeatBadgeText } from '../../lib/same-phone.js';
 import { statusLabel } from '../../lib/status-text.js';
 import {
   ORDER_STATUSES,
@@ -119,6 +120,11 @@ export function OrdersPage() {
                   {order.paymentMismatch && (
                     <span className="badge warn mt-2">Amount differs</span>
                   )}
+                  {repeatBadgeText(order.otherOpenOrders) && (
+                    <span className="badge warn mt-2">
+                      {repeatBadgeText(order.otherOpenOrders)}
+                    </span>
+                  )}
                   <div className="mt-2 border-t border-grey-100 pt-1">
                     <div className="fact">
                       <span>County</span>
@@ -176,6 +182,11 @@ export function OrdersPage() {
                           title="Amount collected differs from the total"
                         >
                           Amount differs
+                        </span>
+                      )}
+                      {repeatBadgeText(order.otherOpenOrders) && (
+                        <span className="badge warn">
+                          {repeatBadgeText(order.otherOpenOrders)}
                         </span>
                       )}
                     </td>

@@ -2,6 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ListOrdersInput } from './order-status.schemas.js';
+import {
+  FINAL_STATUSES,
+  OPEN_LIMIT,
+  otherOpenCounts,
+  summarizeSamePhone,
+  type SamePhoneSummary,
+} from './same-phone.js';
 
 // Manager view of orders. Explicit selects, never whole rows.
 const listSelect = {
@@ -91,7 +98,27 @@ export class ManagerOrdersService {
         skip: query.offset,
       }),
     ]);
-    return { total, orders: orders.map(withPaymentSummary) };
+    // Repeat-number flag (information only): other open orders that share
+    // each listed order's phone. One query for the whole page.
+    const phones = [...new Set(orders.map((order) => order.customerPhone))];
+    const open =
+      phones.length === 0
+        ? []
+        : await this.prisma.order.findMany({
+            where: {
+              customerPhone: { in: phones },
+              status: { notIn: [...FINAL_STATUSES] },
+            },
+            select: { id: true, customerPhone: true },
+          });
+    const others = otherOpenCounts(orders, open);
+    return {
+      total,
+      orders: orders.map((order) => ({
+        ...withPaymentSummary(order),
+        otherOpenOrders: others.get(order.id) ?? 0,
+      })),
+    };
   }
 
   async detail(id: string) {
@@ -102,7 +129,46 @@ export class ManagerOrdersService {
     if (!order) {
       throw new NotFoundException('Order not found');
     }
-    return withPaymentSummary(order);
+    return {
+      ...withPaymentSummary(order),
+      samePhone: await this.samePhone(order.id, order.customerPhone),
+    };
+  }
+
+  // Other orders from the same phone number, for the duplicate and repeat
+  // customer warning on the order page. Manager only (the controller checks).
+  private async samePhone(
+    orderId: string,
+    phone: string,
+  ): Promise<SamePhoneSummary> {
+    const others: Prisma.OrderWhereInput = {
+      customerPhone: phone,
+      id: { not: orderId },
+    };
+    const [openOrders, groups, unresponsiveTimes] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { ...others, status: { notIn: [...FINAL_STATUSES] } },
+        select: { id: true, orderNo: true, status: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: OPEN_LIMIT,
+      }),
+      this.prisma.order.groupBy({
+        by: ['status'],
+        where: others,
+        _count: { _all: true },
+      }),
+      this.prisma.orderStatusHistory.count({
+        where: { toStatus: 'UNRESPONSIVE', order: others },
+      }),
+    ]);
+    return summarizeSamePhone(
+      openOrders,
+      groups.map((group) => ({
+        status: group.status,
+        count: group._count._all,
+      })),
+      unresponsiveTimes,
+    );
   }
 }
 

@@ -84,13 +84,17 @@ describe('Manager orders and status changes (e2e)', () => {
     return cookieFrom(res);
   }
 
-  async function makeOrder(status = 'PLACED', agentId?: string) {
+  async function makeOrder(
+    status = 'PLACED',
+    agentId?: string,
+    customerPhone = '+254700000000',
+  ) {
     counter += 1;
     const order = await prisma.order.create({
       data: {
         orderNo: `TEST-${base}-${counter}`,
         customerName: 'Test Customer',
-        customerPhone: '+254700000000',
+        customerPhone,
         countyId,
         location: 'Test location',
         totalKes: 3999,
@@ -220,6 +224,62 @@ describe('Manager orders and status changes (e2e)', () => {
       .set('Cookie', managerCookie)
       .expect(200);
     expect(JSON.stringify(list.body)).not.toContain(token);
+  });
+
+  it('shows other orders from the same phone, to the manager only', async () => {
+    // A number no other test uses, so parallel files cannot add to the counts.
+    const phone = `+2547119${String(base).padStart(5, '0')}`;
+    const earlierDelivered = await makeOrder('DELIVERED', undefined, phone);
+    const earlierCancelled = await makeOrder('CANCELLED', undefined, phone);
+    const openOne = await makeOrder('CONFIRMED', undefined, phone);
+    await prisma.orderStatusHistory.createMany({
+      data: [
+        { orderId: earlierCancelled, toStatus: 'UNRESPONSIVE' },
+        { orderId: openOne, toStatus: 'UNRESPONSIVE' },
+      ],
+    });
+    const id = await makeOrder('PLACED', undefined, phone);
+    const other = await makeOrder();
+
+    const detail = (await get(id)) as unknown as {
+      samePhone: {
+        openOrders: { id: string; orderNo: string; status: string }[];
+        delivered: number;
+        cancelled: number;
+        unresponsiveTimes: number;
+      };
+    };
+    expect(detail.samePhone.openOrders.map((o) => o.id)).toEqual([openOne]);
+    expect(detail.samePhone.openOrders[0]!.status).toBe('CONFIRMED');
+    expect(detail.samePhone.delivered).toBe(1);
+    expect(detail.samePhone.cancelled).toBe(1);
+    expect(detail.samePhone.unresponsiveTimes).toBe(2);
+    // Only facts about orders: no names, phones or locations of the others.
+    expect(Object.keys(detail.samePhone.openOrders[0]!).sort()).toEqual(
+      ['createdAt', 'id', 'orderNo', 'status'].sort(),
+    );
+    expect(earlierDelivered).not.toBe(id);
+
+    const list = await request(app.getHttpServer())
+      .get('/manager/orders')
+      .query({ countyId, limit: 100 })
+      .set('Cookie', managerCookie)
+      .expect(200);
+    const rows = (
+      list.body as { orders: { id: string; otherOpenOrders: number }[] }
+    ).orders;
+    const flag = (orderId: string) =>
+      rows.find((row) => row.id === orderId)?.otherOpenOrders;
+    expect(flag(id)).toBe(1); // openOne
+    expect(flag(openOne)).toBe(1); // id
+    expect(flag(earlierDelivered)).toBe(2);
+    expect(flag(other)).toBeGreaterThanOrEqual(0);
+
+    // Agents never get the manager's order detail.
+    await request(app.getHttpServer())
+      .get(`/manager/orders/${id}`)
+      .set('Cookie', agentCookie)
+      .expect(403);
   });
 
   it('runs the happy path to ASSIGNED and records each step', async () => {
