@@ -106,10 +106,11 @@
     color: var(--color-grey-600);
   }
 
+  /* No frame: product photos are shot on pure white, so they sit on the
+     page like a catalogue packshot. */
   .hero {
     width: 100%;
     height: auto;
-    border: 1.5px solid var(--color-ink);
   }
 
   .card {
