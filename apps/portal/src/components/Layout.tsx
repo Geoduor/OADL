@@ -14,6 +14,7 @@ import {
   ListIcon,
   OrdersIcon,
   SyncIcon,
+  TagIcon,
   UsersIcon,
   WalletIcon,
 } from './Icons.js';
@@ -31,12 +32,26 @@ export function Layout() {
   );
 }
 
-type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };
+// `tab: false` keeps an item out of the phone's bottom tabs, which fit six at
+// most; it stays in the wide-screen side menu and is linked from another page.
+type NavItem = {
+  to: string;
+  label: string;
+  icon: ReactNode;
+  end?: boolean;
+  tab?: false;
+};
 
 const MANAGER_NAV: NavItem[] = [
   { to: '/manager/orders', label: 'Orders', icon: <OrdersIcon /> },
   { to: '/manager/agents', label: 'Agents', icon: <UsersIcon /> },
   { to: '/manager/stock', label: 'Stock', icon: <BoxIcon /> },
+  {
+    to: '/manager/products',
+    label: 'Products',
+    icon: <TagIcon />,
+    tab: false,
+  },
   { to: '/manager/payments', label: 'Payments', icon: <WalletIcon /> },
   { to: '/manager/ads', label: 'Ads', icon: <ChartIcon /> },
   { to: '/manager/sync', label: 'Sync', icon: <SyncIcon /> },
@@ -97,15 +112,16 @@ function BottomTabs({
   items: NavItem[];
   wideHidden: boolean;
 }) {
+  const tabs = items.filter((item) => item.tab !== false);
   return (
     <nav
       aria-label="Main"
       className={`fixed inset-x-0 bottom-0 z-20 grid border-t border-grey-200 bg-paper px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] ${
         wideHidden ? 'md:hidden' : ''
       }`}
-      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
-      {items.map((item) => (
+      {tabs.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

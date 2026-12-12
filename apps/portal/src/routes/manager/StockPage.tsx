@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatNairobi } from '../../lib/format.js';
 import {
@@ -102,6 +103,10 @@ export function StockPage() {
       <p className="page-intro">
         Give stock to agents, record what they return and fix counts. Agents can
         only deliver what they hold.
+      </p>
+      {/* Products has no bottom tab on a phone (Layout), so link it here. */}
+      <p className="md:hidden">
+        <Link to="/manager/products">Products and prices</Link>
       </p>
       {error && (
         <p className="error" role="alert">

@@ -137,6 +137,16 @@ export interface StockShortfall {
   available: number;
 }
 
+// The manager's view of a product (GET /manager/products): hidden products
+// and hidden bundles too. The "was" price is not shown until Q25 is answered.
+export interface ManagerProduct {
+  id: string;
+  name: string;
+  slug: string;
+  active: boolean;
+  prices: { quantity: number; priceKes: number; active: boolean }[];
+}
+
 export interface Product {
   id: string;
   name: string;
