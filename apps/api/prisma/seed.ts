@@ -33,7 +33,13 @@ async function main(): Promise<void> {
   const product = await prisma.product.upsert({
     where: { slug: 'prostguard' },
     update: {},
-    create: { name: 'PROSTGUARD', slug: 'prostguard', sortOrder: 1 },
+    create: {
+      name: 'PROSTGUARD',
+      slug: 'prostguard',
+      sortOrder: 1,
+      // Served by the storefront (apps/storefront/public/products).
+      imageUrl: '/products/prostguard.jpg',
+    },
   });
 
   for (const bundle of bundles) {

@@ -55,7 +55,14 @@ export default async function ProductPage({ params }: Props) {
       {image ? (
         // A plain image: the address comes from our own catalogue.
         // oxlint-disable-next-line nextjs/no-img-element
-        <img className="hero" src={image} alt={product.name} />
+        <img
+          className="hero aspect-[4/3] bg-grey-100 object-contain"
+          src={image}
+          alt={product.name}
+          width={1200}
+          height={900}
+          fetchPriority="high"
+        />
       ) : (
         // No photo yet (the client will send them, Q14, D57): the product
         // name set large on grey stands in, so the page never looks broken.
