@@ -93,6 +93,12 @@ export const OrdersIcon = (p: IconProps) => (
     <path d="M9 8.5h6M9 12.5h6M9 16.5h4" />
   </Svg>
 );
+export const TagIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+  </Svg>
+);
 export const ChartIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M4 4v16h16" />
