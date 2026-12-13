@@ -36,6 +36,12 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # Prints each colour pair with its measured contrast ratio, so the
+      # WCAG AA result can be read in this job's log (docs/ACCESSIBILITY.md).
+      - name: Colour contrast report (WCAG AA)
+        run: |
+          pnpm --filter portal exec vitest run src/contrast.test.ts --reporter=verbose
+          pnpm --filter storefront exec vitest run src/lib/contrast.test.ts --reporter=verbose
 
   e2e:
     name: API end-to-end tests
