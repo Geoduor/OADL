@@ -176,16 +176,13 @@ Pick the N where step 1 shows separate buckets every time and step 2 shows `429`
 | Variable | Used by | Purpose |
 |---|---|---|
 | `DATABASE_URL` | api | PostgreSQL connection |
-| `DIRECT_URL` | api | Direct connection for migrations, if required by the host (verify) |
-| `JWT_SECRET` | api | Token signing |
-| `JWT_EXPIRES_IN` | api | Access token lifetime |
-| `CORS_ORIGINS` | api | Allowed front-end origins |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | api | The service account's JSON key, as JSON or base64 of it. With `GOOGLE_SHEET_ID`, switches the Google Sheet sync on (D58); either empty: off, nothing is queued. Secret; never commit |
 | `GOOGLE_SHEET_ID` | api | Target spreadsheet: the part of its address between `/d/` and `/edit` |
 | `SMS_PROVIDER` | api | `celcom` (real sending, Celcom Africa, D56) or `log` (sends nothing, for staging and local). Empty or unknown: SMS is off and nothing is queued |
 | `CELCOM_API_KEY`, `CELCOM_PARTNER_ID` | api | Celcom credentials, from its dashboard ("GET API KEY & PARTNER ID"). Secret; never commit |
 | `SMS_SENDER_ID` | api | The sender name approved for the company (for example `OADL`) |
 | `CAPTCHA_SECRET` | api | Bot-protection verification (Cloudflare Turnstile secret key, D22) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | api | Web Push for the portal. Off when any of the three is empty. The private key is secret; never commit |
 | `NEXT_PUBLIC_API_URL` | storefront | API base URL, no trailing slash. Required in production (the build fails loudly if it is missing). The browser calls the API directly, not through Vercel, so the rate limit sees each customer's own IP |
 | `NEXT_PUBLIC_SITE_URL` | storefront | The storefront's public address, used for link-preview (Open Graph) URLs |
 | `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | storefront | Public Turnstile site key |
@@ -195,9 +192,11 @@ Pick the N where step 1 shows separate buckets every time and step 2 shows `429`
 | `VITE_CAPTCHA_SITE_KEY` | portal | Turnstile site key (public) for the agent registration page; required in production |
 | `CORS_ORIGINS` | api | Browser origins allowed to call the API, comma separated, no paths: the portal (session cookie, D30) **and the storefront** (the public order form posts to the API from the browser, so its origin must be listed or the API refuses it). Empty means none. Also used as the CSRF trusted origins |
 | `TRUST_PROXY` | api | How many proxies, or which addresses, to trust for the client IP (Express `trust proxy`). **UNVERIFIED value for Render**; see go-live item 0 |
-| `NODE_ENV`, `PORT`, `TZ` | api | Runtime (`TZ` optional; the app stores UTC) |
+| `NODE_ENV`, `PORT` | api | Runtime mode and listening port (Render sets `PORT`; the default is 3000) |
+| `RATE_LIMIT_DISABLED` | api | Set only by the API end-to-end tests. Never set it in any deployed service |
+| `MANAGER_NAME`, `MANAGER_PHONE`, `MANAGER_PASSWORD` | api | Used once, on the command line, by `pnpm --filter api create-manager`. Not kept in any file or service |
 
-Keep `.env.example` in sync with this table.
+The root [`.env.example`](../.env.example) lists every variable above with a placeholder value, grouped by the file each app reads (`apps/api/.env`, `apps/portal/.env`, `apps/storefront/.env.local`). Keep it, and each `apps/*/.env.example`, in sync with this table.
 
 ## Release checklist
 
