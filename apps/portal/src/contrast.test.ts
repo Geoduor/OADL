@@ -44,15 +44,22 @@ describe('colour contrast (WCAG AA)', () => {
     ['grey-200', 'grey-800', 'sidebar text on hover'],
     ['danger', 'paper', 'error text'],
   ];
-  it.each(text)('%s on %s (%s) is at least 4.5:1', (fg, bg) => {
-    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(TEXT);
-  });
+  // The measured ratio is part of each test's name, so the test output
+  // (locally and in the CI log) doubles as the contrast report.
+  it.each(text.map(([fg, bg, use]) => [fg, bg, use, ratio(fg, bg).toFixed(2)]))(
+    '%s on %s (%s): %s:1, needs 4.5:1',
+    (fg, bg) => {
+      expect(ratio(fg, bg)).toBeGreaterThanOrEqual(TEXT);
+    },
+  );
 
   const borders: [string, string, string][] = [
     ['grey-400', 'paper', 'field, button and chip borders'],
     ['grey-600', 'paper', 'cancelled badge border, field hover'],
   ];
-  it.each(borders)('%s on %s (%s) is at least 3:1', (fg, bg) => {
+  it.each(
+    borders.map(([fg, bg, use]) => [fg, bg, use, ratio(fg, bg).toFixed(2)]),
+  )('%s on %s (%s): %s:1, needs 3:1', (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(UI);
   });
 
