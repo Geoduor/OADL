@@ -77,7 +77,7 @@ function TrackingSteps({ status }: { status: string }) {
             ? 'bg-ink text-paper'
             : index === current
               ? 'bg-grey-200 font-extrabold'
-              : 'border-[1.5px] border-grey-400 text-grey-600';
+              : 'border-[1.5px] border-grey-600 text-grey-600';
         return (
           <li
             key={step}

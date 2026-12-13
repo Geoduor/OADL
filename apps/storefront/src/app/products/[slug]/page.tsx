@@ -64,7 +64,7 @@ export default async function ProductPage({ params }: Props) {
           aria-hidden="true"
           className="flex aspect-[4/3] items-end rounded-[var(--radius-control)] bg-grey-100 p-5"
         >
-          <span className="text-[1.9rem] leading-[0.95] font-display font-black text-grey-400 [overflow-wrap:anywhere]">
+          <span className="text-[1.9rem] leading-[0.95] font-display font-black text-grey-600 [overflow-wrap:anywhere]">
             {product.name}
           </span>
         </div>

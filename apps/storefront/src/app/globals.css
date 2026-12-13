@@ -77,6 +77,12 @@
     font-weight: 400;
   }
 
+  /* WCAG AA: placeholder text needs 4.5:1 too (grey-600 on white is 7:1). */
+  ::placeholder {
+    color: var(--color-grey-600);
+    opacity: 1;
+  }
+
   input:focus,
   select:focus {
     border-color: var(--color-ink);
@@ -278,9 +284,11 @@
     border: 2px solid var(--color-ink);
   }
 
+  /* Disabled: dark grey text on light grey (10:1), still clearly not black. */
   .primary:disabled {
-    background: var(--color-grey-400);
-    border-color: var(--color-grey-400);
+    background: var(--color-grey-200);
+    border-color: var(--color-grey-200);
+    color: var(--color-grey-800);
     cursor: default;
   }
 
