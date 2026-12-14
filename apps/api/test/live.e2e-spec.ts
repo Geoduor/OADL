@@ -8,6 +8,7 @@ import { App } from 'supertest/types.js';
 import { WebSocket } from 'ws';
 import { AppModule } from '../src/app.module.js';
 import { useLiveAdapter } from '../src/live/live.adapter.js';
+import { LIVE_MAX_PAYLOAD_BYTES } from '../src/live/live.gateway.js';
 import { LiveHub } from '../src/live/live-hub.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
@@ -185,6 +186,22 @@ describe('Live notifications over WebSocket (e2e)', () => {
     await hub.poll();
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(conn.received).toHaveLength(0);
+  });
+
+  it('closes a signed-in socket that sends more than 1 KB (1009)', async () => {
+    const agent = await makeUser('AGENT');
+    const conn = await openFor(agent.cookie);
+    conn.socket.send('x'.repeat(LIVE_MAX_PAYLOAD_BYTES + 1));
+    expect(await conn.closed).toBe(1009);
+  });
+
+  it('keeps a signed-in socket open after a small message', async () => {
+    const agent = await makeUser('AGENT');
+    const conn = await openFor(agent.cookie);
+    conn.socket.send('x'.repeat(LIVE_MAX_PAYLOAD_BYTES));
+    conn.socket.ping();
+    await new Promise<void>((resolve) => conn.socket.once('pong', () => resolve()));
+    expect(conn.socket.readyState).toBe(WebSocket.OPEN);
   });
 
   it('closes the connection once the account is disabled', async () => {
