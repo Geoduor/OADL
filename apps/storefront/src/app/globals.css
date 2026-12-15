@@ -5,8 +5,11 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans:
-    'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Montserrat for headings and big numbers, Lato for reading text. Both
+     are self-hosted through @fontsource (never loaded from Google). */
+  --font-sans: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:
+    'Montserrat Variable', 'Lato', system-ui, -apple-system, sans-serif;
   --color-ink: #000000;
   --color-paper: #ffffff;
   --color-grey-50: #f5f5f5;
@@ -17,6 +20,9 @@
   --color-grey-800: #333333;
   /* Errors keep a dark red: a safety signal, not branding. */
   --color-danger: #b42318;
+  /* D60: rounded corners, the same sizes as the portal. */
+  --radius-card: 16px;
+  --radius-control: 12px;
 }
 
 @layer base {
@@ -33,21 +39,24 @@
     line-height: 1.5;
   }
 
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
   h1 {
     margin: 0;
     font-size: 2.1rem;
-    line-height: 1.05;
-    font-weight: 850;
-    font-stretch: 118%;
+    line-height: 1.1;
+    font-weight: 800;
     letter-spacing: -0.01em;
   }
 
   h2 {
     margin: 0;
     font-size: 1.35rem;
-    line-height: 1.2;
-    font-weight: 800;
-    font-stretch: 112%;
+    line-height: 1.25;
+    font-weight: 700;
   }
 
   a {
@@ -62,15 +71,27 @@
     padding: 0 0.9rem;
     background: var(--color-paper);
     color: var(--color-ink);
-    border: 1.5px solid var(--color-ink);
-    border-radius: 0;
+    border: 1.5px solid var(--color-grey-400);
+    border-radius: var(--radius-control);
     font-size: 1.05rem;
     font-weight: 400;
+  }
+
+  /* WCAG AA: placeholder text needs 4.5:1 too (grey-600 on white is 7:1). */
+  ::placeholder {
+    color: var(--color-grey-600);
+    opacity: 1;
+  }
+
+  input:focus,
+  select:focus {
+    border-color: var(--color-ink);
   }
 
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
+    border-radius: var(--radius-control);
   }
 }
 
@@ -106,17 +127,21 @@
     color: var(--color-grey-600);
   }
 
+  /* No frame: product photos are shot on pure white, so they sit on the
+     page like a catalogue packshot. */
   .hero {
     width: 100%;
     height: auto;
-    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius-control);
   }
 
   .card {
-    border: 2px solid var(--color-ink);
+    border: 1.5px solid var(--color-grey-200);
+    border-radius: var(--radius-card);
     padding: 1.1rem 1rem;
     display: grid;
     gap: 0.6rem;
+    overflow: hidden;
   }
 
   .card p {
@@ -125,6 +150,7 @@
 
   a.card:hover {
     background: var(--color-grey-50);
+    border-color: var(--color-ink);
   }
 
   .products {
@@ -155,7 +181,8 @@
     gap: 0.8rem;
     min-height: 64px;
     padding: 0 1rem;
-    border: 2px solid var(--color-ink);
+    border: 1.5px solid var(--color-grey-400);
+    border-radius: var(--radius-control);
     cursor: pointer;
     font-size: 1.1rem;
     font-weight: 700;
@@ -166,8 +193,9 @@
   }
 
   .bundle strong {
+    font-family: var(--font-display);
     font-size: 1.2rem;
-    font-weight: 850;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
 
@@ -179,6 +207,7 @@
   }
 
   .bundle.on {
+    border-color: var(--color-ink);
     background: var(--color-ink);
     color: var(--color-paper);
     accent-color: var(--color-grey-200);
@@ -199,7 +228,8 @@
 
   .checkout {
     background: var(--color-grey-100);
-    padding: 1.1rem 1rem;
+    border-radius: var(--radius-card);
+    padding: 1.25rem 1.1rem;
     display: grid;
     gap: 0.9rem;
   }
@@ -213,9 +243,9 @@
   }
 
   .total strong {
+    font-family: var(--font-display);
     font-size: 2rem;
-    font-weight: 850;
-    font-stretch: 112%;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
 
@@ -244,6 +274,7 @@
     font-weight: 800;
     text-align: center;
     text-decoration: none;
+    border-radius: var(--radius-control);
     cursor: pointer;
   }
 
@@ -253,9 +284,11 @@
     border: 2px solid var(--color-ink);
   }
 
+  /* Disabled: dark grey text on light grey (10:1), still clearly not black. */
   .primary:disabled {
-    background: var(--color-grey-400);
-    border-color: var(--color-grey-400);
+    background: var(--color-grey-200);
+    border-color: var(--color-grey-200);
+    color: var(--color-grey-800);
     cursor: default;
   }
 
@@ -272,9 +305,9 @@
   }
 
   .orderno {
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 800;
-    font-stretch: 110%;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
@@ -285,6 +318,7 @@
     min-height: 36px;
     padding: 0 0.75rem;
     border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
     font-size: 0.9rem;
     font-weight: 700;
   }

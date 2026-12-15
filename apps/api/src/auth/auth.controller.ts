@@ -41,8 +41,15 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  login(@Body({ schema: loginSchema }) body: LoginInput) {
-    return this.auth.login(body);
+  async login(
+    @Body({ schema: loginSchema }) body: LoginInput,
+    @Ip() ip: string,
+  ) {
+    // Bot check first (M1 in the Dec 13 security review), so a script cannot
+    // count wrong passwords against someone's phone without solving it.
+    const { turnstileToken, ...credentials } = body;
+    await this.turnstile.verify(turnstileToken, ip);
+    return this.auth.login(credentials);
   }
 
   @Post('logout')

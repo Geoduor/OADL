@@ -68,7 +68,7 @@ describe('Manager creates an order (e2e)', () => {
     });
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone: user.phone, password: PASSWORD })
+      .send({ phone: user.phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     return { user, cookie: cookieFrom(res) };
   }

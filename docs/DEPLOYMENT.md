@@ -21,7 +21,7 @@ Verified from current official pages (links in "Sources" below):
 - **Cloudflare Turnstile Free:** up to 20 widgets, 10 hostnames per widget, unlimited challenges, 7 days of analytics. One widget with the production hostnames is enough.
 - **Domain:** `.ke` names can only be registered through KeNIC-accredited registrars; prices differ per registrar and KeNIC lists none, so compare registrars (price UNVERIFIED). Minimum one year.
 
-Still UNVERIFIED: Render's client-IP header and the right `TRUST_PROXY` value (Render's docs did not say; a community thread was inconclusive, so test with two phones on staging); Vercel Pro base price; `.co.ke` price; Facebook-side steps (Sharing Debugger and in-app browser behaviour, US-9).
+Still UNVERIFIED: Vercel Pro base price; `.co.ke` price; Facebook-side steps (Sharing Debugger and in-app browser behaviour, US-9).
 
 Decision (2026-11-26, owner): **everything runs on Render** (API, database, storefront, portal). Vercel Hobby is non-commercial, so Vercel is not used for the live site (a throw-away Hobby project is fine for staging tests with no real customers).
 
@@ -92,7 +92,7 @@ Migrations only add things so far; read each new migration before deploying and 
 ## Before go-live (blocking items)
 
 0a. **Manager account and sessions:** there is no default account. Create the one manager (D23) once per environment with `MANAGER_NAME`, `MANAGER_PHONE` and `MANAGER_PASSWORD` set for that command only, then `pnpm --filter api create-manager`; it refuses to run if a manager exists. Set `CORS_ORIGINS` to the portal origin(s). Sessions live in PostgreSQL (the package refuses in-memory sessions in production). The `__Host-sid` cookie needs HTTPS and the API and portal on the same parent domain (D30, Q31 open).
-0. **Public order endpoint protection:** `POST /orders` is rate limited (10 a minute per IP, 120 a minute for other routes, in memory, so correct for **one** API instance only) and verified with Cloudflare Turnstile. Before go-live: (a) **set `TRUST_PROXY` correctly.** Behind Render's proxy every visitor otherwise looks like the same IP and shares one limit, so real customers get blocked together. Read Render's current documentation and test with two phones; the right value is UNVERIFIED. (b) Create the Turnstile widget with the production hostnames and set `CAPTCHA_SECRET` and the site key. (c) Check Turnstile's current pricing and limits (UNVERIFIED). (d) Tune the limits with real ad traffic: many Kenyan mobile users can share one public IP. (e) If the API ever runs on more than one instance, move the rate-limit store out of memory.
+0. **Public order endpoint protection:** `POST /orders` is rate limited (10 a minute per IP, 120 a minute for other routes, in memory, so correct for **one** API instance only) and verified with Cloudflare Turnstile. Before go-live: (a) **set `TRUST_PROXY` correctly** (done 2026-12-15: `TRUST_PROXY=2`, tested on the storefront path, see "TRUST_PROXY and the client address"). Behind Render's proxy every visitor otherwise looks like the same IP and shares one limit, so real customers get blocked together. Read Render's current documentation and test with two phones; the right value is UNVERIFIED. (b) Create the Turnstile widget with the production hostnames and set `CAPTCHA_SECRET` and the site key. (c) Check Turnstile's current pricing and limits (UNVERIFIED). (d) Tune the limits with real ad traffic: many Kenyan mobile users can share one public IP. (e) If the API ever runs on more than one instance, move the rate-limit store out of memory.
 0b. **Browser security headers (2026-12-05 audit):** the storefront sends `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, a `Permissions-Policy` and a `Content-Security-Policy-Report-Only` header from `apps/storefront/next.config.ts`. After deploying, place one real test order, open DevTools, Console, and look for "violates the following Content Security Policy" messages. If there are none, rename the header in `next.config.ts` to `Content-Security-Policy` in its own small PR to enforce it. The portal is a Render Static Site, which cannot set headers in code. Add these in the Render Dashboard, portal service, **Headers** tab, one rule each with path `/*` (values come from `apps/portal/src/security-headers.ts`, and its test checks this list):
    - `Content-Security-Policy-Report-Only` = `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`
    - `X-Frame-Options` = `DENY`
@@ -117,7 +117,7 @@ Migrations only add things so far; read each new migration before deploying and 
 
 ## TRUST_PROXY and the client address
 
-Status (2026-12-06): the correct value on Render is **UNVERIFIED**. This section says what is documented, what is not, and how to find out on staging (decided by Geofry on 2026-12-06: run the two-phone test on the live staging API). Nothing here changes a production value.
+Status (2026-12-15): **`TRUST_PROXY=2`** is set on `oadl-api-staging` (the live API) and passed the two-phone test on the storefront path; the portal's `/api` path is not tested yet. See "Result" at the end of this section. The research and procedure below are kept as the record (decided by Geofry on 2026-12-06: run the test on the live staging API).
 
 **Why it matters.** `POST /orders` is limited to 10 a minute per client address (`apps/api/test/rate-limit.e2e-spec.ts`). `apps/api/src/main.ts` sets Express's `trust proxy` from `TRUST_PROXY`, read by `parseTrustProxy()` in `apps/api/src/config/trust-proxy.ts`. Too low and every visitor shares one address, so one bucket. Too high and a visitor can type their own address into `X-Forwarded-For` and get a fresh bucket each time.
 
@@ -171,33 +171,43 @@ For each candidate value N (start with 1, then 2): set `TRUST_PROXY=N` on stagin
 
 Pick the N where step 1 shows separate buckets every time and step 2 shows `429`. Write the result here with the date and the URLs tested. If no value passes on both paths, leave `TRUST_PROXY` as it is and tell Mark: the fix is a code change.
 
+### Result (2026-12-15)
+
+Run by Geofry against `https://oadl-api-staging.onrender.com/orders` (the API address the storefront calls), from a Windows laptop (PowerShell, `curl.exe`, `1..11 | ForEach-Object { ... }`) and an Android phone on mobile data (Termux). Empty JSON bodies, so no orders were created.
+
+| TRUST_PROXY | Step 1, laptop (11 requests) | Step 1, phone (same minute) | Step 2, forged `X-Forwarded-For` (15 requests) |
+|---|---|---|---|
+| 1 (set 2026-12-13) | eleven `400`s, no `429`: the limit never triggered, so the address it read changed from request to request | `400` | not run |
+| 2 (set 2026-12-15) | ten `400`s then `429` | `400`, so the phone has its own bucket | ten `400`s then five `429`s, so a forged header does not give a fresh bucket |
+
+Value kept: **2**. Not yet done: step 3 (repeat step 1 three times) was run once per value, and step 4 (the portal's `/api` path) is not tested; portal users may still share one address through the rewrite.
+
 ## Environment variables (names only; never commit values)
 
 | Variable | Used by | Purpose |
 |---|---|---|
 | `DATABASE_URL` | api | PostgreSQL connection |
-| `DIRECT_URL` | api | Direct connection for migrations, if required by the host (verify) |
-| `JWT_SECRET` | api | Token signing |
-| `JWT_EXPIRES_IN` | api | Access token lifetime |
-| `CORS_ORIGINS` | api | Allowed front-end origins |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | api | The service account's JSON key, as JSON or base64 of it. With `GOOGLE_SHEET_ID`, switches the Google Sheet sync on (D58); either empty: off, nothing is queued. Secret; never commit |
 | `GOOGLE_SHEET_ID` | api | Target spreadsheet: the part of its address between `/d/` and `/edit` |
 | `SMS_PROVIDER` | api | `celcom` (real sending, Celcom Africa, D56) or `log` (sends nothing, for staging and local). Empty or unknown: SMS is off and nothing is queued |
 | `CELCOM_API_KEY`, `CELCOM_PARTNER_ID` | api | Celcom credentials, from its dashboard ("GET API KEY & PARTNER ID"). Secret; never commit |
 | `SMS_SENDER_ID` | api | The sender name approved for the company (for example `OADL`) |
 | `CAPTCHA_SECRET` | api | Bot-protection verification (Cloudflare Turnstile secret key, D22) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | api | Web Push for the portal. Off when any of the three is empty. The private key is secret; never commit |
 | `NEXT_PUBLIC_API_URL` | storefront | API base URL, no trailing slash. Required in production (the build fails loudly if it is missing). The browser calls the API directly, not through Vercel, so the rate limit sees each customer's own IP |
 | `NEXT_PUBLIC_SITE_URL` | storefront | The storefront's public address, used for link-preview (Open Graph) URLs |
 | `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | storefront | Public Turnstile site key |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | storefront | Manager WhatsApp number (digits only) |
 | `VITE_API_URL` | portal | API base URL |
 | `VITE_STOREFRONT_URL` | portal | Storefront's public address (one URL, no path). Used only for the manager's "Copy tracking link" button; if unset the button is hidden |
-| `VITE_CAPTCHA_SITE_KEY` | portal | Turnstile site key (public) for the agent registration page; required in production |
+| `VITE_CAPTCHA_SITE_KEY` | portal | Turnstile site key (public) for the agent registration and sign-in pages; required in production (without it nobody can sign in) |
 | `CORS_ORIGINS` | api | Browser origins allowed to call the API, comma separated, no paths: the portal (session cookie, D30) **and the storefront** (the public order form posts to the API from the browser, so its origin must be listed or the API refuses it). Empty means none. Also used as the CSRF trusted origins |
-| `TRUST_PROXY` | api | How many proxies, or which addresses, to trust for the client IP (Express `trust proxy`). **UNVERIFIED value for Render**; see go-live item 0 |
-| `NODE_ENV`, `PORT`, `TZ` | api | Runtime (`TZ` optional; the app stores UTC) |
+| `TRUST_PROXY` | api | How many proxies, or which addresses, to trust for the client IP (Express `trust proxy`). `2` on Render (tested 2026-12-15, see "TRUST_PROXY and the client address") |
+| `NODE_ENV`, `PORT` | api | Runtime mode and listening port (Render sets `PORT`; the default is 3000) |
+| `RATE_LIMIT_DISABLED` | api | Set only by the API end-to-end tests. Never set it in any deployed service |
+| `MANAGER_NAME`, `MANAGER_PHONE`, `MANAGER_PASSWORD` | api | Used once, on the command line, by `pnpm --filter api create-manager`. Not kept in any file or service |
 
-Keep `.env.example` in sync with this table.
+The root [`.env.example`](../.env.example) lists every variable above with a placeholder value, grouped by the file each app reads (`apps/api/.env`, `apps/portal/.env`, `apps/storefront/.env.local`). Keep it, and each `apps/*/.env.example`, in sync with this table.
 
 ## Release checklist
 

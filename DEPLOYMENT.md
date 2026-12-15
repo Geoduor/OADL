@@ -25,7 +25,15 @@ All services are paid Render instances in Frankfurt (Render has no African regio
 
 ## Configuration
 
-Names only; values live in Render's settings and are never committed. See the table in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#environment-variables-names-only-never-commit-values) and `apps/*/.env.example`.
+Every setting the three apps read is listed, with a placeholder value and a note on what it does, in [`.env.example`](.env.example) at the root of the repository. Each value is marked REQUIRED or OPTIONAL, and grouped by the file that app reads.
+
+To configure a new copy of the project:
+
+1. Copy the API block of `.env.example` into `apps/api/.env`, the portal block into `apps/portal/.env` and the storefront block into `apps/storefront/.env.local`.
+2. Replace every `CHANGE_ME` placeholder with your own value. Leave an OPTIONAL value empty to keep that feature off.
+3. In production, set the same names in each Render service's Environment tab instead. Real values live only there and are never committed.
+
+The table in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#environment-variables-names-only-never-commit-values) says which service uses each variable and why.
 
 ## Build and start commands
 
@@ -39,4 +47,4 @@ Names only; values live in Render's settings and are never committed. See the ta
 
 - The database accepts no internet connections; seeding from a developer machine needs a temporary inbound rule that is removed afterwards.
 - Storefront sends `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy` and a `Content-Security-Policy-Report-Only` header; the portal's headers are set in the Render Dashboard.
-- Known open items before the real launch (see `docs/DEPLOYMENT.md`, "Before go-live"): the `TRUST_PROXY` value for Render is unverified, real Turnstile keys, a tested backup restore, and the Google Sheet and SMS setup.
+- Known open items before the real launch (see `docs/DEPLOYMENT.md`, "Before go-live"): real Turnstile keys, a tested backup restore, and the Google Sheet and SMS setup.

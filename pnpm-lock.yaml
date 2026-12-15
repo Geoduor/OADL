@@ -8,6 +8,7 @@ overrides:
   cross-spawn: ^7.1.1
   effect: ^3.22.1
   minimatch@>=11.0.0 <11.0.8: ^11.0.8
+  ws: 8.23.2
 
 importers:
 
@@ -61,8 +62,8 @@ importers:
         specifier: 4.0.0
         version: 4.0.0(supports-color@7.2.0)
       ws:
-        specifier: 8.22.1
-        version: 8.22.1
+        specifier: 8.23.2
+        version: 8.23.2
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -130,9 +131,12 @@ importers:
 
   apps/portal:
     dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource-variable/montserrat':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/lato':
+        specifier: 5.3.1
+        version: 5.3.1
       react:
         specifier: ^19.2.7
         version: 19.3.1
@@ -182,9 +186,12 @@ importers:
 
   apps/storefront:
     dependencies:
-      '@fontsource-variable/archivo':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource-variable/montserrat':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/lato':
+        specifier: 5.3.1
+        version: 5.3.1
       next:
         specifier: ^16.4.6
         version: 16.4.6(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -463,8 +470,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/archivo@5.3.0':
-    resolution: {integrity: sha512-HogK8FJelrD1o7TlZlkIVtHgc20bO5PZRWE7mUeUTdMN055alznQV6/00J00IBeu8FQAH4s3zW9UJNvKExXf+g==}
+  '@fontsource-variable/montserrat@5.3.1':
+    resolution: {integrity: sha512-KlgXE1upHkZ4oVuzjI1RgIvHweICnltgti0Z5UA+Yq9bUuHb/1KL9NSeQlqNWLFNmvyfoeffak00DBmW1XfQRg==}
+
+  '@fontsource/lato@5.3.1':
+    resolution: {integrity: sha512-3fCexcl0jgsXaKforqhq4OW8R+Fumi0hJMwQGFfbr6yOBWpKhv8HF5DeLnNMB2LKGbTnh8Mv2jvXIXSsEeZHGg==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3222,8 +3232,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.22.1:
-    resolution: {integrity: sha512-oyL6OPYme/CmiFvNuGzeoxCJ4nOrZE2O1FwM9MWM1AsGri6nLXB2pg+lNA8aLeXMSav0J6eIVS1j6vUPzUtK9g==}
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -3411,7 +3421,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/archivo@5.3.0': {}
+  '@fontsource-variable/montserrat@5.3.1': {}
+
+  '@fontsource/lato@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true
@@ -3760,7 +3772,7 @@ snapshots:
       '@nestjs/websockets': 12.5.1(@nestjs/common@12.5.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.5.0)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       rxjs: 7.8.2
       tslib: 2.9.1
-      ws: 8.22.1
+      ws: 8.23.2
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -5944,7 +5956,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.22.1: {}
+  ws@8.23.2: {}
 
   xtend@4.0.2: {}
 

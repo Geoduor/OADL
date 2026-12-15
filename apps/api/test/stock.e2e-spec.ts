@@ -52,7 +52,7 @@ describe('Agent stock (e2e)', () => {
   async function signIn(phone: string) {
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password: PASSWORD })
+      .send({ phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     return cookieFrom(res);
   }
@@ -276,6 +276,25 @@ describe('Agent stock (e2e)', () => {
     const inactive = await makeAgent(false);
     await issue(inactive, 1).expect(400);
     expect(await level(agent)).toMatchObject({ onHand: 10 });
+  });
+
+  // The manager can stock agents before a new product goes on the shop
+  // (Catalogue C1: new products start hidden).
+  it('issues stock for a product hidden from the shop', async () => {
+    const agent = await makeAgent();
+    await prisma.product.update({
+      where: { id: productId },
+      data: { active: false },
+    });
+    try {
+      await issue(agent, 4).expect(200);
+      expect(await level(agent)).toMatchObject({ onHand: 4, available: 4 });
+    } finally {
+      await prisma.product.update({
+        where: { id: productId },
+        data: { active: true },
+      });
+    }
   });
 
   it('records returns, but not more than is free', async () => {

@@ -55,7 +55,7 @@ describe('Agent approval (e2e)', () => {
   function login(number: string) {
     return request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone: number, password: PASSWORD });
+      .send({ phone: number, password: PASSWORD, turnstileToken: 'test-token' });
   }
 
   const asManager = () => ({ Cookie: managerCookie });

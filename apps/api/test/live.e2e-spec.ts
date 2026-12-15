@@ -8,8 +8,10 @@ import { App } from 'supertest/types.js';
 import { WebSocket } from 'ws';
 import { AppModule } from '../src/app.module.js';
 import { useLiveAdapter } from '../src/live/live.adapter.js';
+import { LIVE_MAX_PAYLOAD_BYTES } from '../src/live/live.gateway.js';
 import { LiveHub } from '../src/live/live-hub.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
 const PASSWORD = 'test-password-123';
@@ -44,7 +46,7 @@ describe('Live notifications over WebSocket (e2e)', () => {
     });
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password: PASSWORD })
+      .send({ phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     const header = res.headers['set-cookie'] as unknown as string[];
     return { cookie: header[0]!.split(';')[0]!, userId: user.id };
@@ -93,6 +95,8 @@ describe('Live notifications over WebSocket (e2e)', () => {
     })
       .overrideProvider(PasswordHasher)
       .useValue(hasher)
+      .overrideProvider(TurnstileService)
+      .useValue({ verify: vi.fn() })
       .compile();
     app = moduleRef.createNestApplication();
     useLiveAdapter(app);
@@ -185,6 +189,22 @@ describe('Live notifications over WebSocket (e2e)', () => {
     await hub.poll();
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(conn.received).toHaveLength(0);
+  });
+
+  it('closes a signed-in socket that sends more than 1 KB (1009)', async () => {
+    const agent = await makeUser('AGENT');
+    const conn = await openFor(agent.cookie);
+    conn.socket.send('x'.repeat(LIVE_MAX_PAYLOAD_BYTES + 1));
+    expect(await conn.closed).toBe(1009);
+  });
+
+  it('keeps a signed-in socket open after a small message', async () => {
+    const agent = await makeUser('AGENT');
+    const conn = await openFor(agent.cookie);
+    conn.socket.send('x'.repeat(LIVE_MAX_PAYLOAD_BYTES));
+    conn.socket.ping();
+    await new Promise<void>((resolve) => conn.socket.once('pong', () => resolve()));
+    expect(conn.socket.readyState).toBe(WebSocket.OPEN);
   });
 
   it('closes the connection once the account is disabled', async () => {

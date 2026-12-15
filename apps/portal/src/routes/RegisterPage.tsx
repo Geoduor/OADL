@@ -3,15 +3,13 @@ import { Link } from 'react-router';
 import { BrandLogo } from '../components/BrandLogo.js';
 import { Turnstile } from '../components/Turnstile.js';
 import { api, ApiError } from '../lib/api.js';
+import {
+  BOT_CHECK_AVAILABLE,
+  DEV_TOKEN,
+  SITE_KEY,
+} from '../lib/bot-check.js';
 import { validateRegistration } from '../lib/registration.js';
 
-const SITE_KEY =
-  (import.meta.env['VITE_CAPTCHA_SITE_KEY'] as string | undefined) ?? '';
-
-// Cloudflare's documented dummy token. It only passes against the API's test
-// secret, so it can never work in production; the form refuses to send it
-// there (see `available`).
-const DEV_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
 // Agents register themselves and wait for the manager's approval (D26).
 export function RegisterPage() {
@@ -25,8 +23,7 @@ export function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  // Production needs a real site key; development may use the dummy token.
-  const available = SITE_KEY !== '' || import.meta.env.DEV;
+  const available = BOT_CHECK_AVAILABLE;
 
   async function submit(event: FormEvent) {
     event.preventDefault();

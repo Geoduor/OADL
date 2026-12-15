@@ -16,7 +16,14 @@ import { LiveHub } from './live-hub.js';
 // with 1008.
 // Sources, read 2026-12-10: https://docs.nestjs.com/websockets/gateways and
 // the @nestjs/authentication 0.1.7 WsAuthenticator docs.
-@WebSocketGateway({ path: '/live' })
+//
+// maxPayload: the portal never sends on this socket, so a message over 1 KB is
+// refused and the socket closed (1009). This is extra protection on top of the
+// ws 8.23 fix for GHSA-37g9-w4hg-h9qr (ping flood memory exhaustion). Nest's
+// WsAdapter passes gateway options through to the ws server.
+export const LIVE_MAX_PAYLOAD_BYTES = 1024;
+
+@WebSocketGateway({ path: '/live', maxPayload: LIVE_MAX_PAYLOAD_BYTES })
 export class LiveGateway implements OnGatewayConnection {
   private readonly logger = new Logger(LiveGateway.name);
 

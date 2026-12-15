@@ -49,6 +49,72 @@ Taken on the live site. The manager's customer column is covered because it hold
 - Cookie sessions with scrypt password hashing, login lockout after repeated wrong passwords, server-side role guards, rate limiting.
 - Outbox for background side effects with retries. SMS to customers (received, dispatched, delivered) and to agents (assigned) are sent through it by Celcom Africa, switched off until configured (D56). Order changes are also written to the company's Google Sheet, one `SYSTEM:` tab per agent, switched off until configured (D58).
 
+## Advanced feature: role boundaries and the order lifecycle
+
+**The user story.** The company sells on pay-on-delivery through field agents spread across Kenya's counties. Before OADL, the manager tracked orders on WhatsApp and a shared spreadsheet, so an order could be delivered twice, marked paid with no cash collected, or lost when an agent stopped replying, and every agent could see every customer's phone number. The story we built for is: *as the manager, I want each order to move through fixed steps that only the right person can take, so that I always know where an order is, who has it, what was paid and what stock left the shelf; as an agent, I want to see only my own deliveries and record each outcome in one tap on my phone.* (Stories US-12 to US-15 and US-32 to US-35 in [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md).)
+
+**Role boundaries.** Every request is checked on the server, not only hidden in the screens:
+
+- A **customer** has no account. They place an order and follow it with a private tracking link that shows only the order number and its status.
+- A **manager** confirms, assigns, moves, reschedules and cancels orders, and manages agents and stock.
+- An **agent** sees only the orders assigned to them. Asking for any other order returns "Order not found", so an agent cannot even learn that another agent's order exists.
+
+**How a request is checked.** Every call to the API goes through the same gates, in this order. The full component view is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (section 3.2 lists which endpoints are public and which are private, and section 4 walks through each flow).
+
+```mermaid
+flowchart TD
+    R["Request to the API"] --> P{"Public route?<br/>shop, order form, tracking link"}
+    P -- yes --> G["Rate limit, bot check,<br/>idempotency key"] --> PUB["Customer can order<br/>or see one order's status"]
+    P -- no --> S{"Signed in?"}
+    S -- no --> E401["401: sign in"]
+    S -- yes --> RL{"Right role<br/>for this route?"}
+    RL -- no --> E403["403: forbidden"]
+    RL -- manager --> MGR["All orders, agents,<br/>stock and payments"]
+    RL -- agent --> OWN{"Order assigned<br/>to this agent?"}
+    OWN -- no --> E404["404: order not found"]
+    OWN -- yes --> T{"Move allowed by the<br/>state machine for this role?"}
+    MGR --> T
+    T -- no --> E409["409 or 403: refused"]
+    T -- yes --> TX["One transaction: status, history,<br/>payment, stock, outbox"]
+```
+
+**The order lifecycle.** An order is a small state machine, written as data in [`apps/api/src/orders/order-transitions.ts`](apps/api/src/orders/order-transitions.ts). Each step names who may take it and what it needs:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Placed: customer orders
+    Placed --> Confirmed: manager
+    Confirmed --> Assigned: manager picks agent
+    Assigned --> Assigned: manager moves to another agent
+    Assigned --> Dispatched: agent
+    Dispatched --> Delivered: agent records payment
+    Assigned --> Unresponsive: agent
+    Dispatched --> Unresponsive: agent
+    Assigned --> Rescheduled: agent or manager, new date
+    Dispatched --> Rescheduled: agent or manager, new date
+    Unresponsive --> Rescheduled: agent or manager, new date
+    Unresponsive --> Dispatched: agent
+    Placed --> Unresponsive: manager
+    Unresponsive --> Placed: manager retries
+    Unresponsive --> Confirmed: manager retries
+    Rescheduled --> Dispatched: agent
+    Rescheduled --> Assigned: manager
+    Placed --> Cancelled: manager, with reason
+    Confirmed --> Cancelled: manager, with reason
+    Assigned --> Cancelled: manager, with reason
+    Dispatched --> Cancelled: manager, with reason
+    Unresponsive --> Cancelled: manager, with reason
+    Rescheduled --> Cancelled: manager, with reason
+    Delivered --> [*]
+    Cancelled --> [*]
+```
+
+Any move that is not in the table is refused, for example an agent cancelling an order or a delivered order going back to dispatched. One service method makes every move inside one database transaction: it checks the rule, writes the history row, and on Delivered records the payment (cash or M-Pesa, with the amount) and deducts the agent's stock. The customer SMS and the Google Sheet row are queued in an outbox, and the in-app alerts are written, in that same transaction, so a crash can never leave a delivered order without its payment, its stock change or its messages. The full rules and their reasons are in [`docs/ORDER_LIFECYCLE.md`](docs/ORDER_LIFECYCLE.md), and the tests in `order-transitions.spec.ts` check the code against that document.
+
+## Accessibility
+
+Statuses differ by shape, border and mark (a tick, a dashed or a struck-through outline), never by colour alone. Every text and control colour meets WCAG 2.2 AA: 4.5:1 for text and 3:1 for field borders, measured from the colour tokens by `contrast.test.ts` in the portal and the storefront, so a colour change that breaks contrast fails CI. Each pair and its measured ratio are listed in [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md), and CI prints the same report in its "Colour contrast report (WCAG AA)" step. Every control shows a 3px black focus outline when reached by keyboard.
+
 ## Not built yet (and why)
 
 | Item                                       | Reason                                                                                                                                                                        |
@@ -88,7 +154,7 @@ pnpm --filter api prisma:generate   # the Prisma client is not committed
    CREATE DATABASE oadl_dev OWNER oadl;
    ```
    `CREATEDB` is needed because `prisma migrate dev` creates a temporary shadow database.
-2. Copy `apps/api/.env.example` to `apps/api/.env` and set `DATABASE_URL`. For hand-testing `POST /orders`, set `CAPTCHA_SECRET` to Cloudflare's public test secret (see [Cloudflare's testing page](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)). Never commit `.env` and never use the test secret in production.
+2. Copy the API block of the root [`.env.example`](.env.example) (every setting, with placeholders) into `apps/api/.env` and set `DATABASE_URL`. For hand-testing `POST /orders`, set `CAPTCHA_SECRET` to Cloudflare's public test secret (see [Cloudflare's testing page](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)). Never commit `.env` and never use the test secret in production.
 3. From `apps/api`: `pnpm exec prisma migrate dev`, then `pnpm exec prisma db seed` (adds the product and its bundle prices; safe to repeat).
 4. Create a manager to sign in with: set `MANAGER_NAME`, `MANAGER_PHONE` and `MANAGER_PASSWORD` for that one command, then `pnpm --filter api create-manager`. There is no default account.
 
@@ -100,7 +166,7 @@ pnpm dev:portal       # http://localhost:5173 (proxies /api to the API)
 pnpm dev:storefront   # http://localhost:3001 (add it to CORS_ORIGINS in apps/api/.env)
 ```
 
-For the storefront, copy `apps/storefront/.env.example` to `.env.local` and set `NEXT_PUBLIC_API_URL=http://localhost:3000`.
+For the storefront, copy the storefront block of the root `.env.example` (or `apps/storefront/.env.example`) to `apps/storefront/.env.local` and set `NEXT_PUBLIC_API_URL=http://localhost:3000`.
 
 ## Tests
 
@@ -128,6 +194,7 @@ See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the summary and [`docs/DEPLOYMENT.md`](
 | `CONTRIBUTIONS.md`                              | Who did what (capstone)                                                  |
 | `docs/REQUIREMENTS.md`                          | Scope, user stories, acceptance criteria                                 |
 | `docs/ARCHITECTURE.md`                          | Components, key flows, outbox, security                                  |
+| `docs/ACCESSIBILITY.md`                         | WCAG AA checks and the latest measured contrast ratios                   |
 | `docs/DATA_MODEL.md`, `docs/ORDER_LIFECYCLE.md` | Entities and the order state machine                                     |
 | `docs/INTEGRATIONS.md`                          | Google Sheets, SMS, WhatsApp, push, payments                             |
 | `docs/ROADMAP.md`, `docs/TEAM_TASKS.md`         | What is built and who is doing what                                      |

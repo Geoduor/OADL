@@ -80,7 +80,7 @@ describe('Manager orders and status changes (e2e)', () => {
   async function signIn(phone: string) {
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password: PASSWORD })
+      .send({ phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     return cookieFrom(res);
   }

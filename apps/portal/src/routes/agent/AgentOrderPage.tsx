@@ -191,7 +191,7 @@ export function AgentOrderPage() {
             <>
               <fieldset className="field grid-cols-2">
                 <legend className="mb-2">Paid by</legend>
-                <label className="check min-h-12 rounded-xl border-[1.5px] border-grey-300 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper">
+                <label className="check min-h-12 rounded-xl border-[1.5px] border-grey-400 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper">
                   <input
                     type="radio"
                     name="method"
@@ -200,7 +200,7 @@ export function AgentOrderPage() {
                   />
                   Cash
                 </label>
-                <label className="check min-h-12 rounded-xl border-[1.5px] border-grey-300 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper">
+                <label className="check min-h-12 rounded-xl border-[1.5px] border-grey-400 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper">
                   <input
                     type="radio"
                     name="method"
