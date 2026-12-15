@@ -2,13 +2,27 @@ import { isAcceptablePushEndpoint } from './push-endpoint.js';
 import { pushUrl } from './push-url.js';
 
 describe('isAcceptablePushEndpoint', () => {
-  it('accepts an https URL on a public host name', () => {
-    expect(isAcceptablePushEndpoint('https://push.example.com/send/abc')).toBe(
-      true,
-    );
-    expect(
-      isAcceptablePushEndpoint('https://push.example.com:443/send/abc'),
-    ).toBe(true);
+  it.each([
+    'https://fcm.googleapis.com/fcm/send/abc',
+    'https://fcm.googleapis.com:443/fcm/send/abc',
+    'https://updates.push.services.mozilla.com/wpush/v2/abc',
+    'https://push.services.mozilla.com/wpush/abc',
+    'https://web.push.apple.com/abc',
+    'https://wns2-sg2p.notify.windows.com/w/?token=abc',
+    'https://FCM.googleapis.com/fcm/send/abc',
+  ])('accepts the push service address %s', (value) => {
+    expect(isAcceptablePushEndpoint(value)).toBe(true);
+  });
+
+  it.each([
+    'https://push.example.com/send/abc',
+    'https://fcm.googleapis.com.evil.example/x',
+    'https://evilfcm.googleapis.com/x',
+    'https://push.apple.com.evil.example/x',
+    'https://notpush.apple.com/x',
+    'https://evil-notify.windows.com.example/x',
+  ])('rejects %s, which is not a push service', (value) => {
+    expect(isAcceptablePushEndpoint(value)).toBe(false);
   });
 
   it.each([
