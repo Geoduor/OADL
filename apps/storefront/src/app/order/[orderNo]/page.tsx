@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { WhatsAppButton } from '../../../components/WhatsAppButton';
 import { TrackingLink } from '../../../components/TrackingLink';
 import { copy } from '../../../lib/copy';
+import { isOrderNo } from '../../../lib/order-number';
 import { isTrackingToken, trackingPath } from '../../../lib/tracking';
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default async function ConfirmationPage({
   searchParams: Promise<{ t?: string | string[] }>;
 }) {
   const { orderNo } = await params;
-  if (!/^[A-Za-z0-9-]{4,40}$/.test(orderNo)) notFound();
+  if (!isOrderNo(orderNo)) notFound();
   const { t } = await searchParams;
   const siteUrl = (
     process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3001'
