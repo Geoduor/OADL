@@ -3,6 +3,7 @@ import {
   dateOnly,
   localPhone,
   nairobiDateTime,
+  plainText,
   type SheetOrderFacts,
 } from './sheet-row.js';
 
@@ -84,5 +85,35 @@ describe('dates', () => {
     expect(nairobiDateTime(new Date('2026-12-31T21:30:00Z'))).toBe(
       '01/01/2027 00:30',
     );
+  });
+});
+
+describe('plainText', () => {
+  it('leaves ordinary text alone', () => {
+    expect(plainText('Test Customer')).toBe('Test Customer');
+    expect(plainText('Nairobi, Test estate - gate 2')).toBe(
+      'Nairobi, Test estate - gate 2',
+    );
+    expect(plainText('')).toBe('');
+  });
+
+  it('keeps text that looks like a formula as text', () => {
+    for (const value of ['=1+1', '+1', '-1', '@SUM(A1)', '\t=1', '\r=1']) {
+      expect(plainText(value)).toBe(`'${value}`);
+    }
+  });
+
+  it('is applied to the customer, item and place columns', () => {
+    const row = buildSheetRow(
+      {
+        ...order,
+        customerName: '=HYPERLINK("http://x.test","Click")',
+        location: '+1',
+      },
+      'ASSIGNED',
+      NOW,
+    );
+    expect(row[3]).toBe(`'=HYPERLINK("http://x.test","Click")`);
+    expect(row[7]).toBe('Nairobi, +1');
   });
 });
