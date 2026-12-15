@@ -94,7 +94,7 @@ An order is always in exactly one status. Only one service method in the API may
 | scrypt | The method used to scramble passwords before they are stored (D29). Plain passwords are never stored |
 | Rate limit | A cap on how many requests one address may send per minute; stops abuse |
 | Turnstile | Cloudflare's bot check on the shop's order form |
-| `TRUST_PROXY` | A setting that tells the API how many proxies sit in front of it, so it reads the customer's real address for the rate limit. Wrong values let someone fake their address. The right value on Render is still unverified (see the go-live list in `docs/DEPLOYMENT.md`) |
+| `TRUST_PROXY` | A setting that tells the API how many proxies sit in front of it, so it reads the customer's real address for the rate limit. Wrong values let someone fake their address. On Render it is `2`, tested on 2026-12-15 (see `docs/DEPLOYMENT.md`) |
 | E.164 | The international phone format used for storing numbers, for example `+2547...`. Numbers are converted to it when typed in |
 | UTC / Africa/Nairobi | Times are stored in UTC and shown in Nairobi time (UTC+3, no daylight saving) |
 | Migration | A numbered, saved change to the database layout. The database is only ever changed through migrations |

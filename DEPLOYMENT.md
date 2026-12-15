@@ -47,4 +47,4 @@ The table in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#environment-variables-nam
 
 - The database accepts no internet connections; seeding from a developer machine needs a temporary inbound rule that is removed afterwards.
 - Storefront sends `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy` and a `Content-Security-Policy-Report-Only` header; the portal's headers are set in the Render Dashboard.
-- Known open items before the real launch (see `docs/DEPLOYMENT.md`, "Before go-live"): the `TRUST_PROXY` value for Render is unverified, real Turnstile keys, a tested backup restore, and the Google Sheet and SMS setup.
+- Known open items before the real launch (see `docs/DEPLOYMENT.md`, "Before go-live"): real Turnstile keys, a tested backup restore, and the Google Sheet and SMS setup.
