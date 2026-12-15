@@ -8,6 +8,28 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { buildSms, type SmsKind, type SmsOrderFacts } from './sms-messages.js';
 import { SmsSender } from './sms-sender.js';
+import {
+  CUSTOMER_SMS_PER_PHONE_PER_DAY,
+  CUSTOMER_SMS_WINDOW_MS,
+} from './sms.config.js';
+
+const CUSTOMER_KINDS = [
+  'ORDER_RECEIVED',
+  'ORDER_DISPATCHED',
+  'ORDER_DELIVERED',
+] as const satisfies readonly SmsKind[];
+
+// Shown as is on the manager's Sync screen ("Skipped: ..."). No phone number
+// in the text: lastError must stay free of personal data.
+export class SmsLimitReachedError extends PermanentOutboxError {
+  constructor() {
+    super(
+      `Daily limit reached: ${CUSTOMER_SMS_PER_PHONE_PER_DAY} customer texts ` +
+        'to this phone number in 24 hours',
+    );
+    this.name = 'Skipped';
+  }
+}
 
 const payloadSchema = z.object({
   kind: z.enum([
@@ -105,7 +127,29 @@ export class SmsOutboxHandler implements OutboxHandler {
     };
 
     const to = recipient(kind, facts, agent?.user.phone);
+    if (kind !== 'AGENT_ASSIGNED') await this.checkLimit(to, job.now);
     await this.sender.send(to, buildSms(kind, facts));
+  }
+
+  // D65. Counts customer SMS already sent to this number in the 24 hours
+  // before this run. The worker runs items one at a time on the single API
+  // instance, so two texts cannot both pass the check at once. A manager's
+  // "Try again" runs the check again, so a skipped text goes out only once
+  // the window has room.
+  private async checkLimit(phone: string, now: Date): Promise<void> {
+    const sent = await this.prisma.outboxItem.count({
+      where: {
+        type: 'SMS_DISPATCH',
+        status: 'DONE',
+        doneAt: { gt: new Date(now.getTime() - CUSTOMER_SMS_WINDOW_MS) },
+        OR: CUSTOMER_KINDS.map((k) => ({
+          payload: { path: ['kind'], equals: k },
+        })),
+        order: { customerPhone: phone },
+      },
+    });
+    if (sent >= CUSTOMER_SMS_PER_PHONE_PER_DAY)
+      throw new SmsLimitReachedError();
   }
 }
 
