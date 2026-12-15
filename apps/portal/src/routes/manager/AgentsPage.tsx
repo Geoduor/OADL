@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { CountyPicker } from '../../components/CountyPicker.js';
 import { api } from '../../lib/api.js';
 import { formatNairobi } from '../../lib/format.js';
@@ -167,6 +168,9 @@ export function AgentsPage() {
       <p className="page-intro">
         Approve new agents, choose the counties each one covers, and switch them
         on or off duty.
+      </p>
+      <p>
+        <Link to="/manager/agents/report">Deliveries per agent</Link>
       </p>
       {error && (
         <p className="error" role="alert">

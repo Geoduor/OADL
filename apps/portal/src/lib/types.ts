@@ -56,6 +56,24 @@ export interface SamePhoneSummary {
 }
 
 // GET /manager/reports/campaigns: orders per ad (UTM tags, US-8).
+// Deliveries per agent (GET /manager/reports/agents). Counts only.
+export interface AgentReport {
+  from: string;
+  to: string;
+  rows: {
+    agentId: string;
+    agentName: string;
+    active: boolean;
+    assigned: number;
+    delivered: number;
+    unresponsive: number;
+    rescheduled: number;
+    cancelled: number;
+    deliveredRate: number | null;
+    openNow: number;
+  }[];
+}
+
 export interface CampaignReport {
   from: string;
   to: string;
