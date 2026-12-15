@@ -1,38 +1,50 @@
 # Questions for the client
 
-Plain-language list of what we still need from the company, written so it can be sent to management as it is. Technical details are in `docs/OPEN_QUESTIONS.md` (the source of truth; question numbers in brackets match it). Status date: 2026-12-11. Every "we suggest" below is a proposal, not a confirmed rule.
+Plain-language list of what we still need from the company, written so it can be sent to management as it is. Technical details are in `docs/OPEN_QUESTIONS.md` (the source of truth; question and decision numbers in brackets match it). Status date: 2026-12-15. Every "we suggest" below is a proposal, not a confirmed rule.
 
 How to answer: reply to each question with **OK** (accept our suggestion) or write your own answer. A short answer is enough.
 
-## 1. Decisions already made on your behalf (please say OK or tell us to change them)
+## 1. Answered on 2026-12-15 (thank you)
 
-You asked the developer to decide, so these were done on 2026-12-07. Nothing here costs money.
+- **Agents and regions (D62):** Nairobi agent for Nairobi and Central Kenya, Coast agent for the coastal region, Kisumu agent for Kisumu, Western and Nyanza.
+- **Google Sheet (D63):** the new `SYSTEM:` tabs are OK. Column A of your old tabs is the delivery date.
+- **SMS (D64):** sender name OADL; the company has the documents; the message wording is OK; agents agree to their personal number in the dispatch message.
+- **WhatsApp hours (D71):** 24/7.
+- **Proof of delivery (D71):** the customer paying on delivery is enough. No code or photo.
+- **Cash (D69):** agents send the day's money to the manager each evening, after their expenses.
 
-1. **Google Sheet (Q5, Q17, Q20, Q40).** We added three new tabs to "OADL-AGENTS SHEET ORDERS", one per agent, named `SYSTEM:` plus the agent's tab name. The system will write each order there with an Order ID, a header row and the status in words (Assigned, Dispatched, Rescheduled, Unresponsive, Delivered, Cancelled). If an order moves to another agent, its row in the first agent's tab stays and shows **Reassigned**. **Your three existing tabs were not changed.** Agents should not type in the new tabs; they update orders in the app. If you dislike this, the three new tabs can be deleted and nothing else is affected.
-2. **Failed background tasks (Q38).** If sending to the Google Sheet or an SMS fails, the system tries again several times over about an hour, then shows the item to the manager on a "Sync" screen with a "Try again" button. Customers' orders are never affected by this. Is an hour enough, or would you like it to keep trying through the night?
-3. **Login protection.** After 10 wrong passwords the account pauses for 15 minutes. This protects against password guessing.
+## 2. Decided for you on 2026-12-15 (please say OK or tell us to change them)
 
-## 2. Needed before the system can be launched for real
+You asked us to choose these. Nothing here is built yet, so any of them can still change.
+
+1. **SMS account (D64).** The SMS account is opened in the company's name with Celcom Africa, so the sender name stays with the company. The developer gets access to send the messages.
+2. **SMS limit (D65).** At most 6 customer messages to one phone number a day. This stops someone using fake orders to run up the SMS bill. Agent messages are not limited.
+3. **Customer data (D66).** Order records are kept 5 years (the tax record period). A customer's name, phone and location are removed 2 years after their last order. An agent sees a customer's details only while the order is with them and for 7 days after delivery.
+4. **Cancellations and returns (D67).** Customers cancel free any time before delivery. A refused order is cancelled, the stock goes back to the agent and the customer owes nothing. After delivery, returns only for a damaged, wrong or expired product reported within 48 hours on WhatsApp, with a replacement or an M-Pesa refund. Opened bottles cannot be returned otherwise. Only the manager corrects a delivered order, with a reason.
+5. **Failed deliveries (D68).** Not picking up or phone off: try again the next day. Asked for another day or no money now: move to the day the customer gives. Wrong location: the agent calls, then the manager confirms. Refused or cancelled: cancel and return the stock. Anything else: the manager decides.
+6. **Cash details (D69).** Each evening the agent enters the day's expenses in the app and sends the rest by M-Pesa before 9 PM. The manager confirms receipt. The app shows how much each agent still holds and flags anything still held the next morning.
+7. **When to stop trying (D70).** After 3 failed tries or 7 days, whichever comes first, the order goes to the manager. If the manager cannot reach the customer, the order is cancelled and the stock returned.
+
+Earlier decisions still waiting for your OK:
+
+8. **Failed background tasks (Q38).** If sending to the Google Sheet or an SMS fails, the system tries again several times over about an hour, then shows the item to the manager on a "Sync" screen with a "Try again" button. Is an hour enough, or would you like it to keep trying through the night?
+9. **Login protection (D50).** After 10 wrong passwords the account pauses for 15 minutes, then gets 10 fresh tries. The sign-in page also has a bot check. This protects against password guessing.
+
+## 3. Still needed before the system can be launched for real
 
 | # | Question | Why we ask | We suggest |
 |---|---|---|---|
-| 1 | **Agents and counties (Q4, Q39).** Please list every agent (name, phone, base town) and the counties each one serves. What should happen to an order from a county nobody covers? | The system can only assign orders automatically when it knows who covers where. We will not guess this. | The manager assigns it by hand (what happens today). |
-| 2 | **Products and prices (Q2, Q3, Q24).** The full product list with prices for 1, 2 and 3 items. Is "PROATGUARD" in the sheet a typo for PROSTGUARD? What is the price for 4 or more? Are the example prices from the sample pages (3,999 / 5,499 / 7,999) the client's, or the sheet's (3,999 / 5,500 / 7,000)? | Prices are read from the database, so a wrong price means a wrong order. | Launch with PROSTGUARD only, as already decided, and add products later. |
-| 3 | **Product wording and pictures (Q14).** The text and photos for the shop page, and whether any health claims may be used. | The shop currently has neutral placeholder text. Health products have advertising rules we have not verified; the company must approve every word. | You send the text; we do not write medical claims. |
-| 4 | **Brand colours and app icon (Q18).** The company's colours, and approval to use the logo as the phone-app icon. | The green in the portal is a placeholder. | Keep the green until you send colours. |
-| 5 | **Customer data rules (Q19, Q30).** How long may the company keep customer details, and how long may an agent still see a customer after the order is delivered or cancelled? Is the company registered with Kenya's data protection office? | Names, phones and addresses are personal data. We have not researched the legal duties. | Agents lose access immediately when an order is moved or cancelled; for delivered orders, a short period (you choose how long). Ask a lawyer about the registration. |
-| 6 | **Cancellations, returns and refused deliveries (Q15).** What is the policy and who may correct a delivered order? | The system treats Delivered and Cancelled as final. Corrections need an agreed process. | Manager corrections only, always with a reason written down. |
-| 7 | **Hours for the "Talk to us" WhatsApp button (Q9).** | The number is known (D46), the hours are not. | Show the hours only if you give them. |
+| 1 | **Counties per region (Q4).** Which counties belong to Nairobi/Central, to the Coast and to Kisumu/Western/Nyanza? | Auto-assign works by county. We will not guess the list. | A county outside all three is assigned by the manager by hand. |
+| 2 | **Products and prices (Q2, Q3, Q24).** The full product list with prices for 1, 2 and 3 items. Is "PROATGUARD" in the sheet a typo for PROSTGUARD? What is the price for 4 or more? | Prices are read from the database, so a wrong price means a wrong order. | Launch with PROSTGUARD only, as already decided, and add products later. |
+| 3 | **Product wording (Q14).** Please approve or change the draft below, and send the ingredients and daily dose from the label. Is Prost Guard registered with the Pharmacy and Poisons Board, and are the shop page and Facebook/WhatsApp ads approved by PPB and overseen by a pharmacist? | Health product ads in Kenya need PPB approval (PPB guideline of July 2022, read from a law firm's summary; not legal advice). | Use the draft below once you approve it. |
+| 4 | **App icon (Q18).** May we use the logo as the phone-app icon? | The colours are settled (D57). | Use the logo. |
+| 5 | **Data protection registration (D66).** Please check whether the company must register with the Office of the Data Protection Commissioner. | The exemption needs turnover under KES 5 million, fewer than 10 staff and a business outside the listed sectors; health is listed. | Register if in doubt. |
+| 6 | **SMS account and documents (D64).** Please open the Celcom Africa account in the company's name and send the certificate of registration and a signed, stamped letter on letterhead authorising the sender name "OADL". | Sender name approval takes 3 to 5 business days after the documents arrive (Celcom's page, read 2026-12-15). | |
+| 7 | **Tracking page (Q43).** The customer's tracking page shows the order number and status only: no name, phone, address or agent. Is that acceptable? | Already built this way. | OK as built. |
 
-## 3. SMS to customers (needs a decision and money) (Q6, Q41, Q42)
+**Draft product wording (from the bottle's label; please check it):**
 
-We researched the options (details in `docs/INTEGRATIONS.md`). Nothing has been bought or built.
-
-1. **Do you want SMS at all, and which message?** (a) order received, (b) agent has picked it up and is on the way, (c) delivered. We suggest (a) and (b).
-2. **Cost.** A sender name such as "OADL" must be registered with Safaricom. One-off fee about KES 6,500 to 8,700 (depends on the provider), then roughly KES 0.5 to 0.8 per SMS. At 500 orders a month with two messages each, that is about KES 600 to 800 a month. These prices were read from the providers' pages on 2026-12-02 and must be checked again before paying. Do you approve this cost?
-3. **Paperwork.** The company's certificate of registration and a dated, signed, stamped letter authorising the sender name, on company letterhead. Who holds these and can scan them?
-4. **Agent phone numbers.** The dispatch message would show the delivering agent's phone number. Do the agents agree, and is it their personal number or a company line?
-5. **What the customer sees on the tracking page.** Our suggestion: order number and status only; no name, phone, address or agent. Is that acceptable?
+> Prost Guard by VRTX is a dietary supplement for men's prostate health, 60 capsules per bottle. It supports healthy urine flow, promotes bladder health and supports immune function. Take as directed on the label. It is a dietary supplement, not a medicine, and is not meant to diagnose, treat, cure or prevent any disease. If you have a medical condition, take other medicines or have trouble passing urine, talk to a doctor before use.
 
 ## 4. Can wait until after launch
 
@@ -41,19 +53,16 @@ We researched the options (details in `docs/INTEGRATIONS.md`). Nothing has been 
 | 8 | **Stock (Q12, Q13).** How are returns, damaged goods and stock counts handled in practice? Should the shop warn or block when the local agent is out of stock? | The stock screens already exist; the rules around them can be adjusted later. |
 | 9 | **Delivery fee (Q8).** Does the amount in the sheet ever include a delivery fee? | None has been seen. |
 | 10 | **Agents' phones (Q11).** Android or iPhone? | Affects how reliable alerts are when the app is closed. |
-| 11 | **Agent pay and ratings (Q34, Q36).** Fixed fee per delivery? Pay-out requests in the app? Agent ratings or route optimisation? | Not built; wait until you confirm you want them. |
+| 11 | **Agent pay and ratings (Q34, Q36).** Do agents earn a fixed fee per delivery? Pay-out requests in the app? Agent ratings or route optimisation? | Not built; wait until you confirm you want them. |
 | 12 | **Customer self-service (Q35).** May customers reschedule by themselves from the tracking link? | Not built. |
 | 13 | **Shop extras (Q25, Q27).** Struck-through "was" prices and "Save %" badges (these must show a genuine earlier price), and who runs the Facebook ads and what tracking is wanted. | Needs a privacy review first. Not part of the first launch. |
 | 14 | **Tie-break for auto-assign (Q37).** If two agents have the same number of open orders, who gets it? | Today: the earlier name. |
 | 15 | **Hosting (Q7, Q28).** Approval of the paid hosting plans and their monthly cost. | Check the current prices on Render's pricing page before approving. |
-| 16 | **Why a delivery failed (Q44).** Please check our draft list of reasons an agent can pick when a delivery fails, and say what should happen next for each: customer not picking up; phone off or not reachable; customer asked to come another day; customer has no money now; customer refused the order; wrong or unclear location; customer cancelled; other (with a note). | Lets you see why orders fail, per agent and per ad, instead of one "unresponsive" label. |
-| 17 | **Cash agents hold (Q45).** How and when do agents hand over the cash they collect, and is there a limit on how much they may hold? | Today we record what each agent collected, not what they handed over. |
-| 18 | **When to stop trying (Q46).** After how many failed tries, or how many days, should an order be cancelled and its stock returned? | Today an order can be retried forever. |
-| 19 | **Reminder SMS (Q47).** Should customers get a reminder the day before a rescheduled delivery? | Needs SMS (section 3) first. |
-| 20 | **Proof of delivery (Q48).** Is the agent's word plus the payment record enough, or do you want a code the customer gives the agent, or a photo? | A code needs SMS; photos need paid file storage. |
+| 16 | **Reminder SMS (Q47).** Should customers get a reminder the day before a rescheduled delivery? | Needs SMS live first. |
 
-## 5. What we will do when you answer
+## 5. What we will do next
 
-- Sheet sync is built and switched off. We switch it on after your OK on section 1, item 1, and access to the sheet for our service login.
-- SMS cannot start until section 3 is answered and the paperwork is in hand.
+- Sheet sync is built and switched off. We switch it on once our service login has access to the sheet (your OK on the tabs is recorded, D63).
+- SMS starts once the Celcom account and the "OADL" sender name are approved.
+- The decisions in section 2 are recorded but not built. We build them one at a time, after your OK.
 - Anything not answered stays marked `UNCONFIRMED` in the docs and is not built.
