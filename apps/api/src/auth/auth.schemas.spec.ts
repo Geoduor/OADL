@@ -41,10 +41,25 @@ describe('loginSchema', () => {
     const result = loginSchema.safeParse({
       phone: '+254 712 345 678',
       password: 'x',
+      turnstileToken: 'token',
     });
     expect(result.success && result.data).toEqual({
       phone: '+254712345678',
       password: 'x',
+      turnstileToken: 'token',
     });
+  });
+
+  it('needs a bot check token', () => {
+    expect(
+      loginSchema.safeParse({ phone: '0712345678', password: 'x' }).success,
+    ).toBe(false);
+    expect(
+      loginSchema.safeParse({
+        phone: '0712345678',
+        password: 'x',
+        turnstileToken: '',
+      }).success,
+    ).toBe(false);
   });
 });

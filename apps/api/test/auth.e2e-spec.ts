@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { BadRequestException, INestApplication } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
@@ -22,6 +22,7 @@ describe('Authentication (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let hasher: PasswordHasher;
+  const turnstile = { verify: vi.fn() };
   const base = Math.floor(Math.random() * 90000);
   const phones: string[] = [];
 
@@ -63,7 +64,7 @@ describe('Authentication (e2e)', () => {
   function login(phone: string, password = PASSWORD) {
     return request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password });
+      .send({ phone, password, turnstileToken: 'test-token' });
   }
 
   beforeAll(async () => {
@@ -75,7 +76,7 @@ describe('Authentication (e2e)', () => {
       .overrideProvider(PasswordHasher)
       .useValue(hasher)
       .overrideProvider(TurnstileService)
-      .useValue({ verify: vi.fn() })
+      .useValue(turnstile)
       .compile();
     app = moduleRef.createNestApplication();
     useLiveAdapter(app);
@@ -298,17 +299,20 @@ describe('Authentication (e2e)', () => {
       expect(row.lockedUntil).toBeNull();
     });
 
-    it('pauses again after a single wrong password once a pause has ended', async () => {
+    it('starts a pause with a fresh count, so the full tries come back after it', async () => {
       const phone = newPhone(44);
       await makeUser(phone, {});
       await wrongPasswords(phone, MAX_FAILED_LOGINS);
+      const paused = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(paused.failedLoginCount).toBe(0);
       await prisma.user.update({
         where: { phone },
         data: { lockedUntil: new Date(Date.now() - 1000) },
       });
 
-      await login(phone, 'not-the-password').expect(401);
-      await login(phone).expect(429);
+      // One wrong password after the pause no longer pauses the account.
+      await wrongPasswords(phone, MAX_FAILED_LOGINS - 1);
+      await login(phone).expect(200);
     });
 
     it('counts wrong passwords for a pending account without revealing its status', async () => {
@@ -319,6 +323,38 @@ describe('Authentication (e2e)', () => {
       expect(wrong.body).toEqual(unknown.body);
       const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
       expect(row.failedLoginCount).toBe(1);
+    });
+  });
+
+  describe('bot check on sign-in (security review M1)', () => {
+    it('refuses a sign-in without a bot check token', async () => {
+      const phone = newPhone(50);
+      await makeUser(phone, {});
+      await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ phone, password: PASSWORD })
+        .expect(400);
+      const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.failedLoginCount).toBe(0);
+    });
+
+    it('checks the token before the password, so a failed check counts nothing', async () => {
+      const phone = newPhone(51);
+      await makeUser(phone, {});
+      turnstile.verify.mockClear();
+      turnstile.verify.mockRejectedValueOnce(
+        new BadRequestException('Bot check failed. Please try again.'),
+      );
+
+      await login(phone, 'not-the-password').expect(400);
+      expect(turnstile.verify).toHaveBeenCalledWith(
+        'test-token',
+        expect.any(String),
+      );
+      const row = await prisma.user.findUniqueOrThrow({ where: { phone } });
+      expect(row.failedLoginCount).toBe(0);
+
+      await login(phone).expect(200);
     });
   });
 });

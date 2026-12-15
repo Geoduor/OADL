@@ -31,7 +31,9 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   phone,
   password: z.string().min(1).max(128),
+  turnstileToken: z.string().min(1).max(2048),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type LoginCredentials = Omit<LoginInput, 'turnstileToken'>;

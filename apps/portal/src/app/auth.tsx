@@ -19,7 +19,11 @@ import type { SessionUser } from '../lib/types.js';
 interface AuthState {
   // undefined while the first check runs, null when signed out.
   user: SessionUser | null | undefined;
-  signIn: (phone: string, password: string) => Promise<void>;
+  signIn: (
+    phone: string,
+    password: string,
+    turnstileToken: string,
+  ) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -72,13 +76,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', recheck);
   }, [user]);
 
-  const signIn = useCallback(async (phone: string, password: string) => {
-    const me = await api<SessionUser>('/auth/login', {
-      method: 'POST',
-      body: { phone, password },
-    });
-    setUser(me);
-  }, []);
+  const signIn = useCallback(
+    async (phone: string, password: string, turnstileToken: string) => {
+      const me = await api<SessionUser>('/auth/login', {
+        method: 'POST',
+        body: { phone, password, turnstileToken },
+      });
+      setUser(me);
+    },
+    [],
+  );
 
   const signOut = useCallback(async () => {
     try {

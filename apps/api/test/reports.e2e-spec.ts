@@ -6,6 +6,7 @@ import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
 const PASSWORD = 'test-password-123';
@@ -52,7 +53,7 @@ describe('Ad report (e2e)', () => {
     });
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password: PASSWORD })
+      .send({ phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     const header = res.headers['set-cookie'] as unknown as string[];
     return { cookie: header[0]!.split(';')[0]!, userId: user.id };
@@ -102,6 +103,8 @@ describe('Ad report (e2e)', () => {
     })
       .overrideProvider(PasswordHasher)
       .useValue(hasher)
+      .overrideProvider(TurnstileService)
+      .useValue({ verify: vi.fn() })
       .compile();
     app = moduleRef.createNestApplication();
     useLiveAdapter(app);

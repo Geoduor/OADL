@@ -48,7 +48,7 @@ describe('Auto-assign (e2e)', () => {
     });
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password: PASSWORD })
+      .send({ phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     return { user, cookie: cookieFrom(res) };
   }

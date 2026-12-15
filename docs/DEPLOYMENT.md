@@ -200,7 +200,7 @@ Value kept: **2**. Not yet done: step 3 (repeat step 1 three times) was run once
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | storefront | Manager WhatsApp number (digits only) |
 | `VITE_API_URL` | portal | API base URL |
 | `VITE_STOREFRONT_URL` | portal | Storefront's public address (one URL, no path). Used only for the manager's "Copy tracking link" button; if unset the button is hidden |
-| `VITE_CAPTCHA_SITE_KEY` | portal | Turnstile site key (public) for the agent registration page; required in production |
+| `VITE_CAPTCHA_SITE_KEY` | portal | Turnstile site key (public) for the agent registration and sign-in pages; required in production (without it nobody can sign in) |
 | `CORS_ORIGINS` | api | Browser origins allowed to call the API, comma separated, no paths: the portal (session cookie, D30) **and the storefront** (the public order form posts to the API from the browser, so its origin must be listed or the API refuses it). Empty means none. Also used as the CSRF trusted origins |
 | `TRUST_PROXY` | api | How many proxies, or which addresses, to trust for the client IP (Express `trust proxy`). `2` on Render (tested 2026-12-15, see "TRUST_PROXY and the client address") |
 | `NODE_ENV`, `PORT` | api | Runtime mode and listening port (Render sets `PORT`; the default is 3000) |
