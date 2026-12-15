@@ -7,10 +7,14 @@ import type { NextConfig } from 'next';
 // - Turnstile: https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 //   (script-src and frame-src need https://challenges.cloudflare.com)
 //
-// The policy is sent as Report-Only first: the browser reports what it would
-// block in the DevTools console but blocks nothing, so a missed origin cannot
-// break ordering. Once a real order has been placed with the console clean,
-// rename the header to Content-Security-Policy (see docs/DEPLOYMENT.md).
+// Enforced since 2026-12-16 (security review L1), after a production build
+// was loaded in Chrome with no violation on the home, product, thank-you,
+// tracking and 404 pages, with the order form working and the Turnstile
+// script allowed. If a page breaks after a change, look for "violates the
+// following Content Security Policy" in the DevTools console.
+// HSTS is not set here: Vercel sends Strict-Transport-Security:
+// max-age=63072000 on custom domains by default
+// (https://vercel.com/docs/headers/response-headers).
 // TODO(confirm): a nonce-based policy would remove 'unsafe-inline' but forces
 // every page to render dynamically; not worth it for a public shop yet.
 
@@ -51,7 +55,7 @@ const config: NextConfig = {
       {
         source: '/(.*)',
         headers: [
-          { key: 'Content-Security-Policy-Report-Only', value: csp },
+          { key: 'Content-Security-Policy', value: csp },
           // Older browsers ignore frame-ancestors; this one is enforced now.
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
