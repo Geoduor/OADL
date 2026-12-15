@@ -65,7 +65,7 @@ Stock is deducted only when an order becomes `DELIVERED`.
 `id`, `userId`, `type`, `title`, `body`, `orderId` (nullable), `readAt` (nullable), `createdAt`.
 
 ### OutboxItem
-`id`, `type` (`SHEET_UPSERT_ORDER` | `SMS_DISPATCH`; Phase 2 adds push), `payload` (JSON, nullable, never customer name, phone or address), `status` (`PENDING` | `DONE` | `FAILED`), `attempts`, `nextAttemptAt`, `lockedUntil` (the worker's lease, added 2026-12-01), `lastError` (short, one line, no personal data), `orderId`, `createdAt`. Built as `outbox_items` (migration `add_outbox`); deleting an order deletes its items.
+`id`, `type` (`SHEET_UPSERT_ORDER` | `SMS_DISPATCH`; Phase 2 adds push), `payload` (JSON, nullable, never customer name, phone or address), `status` (`PENDING` | `DONE` | `FAILED`), `attempts`, `nextAttemptAt`, `lockedUntil` (the worker's lease, added 2026-12-01), `lastError` (short, one line, no personal data), `orderId`, `createdAt`, `doneAt` (when it succeeded; nullable, added 2026-12-16 for the SMS limit per phone, D65). Built as `outbox_items` (migrations `add_outbox`, `add_outbox_done_at`); deleting an order deletes its items.
 
 ### SmsLog
 `id`, `orderId`, `toPhone`, `template`, `providerMessageId` (nullable), `status`, `createdAt`. Stores no message content beyond the template name.
@@ -80,7 +80,7 @@ Stock is deducted only when an order becomes `DELIVERED`.
 ## Constraints and indexes
 
 - Unique: `Order.orderNo`, `Order.trackingToken`, `Order.idempotencyKey`, (`ProductPrice.productId`, `quantity`), (`AgentCounty.agentId`, `countyId`).
-- Indexes: `Order(status)`, `Order(assignedAgentId, status)`, `Order(countyId)`, `Order(createdAt)`, `StockMovement(agentId, productId)`, `OutboxItem(status, nextAttemptAt)`.
+- Indexes: `Order(status)`, `Order(assignedAgentId, status)`, `Order(countyId)`, `Order(createdAt)`, `StockMovement(agentId, productId)`, `OutboxItem(status, nextAttemptAt)`, `OutboxItem(type, status, doneAt)`.
 - A check that a `DELIVERED` order has at least one `Payment` row is enforced in the service layer inside the same transaction.
 - Append-only tables have no update or delete endpoints.
 

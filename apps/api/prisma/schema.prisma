@@ -393,10 +393,14 @@ model OutboxItem {
   lastError     String?
   orderId       String
   createdAt     DateTime     @default(now())
+  // When the handler succeeded (status DONE). The SMS limit per phone number
+  // (D65) counts customer SMS done in the last 24 hours from this.
+  doneAt        DateTime?
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([status, nextAttemptAt])
   @@index([orderId])
+  @@index([type, status, doneAt])
   @@map("outbox_items")
 }

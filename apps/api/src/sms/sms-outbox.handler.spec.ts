@@ -3,7 +3,10 @@ import {
   type OutboxJob,
 } from '../outbox/outbox-handler.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { SmsOutboxHandler } from './sms-outbox.handler.js';
+import {
+  SmsLimitReachedError,
+  SmsOutboxHandler,
+} from './sms-outbox.handler.js';
 import type { SmsSender } from './sms-sender.js';
 
 // The generated Prisma client is not needed here (and may not be generated).
@@ -27,11 +30,19 @@ const baseOrder = {
   payments: [] as { method: 'CASH' | 'MPESA'; amountKes: number }[],
 };
 
-function setup(order: unknown) {
+const NOW = new Date('2026-12-16T09:00:00Z');
+
+// `sentToday` is how many customer SMS the database says this phone number
+// already got in the last 24 hours.
+function setup(order: unknown, sentToday = 0) {
   const findUnique = vi.fn(async () => order);
+  const count = vi.fn(async () => sentToday);
   const send = vi.fn(async () => undefined);
   const handler = new SmsOutboxHandler(
-    { order: { findUnique } } as unknown as PrismaService,
+    {
+      order: { findUnique },
+      outboxItem: { count },
+    } as unknown as PrismaService,
     { send } as unknown as SmsSender,
   );
   const job = (payload: unknown): OutboxJob => ({
@@ -40,8 +51,9 @@ function setup(order: unknown) {
     orderId: 'order-1',
     payload,
     attempt: 1,
+    now: NOW,
   });
-  return { handler, send, job };
+  return { handler, send, job, count };
 }
 
 describe('SmsOutboxHandler', () => {
@@ -119,6 +131,45 @@ describe('SmsOutboxHandler', () => {
       noAgent.handler.handle(noAgent.job({ kind: 'ORDER_DISPATCHED' })),
     ).rejects.toBeInstanceOf(PermanentOutboxError);
     expect(noAgent.send).not.toHaveBeenCalled();
+  });
+
+  describe('daily limit per phone number (D65)', () => {
+    it('sends the sixth customer SMS of the day', async () => {
+      const { handler, send, job, count } = setup(baseOrder, 5);
+      await handler.handle(job({ kind: 'ORDER_RECEIVED' }));
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(count).toHaveBeenCalledWith({
+        where: expect.objectContaining({
+          type: 'SMS_DISPATCH',
+          status: 'DONE',
+          doneAt: { gt: new Date('2026-12-15T09:00:00Z') },
+          order: { customerPhone: '+254700000011' },
+        }),
+      });
+    });
+
+    it('skips the seventh, with a message the manager can read', async () => {
+      const { handler, send, job } = setup(
+        { ...baseOrder, status: 'DISPATCHED' },
+        6,
+      );
+      const run = handler.handle(job({ kind: 'ORDER_DISPATCHED' }));
+      await expect(run).rejects.toBeInstanceOf(SmsLimitReachedError);
+      await expect(run).rejects.toBeInstanceOf(PermanentOutboxError);
+      await expect(run).rejects.toMatchObject({
+        name: 'Skipped',
+        message:
+          'Daily limit reached: 6 customer texts to this phone number in 24 hours',
+      });
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('never limits the agent SMS', async () => {
+      const { handler, send, job, count } = setup(baseOrder, 50);
+      await handler.handle(job({ kind: 'AGENT_ASSIGNED', agentId: 'agent-1' }));
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(count).not.toHaveBeenCalled();
+    });
   });
 
   it('lets a provider failure through so the outbox retries', async () => {

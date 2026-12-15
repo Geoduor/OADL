@@ -182,6 +182,7 @@ export class OutboxService implements OnModuleInit, OnModuleDestroy {
           orderId: row.orderId,
           payload: row.payload,
           attempt,
+          now,
         }),
         HANDLER_TIMEOUT_MS,
         'Outbox handler',
@@ -212,7 +213,12 @@ export class OutboxService implements OnModuleInit, OnModuleDestroy {
 
     await this.prisma.outboxItem.update({
       where: { id: row.id },
-      data: { status: 'DONE', lockedUntil: null, lastError: null },
+      data: {
+        status: 'DONE',
+        lockedUntil: null,
+        lastError: null,
+        doneAt: now,
+      },
     });
   }
 }

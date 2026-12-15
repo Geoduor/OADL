@@ -9,6 +9,9 @@ export interface OutboxJob {
   payload: unknown;
   // 1 on the first try.
   attempt: number;
+  // The worker's clock for this run. A handler that looks back in time (the
+  // SMS limit per phone number, D65) measures from this, not from new Date().
+  now: Date;
 }
 
 // One handler per type (for example the Google Sheet writer or the SMS
