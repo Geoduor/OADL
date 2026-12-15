@@ -50,12 +50,16 @@ export interface Header {
   value: string;
 }
 
-// The policy goes out as Report-Only first: the browser logs what it would
-// block and blocks nothing. Rename it to Content-Security-Policy only after a
-// staging session with a clean console (docs/DEPLOYMENT.md 0b).
+// Enforced since 2026-12-16 (security review L1), after a production build
+// served with these headers showed no violation in Chrome on the sign-in,
+// registration, manager and agent pages. HSTS: Render does not add it to
+// static sites; its custom headers are the way to send it
+// (https://community.render.com/t/enforcing-hsts/24249). Two years, this
+// host only (no includeSubDomains or preload), as Vercel does for the shop.
 export function portalHeaders(apiUrl?: string): Header[] {
   return [
-    { name: 'Content-Security-Policy-Report-Only', value: portalCsp(apiUrl) },
+    { name: 'Content-Security-Policy', value: portalCsp(apiUrl) },
+    { name: 'Strict-Transport-Security', value: 'max-age=63072000' },
     { name: 'X-Frame-Options', value: 'DENY' },
     { name: 'X-Content-Type-Options', value: 'nosniff' },
     { name: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
