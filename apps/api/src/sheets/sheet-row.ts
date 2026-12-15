@@ -40,13 +40,23 @@ export function buildSheetRow(
     // C Delivery date: the scheduled date. Blank when none is set (developer,
     // 2026-12-09). TODO(confirm): Q1, what the date column means.
     order.scheduledDate ? dateOnly(order.scheduledDate) : '',
-    order.customerName, // D
+    plainText(order.customerName), // D
     localPhone(order.customerPhone), // E, with the leading 0
-    order.items.map((i) => `${i.quantity} ${i.name}`).join(' + '), // F
+    plainText(order.items.map((i) => `${i.quantity} ${i.name}`).join(' + ')), // F
     order.totalKes, // G Amount (KES), a number
-    `${order.countyName}, ${order.location}`, // H county and free text
+    plainText(`${order.countyName}, ${order.location}`), // H county and free text
     nairobiDateTime(now), // I Last updated
   ];
+}
+
+// Text typed by customers or the manager (columns D, F, H). The cells are
+// written with valueInputOption RAW, so Google Sheets stores them as text and
+// never runs them. But if the sheet is downloaded as CSV and opened in Excel,
+// text that starts with = + - @ (or a tab or carriage return) is read as a
+// formula, for example =HYPERLINK(...). A leading apostrophe keeps it text
+// there; it shows in the sheet only for these rare cells (security review L4).
+export function plainText(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 }
 
 // +2547XXXXXXXX -> 07XXXXXXXX, as the agents write phones today.
