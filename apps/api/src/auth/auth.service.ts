@@ -8,7 +8,7 @@ import {
 import { PasswordHasher, SignInService } from '@nestjs/authentication';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isUniqueViolation } from '../prisma/unique-violation.js';
-import type { LoginInput, RegisterInput } from './auth.schemas.js';
+import type { LoginCredentials, RegisterInput } from './auth.schemas.js';
 import {
   isLocked,
   lockedUntilAfterFailure,
@@ -49,7 +49,7 @@ export class AuthService {
   // Wrong passwords are counted per account and pause it after a few in a
   // row (D50, login-lockout.ts). An unknown phone has nothing to count; the
   // per-IP limit on the route still applies to it.
-  async login(input: LoginInput) {
+  async login(input: LoginCredentials) {
     const now = new Date();
     const user = await this.prisma.user.findUnique({
       where: { phone: input.phone },
@@ -115,7 +115,9 @@ export class AuthService {
     if (lockedUntil) {
       await this.prisma.user.update({
         where: { id: userId },
-        data: { lockedUntil },
+        // A pause starts with a fresh count, so after it ends the account
+        // gets the full number of tries again (D50, changed Dec 2026).
+        data: { lockedUntil, failedLoginCount: 0 },
       });
     }
   }

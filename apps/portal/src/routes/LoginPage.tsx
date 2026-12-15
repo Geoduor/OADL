@@ -2,13 +2,21 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../app/auth.js';
 import { BrandLogo } from '../components/BrandLogo.js';
+import { Turnstile } from '../components/Turnstile.js';
 import { ApiError } from '../lib/api.js';
+import {
+  BOT_CHECK_AVAILABLE,
+  DEV_TOKEN,
+  SITE_KEY,
+} from '../lib/bot-check.js';
 
 export function LoginPage() {
   const { user, signIn } = useAuth();
   const location = useLocation();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [token, setToken] = useState<string | null>(null);
+  const [resetCount, setResetCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -20,15 +28,23 @@ export function LoginPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+    const turnstileToken = SITE_KEY ? token : DEV_TOKEN;
+    if (!turnstileToken) {
+      setError('Please wait for the security check to finish, then try again.');
+      return;
+    }
     setBusy(true);
     try {
-      await signIn(phone, password);
+      await signIn(phone, password, turnstileToken);
     } catch (caught) {
       setError(
         caught instanceof ApiError
           ? caught.message
           : 'Could not reach the server. Check your connection and try again.',
       );
+      // A Turnstile token works once, so ask for a new one.
+      setToken(null);
+      setResetCount((count) => count + 1);
     } finally {
       setBusy(false);
     }
@@ -63,12 +79,28 @@ export function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
           />
         </label>
+        {SITE_KEY && (
+          <Turnstile
+            siteKey={SITE_KEY}
+            onToken={setToken}
+            resetCount={resetCount}
+          />
+        )}
+        {!BOT_CHECK_AVAILABLE && (
+          <p className="error" role="alert">
+            Sign-in is not available right now. Please contact the manager.
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" className="primary" disabled={busy}>
+        <button
+          type="submit"
+          className="primary"
+          disabled={busy || !BOT_CHECK_AVAILABLE}
+        >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
         <p className="muted">

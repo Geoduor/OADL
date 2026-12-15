@@ -11,6 +11,7 @@ import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { LIVE_MAX_PAYLOAD_BYTES } from '../src/live/live.gateway.js';
 import { LiveHub } from '../src/live/live-hub.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
 
 const PASSWORD = 'test-password-123';
@@ -45,7 +46,7 @@ describe('Live notifications over WebSocket (e2e)', () => {
     });
     const res = await request(app.getHttpServer())
       .post('/auth/login')
-      .send({ phone, password: PASSWORD })
+      .send({ phone, password: PASSWORD, turnstileToken: 'test-token' })
       .expect(200);
     const header = res.headers['set-cookie'] as unknown as string[];
     return { cookie: header[0]!.split(';')[0]!, userId: user.id };
@@ -94,6 +95,8 @@ describe('Live notifications over WebSocket (e2e)', () => {
     })
       .overrideProvider(PasswordHasher)
       .useValue(hasher)
+      .overrideProvider(TurnstileService)
+      .useValue({ verify: vi.fn() })
       .compile();
     app = moduleRef.createNestApplication();
     useLiveAdapter(app);
