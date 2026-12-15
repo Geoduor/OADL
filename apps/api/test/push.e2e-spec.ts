@@ -28,7 +28,7 @@ describe('Web Push (e2e)', () => {
   let n = 0;
 
   const endpoint = () =>
-    `https://push.example.com/send/test-${base}-${(n += 1)}`;
+    `https://fcm.googleapis.com/fcm/send/test-${base}-${(n += 1)}`;
   const keys = { p256dh: 'BTestKeyAAAA_bbbb-1234', auth: 'testAuth_1234' };
 
   function cookieFrom(res: request.Response): string {
@@ -162,7 +162,7 @@ describe('Web Push (e2e)', () => {
 
   it('rejects unsafe endpoints and malformed keys', async () => {
     await subscribe(agent, {
-      endpoint: 'http://push.example.com/x',
+      endpoint: 'http://fcm.googleapis.com/x',
       keys,
     }).expect(400);
     await subscribe(agent, { endpoint: 'https://127.0.0.1/x', keys }).expect(
