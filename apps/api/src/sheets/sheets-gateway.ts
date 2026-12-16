@@ -5,6 +5,7 @@ import {
   type BaseExternalAccountClient,
   JWT,
 } from 'google-auth-library';
+import { AppsScriptSheetsApi } from './apps-script-api.js';
 import {
   GoogleSheetsApi,
   type SheetsApi,
@@ -36,6 +37,10 @@ const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 // the scopes asked for here (checked locally against 11.4.0: an
 // IdentityPoolClient with the spreadsheets scope). The sheet is shared with
 // that service account.
+//
+// With the Apps Script web app (GOOGLE_SHEET_SCRIPT_URL), no Google sign-in
+// happens here at all: the script runs as the sheet's owner, and requests
+// carry the shared secret instead (apps-script-api.ts).
 @Injectable()
 export class SheetsGateway {
   private readonly logger = new Logger(SheetsGateway.name);
@@ -64,15 +69,24 @@ export class SheetsGateway {
       return null;
     }
     const { spreadsheetId, auth } = result.config;
-    this.client = new GoogleSheetsApi(spreadsheetId, tokenSource(auth));
-    this.logger.log(
-      `Google Sheet sync is on (${auth.kind === 'key' ? 'service account key' : 'Workload Identity Federation'})`,
-    );
+    this.client =
+      auth.kind === 'script'
+        ? new AppsScriptSheetsApi(auth.url, auth.secret, spreadsheetId)
+        : new GoogleSheetsApi(spreadsheetId, tokenSource(auth));
+    this.logger.log(`Google Sheet sync is on (${SIGN_IN[auth.kind]})`);
     return this.client;
   }
 }
 
-export function tokenSource(auth: SheetsAuth): TokenSource {
+const SIGN_IN: Record<SheetsAuth['kind'], string> = {
+  key: 'service account key',
+  script: 'Apps Script web app',
+  federated: 'Workload Identity Federation',
+};
+
+export function tokenSource(
+  auth: Exclude<SheetsAuth, { kind: 'script' }>,
+): TokenSource {
   if (auth.kind === 'key') {
     const jwt = new JWT({
       email: auth.clientEmail,
