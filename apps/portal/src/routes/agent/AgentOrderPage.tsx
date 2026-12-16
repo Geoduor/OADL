@@ -4,8 +4,14 @@ import { BackIcon, PhoneIcon } from '../../components/Icons.js';
 import { StatusBadge } from '../../components/StatusBadge.js';
 import { api } from '../../lib/api.js';
 import { agentActionsFor, type AgentAction } from '../../lib/agent-actions.js';
+import { ApiError } from '../../lib/api.js';
 import { friendlyActionError, friendlyError } from '../../lib/errors.js';
 import { agentAccessUntil } from '../../lib/customer-access.js';
+import {
+  failureLabel,
+  failureOptionsFor,
+  type FailureOption,
+} from '../../lib/failed-delivery.js';
 import { formatKes, formatNairobi } from '../../lib/format.js';
 import type { AgentOrder } from '../../lib/types.js';
 
@@ -26,6 +32,7 @@ export function AgentOrderPage() {
   const [reason, setReason] = useState('');
   const [method, setMethod] = useState<Method>('CASH');
   const [amount, setAmount] = useState('');
+  const [failure, setFailure] = useState<FailureOption | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -52,6 +59,7 @@ export function AgentOrderPage() {
     setDate('');
     setReason('');
     setMethod('CASH');
+    setFailure(null);
     setAmount(order ? String(order.totalKes) : '');
   }
 
@@ -60,9 +68,16 @@ export function AgentOrderPage() {
     setBusy(true);
     setActionError(null);
     try {
+      const to = action.needs === 'failure' && failure ? failure.to : action.to;
+      const needsDate =
+        action.needs === 'date' ||
+        (action.needs === 'failure' && failure?.to === 'RESCHEDULED');
       const body = {
-        to: action.to,
-        ...(action.needs === 'date' ? { scheduledDate: date } : {}),
+        to,
+        ...(needsDate ? { scheduledDate: date } : {}),
+        ...(action.needs === 'failure' && failure
+          ? { failureReason: failure.reason }
+          : {}),
         ...(action.needs === 'payment'
           ? { paymentMethod: method, amountKes: Number(amount) }
           : {}),
@@ -84,7 +99,11 @@ export function AgentOrderPage() {
       setOrder(result as AgentOrder);
       setAction(null);
     } catch (caught) {
-      setActionError(friendlyActionError(caught));
+      setActionError(
+        isWithManager(caught)
+          ? 'This order is with the manager now. Wait for his decision.'
+          : friendlyActionError(caught),
+      );
     } finally {
       setBusy(false);
     }
@@ -109,9 +128,17 @@ export function AgentOrderPage() {
   }
 
   const amountNumber = Number(amount);
+  const withManager = order.needsManagerSince !== null;
+  const actions = agentActionsFor(order.status, withManager);
+  const failureNeedsDate =
+    action?.needs === 'failure' && failure?.to === 'RESCHEDULED';
   const ready =
     !!action &&
     (action.needs !== 'date' || date.length > 0) &&
+    (action.needs !== 'failure' ||
+      (!!failure &&
+        (!failureNeedsDate || date.length > 0) &&
+        (!failure.needsNote || reason.trim().length > 0))) &&
     (action.needs !== 'payment' ||
       (Number.isInteger(amountNumber) && amountNumber > 0));
 
@@ -158,6 +185,17 @@ export function AgentOrderPage() {
       {order.scheduledDate && (
         <p className="muted mt-1">Scheduled {order.scheduledDate}</p>
       )}
+      {order.lastFailureReason && (
+        <p className="muted mt-1">
+          Last try: {failureLabel(order.lastFailureReason)}
+        </p>
+      )}
+      {withManager && (
+        <p className="notice mt-3" role="status">
+          This order is with the manager now. He will call the customer and
+          decide the next step.
+        </p>
+      )}
 
       {order.status === 'DELIVERED' && order.deliveredAt && (
         <p className="muted mt-3">
@@ -169,11 +207,11 @@ export function AgentOrderPage() {
       )}
 
       <h2>What happened?</h2>
-      {agentActionsFor(order.status).length === 0 ? (
+      {actions.length === 0 ? (
         <p className="muted">Nothing to do on this order.</p>
       ) : (
         <div className="grid grid-cols-2 gap-2.5">
-          {agentActionsFor(order.status).map((option) => (
+          {actions.map((option) => (
             <button
               key={option.key}
               type="button"
@@ -242,7 +280,27 @@ export function AgentOrderPage() {
               )}
             </>
           )}
-          {action.needs === 'date' && (
+          {action.needs === 'failure' && (
+            <fieldset className="field">
+              <legend className="mb-2">Why?</legend>
+              {failureOptionsFor(order.status).map((option) => (
+                <label
+                  key={option.reason}
+                  className="check min-h-12 rounded-xl border-[1.5px] border-grey-400 bg-paper px-3 has-checked:border-ink has-checked:bg-ink has-checked:text-paper"
+                >
+                  <input
+                    type="radio"
+                    name="failure"
+                    checked={failure?.reason === option.reason}
+                    onChange={() => setFailure(option)}
+                  />
+                  {option.label}
+                </label>
+              ))}
+              {failure && <p className="muted mt-1">{failure.next}</p>}
+            </fieldset>
+          )}
+          {(action.needs === 'date' || failureNeedsDate) && (
             <label className="field">
               New date
               <input
@@ -255,9 +313,10 @@ export function AgentOrderPage() {
           )}
           {(action.to === 'UNRESPONSIVE' || action.to === 'RESCHEDULED') && (
             <label className="field">
-              Note (optional)
+              {failure?.needsNote ? 'What happened?' : 'Note (optional)'}
               <input
                 maxLength={500}
+                required={failure?.needsNote === true}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               />
@@ -295,4 +354,11 @@ function BackToOrders() {
       My orders
     </Link>
   );
+}
+
+// 409 WITH_MANAGER: the order waits on the manager's decision (D70).
+function isWithManager(caught: unknown): boolean {
+  if (!(caught instanceof ApiError) || caught.status !== 409) return false;
+  const body = caught.body as { code?: unknown } | null;
+  return body?.code === 'WITH_MANAGER';
 }

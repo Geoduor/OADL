@@ -17,6 +17,8 @@ function order(
     status,
     customerName: 'Test Customer',
     customerPhone: '+254700000000',
+    lastFailureReason: null,
+    needsManagerSince: null,
     location: 'Test street',
     totalKes: 1000,
     scheduledDate,

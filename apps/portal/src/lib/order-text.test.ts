@@ -12,6 +12,10 @@ const base: ManagerOrderDetail = {
   totalKes: 5500,
   scheduledDate: null,
   attemptCount: 0,
+  lastFailureReason: null,
+  needsManagerSince: null,
+  needsManagerWhy: null,
+  firstAttemptAt: null,
   createdAt: '2026-11-27T08:00:00.000Z',
   county: { id: 'c1', name: 'Nairobi' },
   assignedAgent: null,
@@ -32,6 +36,7 @@ const base: ManagerOrderDetail = {
     { quantity: 2, lineTotalKes: 5500, product: { name: 'Test Product' } },
   ],
   payments: [],
+  returns: [],
   history: [],
 };
 

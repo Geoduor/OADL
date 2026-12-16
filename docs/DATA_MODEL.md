@@ -33,7 +33,7 @@ Observed in the sheet and to be confirmed (Q2): PROSTGUARD quantity 1 = 3,999; 2
 Rule for quantities without a defined price: **not allowed** until Q2 is answered.
 
 ### Order
-`id`, `orderNo` (unique, human readable; proposal `OADL-YYMMDD-####`), `trackingToken` (unique, nullable; 22 random URL-safe characters, the secret in the customer's tracking link, D49; null for orders made before it existed), `idempotencyKey` (unique, nullable), `source` (`STOREFRONT` | `MANAGER_CREATED`; manager-created orders start `CONFIRMED` and may carry a manager-set `totalKes`, with the reason in the first history row, D36), `customerName`, `customerPhone` (E.164), `countyId`, `location` (free text, required; D20 replaced the earlier `town` + optional `addressText` split), `landingSlug` (nullable), `utmSource`, `utmMedium`, `utmCampaign`, `utmContent` (all nullable, from the ad link), `status`, `assignedAgentId` (nullable), `scheduledDate` (nullable date; meaning per Q1), `totalKes`, `attemptCount` (default 0), `notes`, `createdAt`, `updatedAt`, `deliveredAt`.
+`id`, `orderNo` (unique, human readable; proposal `OADL-YYMMDD-####`), `trackingToken` (unique, nullable; 22 random URL-safe characters, the secret in the customer's tracking link, D49; null for orders made before it existed), `idempotencyKey` (unique, nullable), `source` (`STOREFRONT` | `MANAGER_CREATED`; manager-created orders start `CONFIRMED` and may carry a manager-set `totalKes`, with the reason in the first history row, D36), `customerName`, `customerPhone` (E.164), `countyId`, `location` (free text, required; D20 replaced the earlier `town` + optional `addressText` split), `landingSlug` (nullable), `utmSource`, `utmMedium`, `utmCampaign`, `utmContent` (all nullable, from the ad link), `status`, `assignedAgentId` (nullable), `scheduledDate` (nullable date; meaning per Q1), `totalKes`, `attemptCount` (default 0), `notes`, `createdAt`, `updatedAt`, `deliveredAt`. Failed deliveries (D68, D70, migration `add_failed_delivery_rules`): `lastFailureReason` (nullable `FailureReason`), `firstAttemptAt` (nullable; the agent's first dispatch or failure report, backfilled from history for existing orders), `needsManagerSince` and `needsManagerWhy` (`TOO_MANY_TRIES` | `TOO_MANY_DAYS` | `AGENT_REASON`; set while the order waits on the manager), `managerReviewedAt` (when the manager last acted on a waiting order). `OrderStatusHistory.failureReason` keeps the agent's reason with each change.
 
 ### OrderItem
 `id`, `orderId`, `productId`, `quantity`, `lineTotalKes`. Price is **copied at purchase time** from `ProductPrice`, so later price edits never change old orders.
@@ -43,6 +43,15 @@ Rule for quantities without a defined price: **not allowed** until Q2 is answere
 
 ### Payment (append-only)
 Implemented (migration `add_payments`), per D34. `id`, `orderId`, `agentId` (the agent who collected and holds the money), `method` (`CASH` | `MPESA`; `PAYBILL` was dropped because customers pay the agent, and can be added by a migration if a company paybill takes customer payments), `amountKes`, `recordedByUserId`, `createdAt`. No `reference` column: no M-Pesa code is required for now (D34). The manager's order views compute `paidKes` and `paymentMismatch` (not stored).
+
+### AgentExpense (append-only)
+Implemented (migration `add_cash_handover`), per D69. What an agent spent out of the money collected. `id`, `agentId`, `amountKes`, `reason` (up to 200 characters), `spentOn` (the Nairobi day, a date), `recordedByUserId`, `createdAt`.
+
+### CashHandover
+Implemented (migration `add_cash_handover`), per D69. Money an agent sent to the company by M-Pesa. `id`, `agentId`, `amountKes`, `mpesaCode` (optional, from the agent's M-Pesa SMS), `recordedByUserId`, `createdAt`, `confirmedAt` and `confirmedByUserId` (set once, when the manager confirms receipt). Rows are never deleted. What an agent still holds is computed, not stored: payments collected minus expenses minus hand-overs, counted from `CASH_COUNT_FROM` when it is set.
+
+### OrderReturn (append-only)
+Implemented (migration `add_order_returns`), per D67. A return after delivery, recorded by the manager. `id`, `orderId`, `reason` (`DAMAGED` | `WRONG_PRODUCT` | `EXPIRED`), `outcome` (`REPLACEMENT` | `REFUND`), `refundKes` (refunds only), `mpesaCode` (optional), `reportedAt` (when the customer reported it; must be within 48 hours of `deliveredAt`), `note`, `recordedByUserId`, `createdAt`. The order's status is not changed and stock is not moved.
 
 ### StockMovement (append-only ledger)
 Implemented (migration `add_stock_movements`), per D35. Quantities are in units (`OrderItem.quantity`). One `DELIVERY` row per order and product (unique key). Delivery rows are written in the same transaction as the status change. A negative on-hand is allowed after a delivery and shown as `needsAttention` to the manager.

@@ -15,6 +15,10 @@ const agentOrderSelect = {
   totalKes: true,
   scheduledDate: true,
   attemptCount: true,
+  // D68, D70: the last failed-delivery reason, and whether the order waits
+  // on the manager (the agent cannot move it until he decides).
+  lastFailureReason: true,
+  needsManagerSince: true,
   createdAt: true,
   deliveredAt: true,
   county: { select: { name: true } },

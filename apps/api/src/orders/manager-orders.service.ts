@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { REMOVED_PHONE } from './customer-retention.js';
+import { returnSelect } from './order-returns.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ListOrdersInput } from './order-status.schemas.js';
 import {
@@ -22,6 +23,12 @@ const listSelect = {
   totalKes: true,
   scheduledDate: true,
   attemptCount: true,
+  // D68, D70: why the agent could not deliver, and whether the order waits
+  // on the manager's decision.
+  lastFailureReason: true,
+  needsManagerSince: true,
+  needsManagerWhy: true,
+  firstAttemptAt: true,
   createdAt: true,
   county: { select: { id: true, name: true } },
   assignedAgent: { select: { userId: true, displayName: true } },
@@ -53,12 +60,15 @@ const detailSelect = {
       agent: { select: { displayName: true } },
     },
   },
+  // Returns after delivery (D67).
+  returns: { orderBy: { createdAt: 'asc' }, select: returnSelect },
   history: {
     orderBy: { createdAt: 'asc' },
     select: {
       fromStatus: true,
       toStatus: true,
       reason: true,
+      failureReason: true,
       createdAt: true,
       agent: { select: { displayName: true } },
       changedBy: { select: { name: true, role: true } },
@@ -74,6 +84,14 @@ export class ManagerOrdersService {
     const where: Prisma.OrderWhereInput = {
       ...(query.status ? { status: query.status } : {}),
       ...(query.countyId ? { countyId: query.countyId } : {}),
+      ...(query.needsManager
+        ? {
+            needsManagerSince: { not: null },
+            NOT: {
+              status: { in: ['DELIVERED' as const, 'CANCELLED' as const] },
+            },
+          }
+        : {}),
       ...(query.agentUserId
         ? { assignedAgent: { userId: query.agentUserId } }
         : {}),

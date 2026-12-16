@@ -14,8 +14,21 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { SheetsService } from '../sheets/sheets.service.js';
 import { SmsService } from '../sms/sms.service.js';
 import { StockService } from '../stock/stock.service.js';
+import {
+  daysLimitPassed,
+  FAILURE_RULES,
+  reviewAfterAgentFailure,
+  startsTry,
+  type FailureReasonName,
+  type ManagerReviewWhy,
+} from './failed-delivery.js';
 import type { ChangeStatusInput } from './order-status.schemas.js';
 import { findTransition, type OrderStatusName } from './order-transitions.js';
+
+// What a status change may carry. Agents add a failed-delivery reason (D68).
+export type StatusChange = ChangeStatusInput & {
+  failureReason?: FailureReasonName;
+};
 
 // The only code that writes Order.status (AGENTS.md section 5). One call
 // checks the rule, changes the order and writes the history row in one
@@ -35,7 +48,7 @@ export class OrderStatusService {
     private readonly sheets: SheetsService,
   ) {}
 
-  async change(orderId: string, actor: AuthUser, input: ChangeStatusInput) {
+  async change(orderId: string, actor: AuthUser, input: StatusChange) {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
       select: {
@@ -45,6 +58,10 @@ export class OrderStatusService {
         assignedAgentId: true,
         assignedAgent: { select: { userId: true } },
         county: { select: { name: true } },
+        attemptCount: true,
+        firstAttemptAt: true,
+        needsManagerSince: true,
+        managerReviewedAt: true,
       },
     });
     // An agent only ever sees orders assigned to them (D27); anything else
@@ -65,6 +82,40 @@ export class OrderStatusService {
     }
     if (!rule.actors.includes(actor.role)) {
       throw new ForbiddenException();
+    }
+
+    const now = new Date();
+    // D68: an agent who could not deliver says why, and the reason decides
+    // whether the order is unresponsive or rescheduled.
+    const failureReason =
+      actor.role === 'AGENT' &&
+      (input.to === 'UNRESPONSIVE' || input.to === 'RESCHEDULED')
+        ? input.failureReason
+        : undefined;
+    if (actor.role === 'AGENT') {
+      if (input.to === 'UNRESPONSIVE' || input.to === 'RESCHEDULED') {
+        if (!failureReason) {
+          throw new BadRequestException('Say why the delivery failed');
+        }
+        if (FAILURE_RULES[failureReason].to !== input.to) {
+          throw new BadRequestException('That reason does not fit this change');
+        }
+        if (FAILURE_RULES[failureReason].needsNote && !input.reason) {
+          throw new BadRequestException('Write a note for the manager');
+        }
+      }
+      // D70: an order waiting on the manager stays with him until he
+      // decides. The agent can still record a delivery if the customer pays.
+      const waitingOnManager =
+        order.needsManagerSince !== null ||
+        (order.managerReviewedAt === null &&
+          daysLimitPassed(order.firstAttemptAt, now));
+      if (waitingOnManager && input.to !== 'DELIVERED') {
+        throw new ConflictException({
+          message: 'This order is with the manager now',
+          code: 'WITH_MANAGER',
+        });
+      }
     }
 
     if (rule.needs === 'reason' && !input.reason) {
@@ -151,6 +202,22 @@ export class OrderStatusService {
       newAgentId = null;
     }
 
+    // D70: does this failure send the order to the manager?
+    let review: ManagerReviewWhy | null = null;
+    if (failureReason) {
+      review = reviewAfterAgentFailure({
+        reason: failureReason,
+        attemptCount: order.attemptCount + (rule.countsAttempt ? 1 : 0),
+        firstAttemptAt: order.firstAttemptAt ?? now,
+        managerReviewedAt: order.managerReviewedAt,
+        now,
+      });
+    }
+    const finished = input.to === 'DELIVERED' || input.to === 'CANCELLED';
+    // The manager acting on an order that waited on him is his decision.
+    const managerDecides =
+      actor.role === 'MANAGER' && order.needsManagerSince !== null;
+
     await this.prisma.$transaction(async (tx) => {
       // Conditional on the state we checked, so two clicks at once cannot
       // both win.
@@ -168,6 +235,19 @@ export class OrderStatusService {
           ...(rule.needs === 'date' && input.scheduledDate
             ? { scheduledDate: new Date(input.scheduledDate) }
             : {}),
+          ...(actor.role === 'AGENT' &&
+          startsTry(input.to) &&
+          order.firstAttemptAt === null
+            ? { firstAttemptAt: now }
+            : {}),
+          ...(failureReason ? { lastFailureReason: failureReason } : {}),
+          ...(review
+            ? { needsManagerSince: now, needsManagerWhy: review }
+            : {}),
+          ...(managerDecides || finished
+            ? { needsManagerSince: null, needsManagerWhy: null }
+            : {}),
+          ...(managerDecides ? { managerReviewedAt: now } : {}),
         },
       });
       if (count === 0) {
@@ -222,6 +302,7 @@ export class OrderStatusService {
           orderId: order.id,
           fromStatus: order.status,
           toStatus: input.to,
+          failureReason: failureReason ?? null,
           reason:
             input.reason ??
             (overridden
@@ -261,6 +342,7 @@ export class OrderStatusService {
           to: input.to,
           newAgentUserId,
           clearsAgent: rule.clearsAgent === true,
+          review,
         }),
       );
     });
@@ -285,9 +367,10 @@ export class OrderStatusService {
       to: ChangeStatusInput['to'];
       newAgentUserId: string | null;
       clearsAgent: boolean;
+      review: ManagerReviewWhy | null;
     },
   ): Promise<NewNotification[]> {
-    const { order, actor, to, newAgentUserId, clearsAgent } = change;
+    const { order, actor, to, newAgentUserId, clearsAgent, review } = change;
     const where = `${order.orderNo} in ${order.county.name}`;
     const items: NewNotification[] = [];
     const previousAgentUserId = order.assignedAgent?.userId ?? null;
@@ -333,7 +416,9 @@ export class OrderStatusService {
         items.push({
           userId,
           type: 'ORDER_STATUS_CHANGED',
-          title: `Order ${statusLabel(to)}`,
+          title: review
+            ? 'Order needs your decision'
+            : `Order ${statusLabel(to)}`,
           body: `${where} (${actor.name})`,
           orderId: order.id,
         });

@@ -9,12 +9,16 @@ import { statusLabel } from '../../lib/status-text.js';
 import {
   ORDER_STATUSES,
   type ManagerOrderList,
+  type ManagerOrderRow,
   type OrderStatus,
 } from '../../lib/types.js';
 
+// 'NEEDS': open orders waiting on the manager's decision (D68, D70).
+type Filter = OrderStatus | '' | 'NEEDS';
+
 // Read-only list for now. Open, assign and the other actions come next.
 export function OrdersPage() {
-  const [status, setStatus] = useState<OrderStatus | ''>('');
+  const [status, setStatus] = useState<Filter>('');
   const [data, setData] = useState<ManagerOrderList | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +27,8 @@ export function OrdersPage() {
     setData(null);
     setError(null);
     const query = new URLSearchParams({ limit: '50' });
-    if (status) query.set('status', status);
+    if (status === 'NEEDS') query.set('needsManager', 'true');
+    else if (status) query.set('status', status);
     api<ManagerOrderList>(`/manager/orders?${query.toString()}`)
       .then((result) => {
         if (!cancelled) setData(result);
@@ -61,7 +66,7 @@ export function OrdersPage() {
         role="group"
         aria-label="Filter by status"
       >
-        {(['', ...ORDER_STATUSES] as const).map((value) => (
+        {(['', 'NEEDS', ...ORDER_STATUSES] as const).map((value) => (
           <button
             key={value || 'ALL'}
             type="button"
@@ -69,7 +74,7 @@ export function OrdersPage() {
             aria-pressed={status === value}
             onClick={() => setStatus(value)}
           >
-            {value === '' ? 'All' : statusLabel(value)}
+            {filterLabel(value)}
           </button>
         ))}
       </div>
@@ -85,7 +90,9 @@ export function OrdersPage() {
           <p className="m-0 font-semibold">
             {status === ''
               ? 'No orders yet.'
-              : `No ${statusLabel(status).toLowerCase()} orders.`}
+              : status === 'NEEDS'
+                ? 'No orders are waiting on you.'
+                : `No ${statusLabel(status).toLowerCase()} orders.`}
           </p>
           <p className="muted m-0 mt-1">
             New orders from the shop appear here by themselves. For a customer
@@ -117,6 +124,9 @@ export function OrdersPage() {
                     </span>
                     <StatusBadge status={order.status} />
                   </div>
+                  {needsYou(order) && (
+                    <span className="badge warn mt-2">Needs your decision</span>
+                  )}
                   {order.paymentMismatch && (
                     <span className="badge warn mt-2">Amount differs</span>
                   )}
@@ -176,6 +186,9 @@ export function OrdersPage() {
                     </td>
                     <td>
                       <StatusBadge status={order.status} />
+                      {needsYou(order) && (
+                        <span className="badge warn">Needs your decision</span>
+                      )}
                       {order.paymentMismatch && (
                         <span
                           className="badge warn"
@@ -211,5 +224,19 @@ export function OrdersPage() {
         </>
       )}
     </section>
+  );
+}
+
+function filterLabel(value: Filter): string {
+  if (value === '') return 'All';
+  if (value === 'NEEDS') return 'Needs you';
+  return statusLabel(value);
+}
+
+function needsYou(order: ManagerOrderRow): boolean {
+  return (
+    order.needsManagerSince !== null &&
+    order.status !== 'DELIVERED' &&
+    order.status !== 'CANCELLED'
   );
 }

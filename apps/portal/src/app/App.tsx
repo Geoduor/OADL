@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from '../components/Layout.js';
+import { AgentCashPage } from '../routes/agent/AgentCashPage.js';
 import { AgentHistoryPage } from '../routes/agent/AgentHistoryPage.js';
 import { AgentHomePage } from '../routes/agent/AgentHomePage.js';
 import { AgentOrderPage } from '../routes/agent/AgentOrderPage.js';
@@ -10,6 +11,7 @@ import { RegisterPage } from '../routes/RegisterPage.js';
 import { NotificationsPage } from '../routes/NotificationsPage.js';
 import { AgentReportPage } from '../routes/manager/AgentReportPage.js';
 import { AgentsPage } from '../routes/manager/AgentsPage.js';
+import { CashPage } from '../routes/manager/CashPage.js';
 import { CreateOrderPage } from '../routes/manager/CreateOrderPage.js';
 import { PaymentsPage } from '../routes/manager/PaymentsPage.js';
 import { AdsPage } from '../routes/manager/AdsPage.js';
@@ -41,6 +43,7 @@ export function App() {
             <Route path="/manager/stock" element={<StockPage />} />
             <Route path="/manager/products" element={<ProductsPage />} />
             <Route path="/manager/payments" element={<PaymentsPage />} />
+            <Route path="/manager/cash" element={<CashPage />} />
             <Route path="/manager/ads" element={<AdsPage />} />
             <Route path="/manager/sync" element={<SyncPage />} />
           </Route>
@@ -50,6 +53,7 @@ export function App() {
             <Route path="/agent/history" element={<AgentHistoryPage />} />
             <Route path="/agent/orders/:id" element={<AgentOrderPage />} />
             <Route path="/agent/stock" element={<AgentStockPage />} />
+            <Route path="/agent/cash" element={<AgentCashPage />} />
           </Route>
         </Route>
       </Route>
