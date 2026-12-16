@@ -194,6 +194,7 @@ Value kept: **2**. Not yet done: step 3 (repeat step 1 three times) was run once
 | `CELCOM_API_KEY`, `CELCOM_PARTNER_ID` | api | Celcom credentials, from its dashboard ("GET API KEY & PARTNER ID"). Secret; never commit |
 | `SMS_SENDER_ID` | api | The sender name approved for the company (for example `OADL`) |
 | `CAPTCHA_SECRET` | api | Bot-protection verification (Cloudflare Turnstile secret key, D22) |
+| `CAPTCHA_HOSTNAMES` | api | Optional. Comma-separated hostnames a bot-check token may come from, for example `oadl.co.ke,www.oadl.co.ke,app.oadl.co.ke` (the storefront and portal addresses customers and staff use). A token solved on any other page is refused. Empty: not checked. If orders or sign-ins start failing with "Bot check failed" right after setting it, the list is missing an address; the API log names the hostname it saw |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | api | Web Push for the portal. Off when any of the three is empty. The private key is secret; never commit |
 | `NEXT_PUBLIC_API_URL` | storefront | API base URL, no trailing slash. Required in production (the build fails loudly if it is missing). The browser calls the API directly, not through Vercel, so the rate limit sees each customer's own IP |
 | `NEXT_PUBLIC_SITE_URL` | storefront | The storefront's public address, used for link-preview (Open Graph) URLs |
