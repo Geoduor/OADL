@@ -218,6 +218,9 @@ model User {
   statusChanges OrderStatusHistory[]
   paymentsRecorded Payment[]
   stockMovementsCreated StockMovement[]
+  expensesRecorded AgentExpense[]
+  handoversRecorded CashHandover[] @relation("HandoverRecordedBy")
+  handoversConfirmed CashHandover[] @relation("HandoverConfirmedBy")
   notifications Notification[]
   pushSubscriptions PushSubscription[]
 
@@ -266,6 +269,8 @@ model Agent {
   history     OrderStatusHistory[]
   payments    Payment[]
   stockMovements StockMovement[]
+  expenses    AgentExpense[]
+  cashHandovers CashHandover[]
   createdAt   DateTime      @default(now())
 
   @@map("agents")
@@ -309,6 +314,46 @@ model Payment {
   @@index([orderId])
   @@index([agentId, method])
   @@map("payments")
+}
+
+// D69 cash hand-over. What an agent spent out of the money collected, by
+// the Nairobi day it was spent. Append-only.
+model AgentExpense {
+  id               String   @id @default(uuid())
+  agentId          String
+  amountKes        Int
+  reason           String
+  spentOn          DateTime @db.Date
+  recordedByUserId String
+  createdAt        DateTime @default(now())
+
+  agent      Agent @relation(fields: [agentId], references: [id])
+  recordedBy User  @relation(fields: [recordedByUserId], references: [id])
+
+  @@index([agentId, spentOn])
+  @@map("agent_expenses")
+}
+
+// D69: money an agent sent to the company by M-Pesa. The manager confirms he
+// received it. Rows are never deleted; the confirmation is the only change.
+model CashHandover {
+  id                String    @id @default(uuid())
+  agentId           String
+  amountKes         Int
+  // The M-Pesa transaction code from the agent's confirmation SMS, if given.
+  mpesaCode         String?
+  recordedByUserId  String
+  createdAt         DateTime  @default(now())
+  confirmedAt       DateTime?
+  confirmedByUserId String?
+
+  agent       Agent @relation(fields: [agentId], references: [id])
+  recordedBy  User  @relation("HandoverRecordedBy", fields: [recordedByUserId], references: [id])
+  confirmedBy User? @relation("HandoverConfirmedBy", fields: [confirmedByUserId], references: [id])
+
+  @@index([agentId, createdAt])
+  @@index([confirmedAt])
+  @@map("cash_handovers")
 }
 
 enum StockMovementType {

@@ -6,6 +6,7 @@ import { AgentOverviewModule } from './agent-overview/agent-overview.module.js';
 import { AgentsModule } from './agents/agents.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { CashModule } from './cash/cash.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { StockModule } from './stock/stock.module.js';
@@ -43,6 +44,7 @@ import { ProductsModule } from './products/products.module.js';
     AgentsModule,
     StockModule,
     PaymentsModule,
+    CashModule,
     ReportsModule,
     ProductsModule,
     CountiesModule,

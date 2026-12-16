@@ -44,6 +44,12 @@ Rule for quantities without a defined price: **not allowed** until Q2 is answere
 ### Payment (append-only)
 Implemented (migration `add_payments`), per D34. `id`, `orderId`, `agentId` (the agent who collected and holds the money), `method` (`CASH` | `MPESA`; `PAYBILL` was dropped because customers pay the agent, and can be added by a migration if a company paybill takes customer payments), `amountKes`, `recordedByUserId`, `createdAt`. No `reference` column: no M-Pesa code is required for now (D34). The manager's order views compute `paidKes` and `paymentMismatch` (not stored).
 
+### AgentExpense (append-only)
+Implemented (migration `add_cash_handover`), per D69. What an agent spent out of the money collected. `id`, `agentId`, `amountKes`, `reason` (up to 200 characters), `spentOn` (the Nairobi day, a date), `recordedByUserId`, `createdAt`.
+
+### CashHandover
+Implemented (migration `add_cash_handover`), per D69. Money an agent sent to the company by M-Pesa. `id`, `agentId`, `amountKes`, `mpesaCode` (optional, from the agent's M-Pesa SMS), `recordedByUserId`, `createdAt`, `confirmedAt` and `confirmedByUserId` (set once, when the manager confirms receipt). Rows are never deleted. What an agent still holds is computed, not stored: payments collected minus expenses minus hand-overs, counted from `CASH_COUNT_FROM` when it is set.
+
 ### StockMovement (append-only ledger)
 Implemented (migration `add_stock_movements`), per D35. Quantities are in units (`OrderItem.quantity`). One `DELIVERY` row per order and product (unique key). Delivery rows are written in the same transaction as the status change. A negative on-hand is allowed after a delivery and shown as `needsAttention` to the manager.
 

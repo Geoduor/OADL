@@ -53,6 +53,12 @@ const MANAGER_NAV: NavItem[] = [
     tab: false,
   },
   { to: '/manager/payments', label: 'Payments', icon: <WalletIcon /> },
+  {
+    to: '/manager/cash',
+    label: 'Cash with agents',
+    icon: <WalletIcon />,
+    tab: false,
+  },
   { to: '/manager/ads', label: 'Ads', icon: <ChartIcon /> },
   { to: '/manager/sync', label: 'Sync', icon: <SyncIcon /> },
 ];
@@ -62,6 +68,7 @@ const AGENT_NAV: NavItem[] = [
   { to: '/agent/orders', label: 'Orders', icon: <ListIcon /> },
   { to: '/agent/history', label: 'History', icon: <ClockIcon /> },
   { to: '/agent/stock', label: 'My stock', icon: <BoxIcon /> },
+  { to: '/agent/cash', label: 'Cash', icon: <WalletIcon /> },
 ];
 
 function useAlerts() {
