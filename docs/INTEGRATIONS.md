@@ -17,7 +17,7 @@ Status: Draft v0.1, 2026-11-15. **Rule:** before implementing any integration be
 Tabs are linked to agents by **`sheetId`** (`Agent.sheetTabId`), never by title.
 
 ### Access
-Use a Google **service account** and share the sheet with its email as Editor. The credentials live in an environment variable. Confirm the current setup steps in the official Google Sheets API docs.
+Either a Google **service account** shared on the sheet as Editor (signed in with a key or Render OIDC), or the **Apps Script bridge** below, which runs as the sheet's owner. The settings live in environment variables.
 
 ### Current layout (from screenshots; there is no header row)
 
@@ -64,6 +64,26 @@ Source: [Create access credentials](https://developers.google.com/workspace/guid
 5. Put the sheet's id (the part of the sheet's address between `/d/` and `/edit`) in the API's environment as `GOOGLE_SHEET_ID`, and, with a key, the key's JSON (or base64 of it) as `GOOGLE_SERVICE_ACCOUNT_JSON`, in Render's settings only. The API logs which sign-in it uses at the first sync ("Google Sheet sync is on (…)"); with OIDC set but no credential file it logs why the sync stays off.
 6. In the portal, **Agents**, **Sheet tab**: enter each agent's tab number (the number after `gid=` in the tab's address, for example 1001). An agent with no tab gets a failed item on the Sync screen for each order, with "Try again" once the tab is linked.
 7. After the sync works, lock the three `SYSTEM:` tabs so that only the service account (and the owner) can edit them.
+
+### Apps Script bridge (no Google Cloud project, no paid Render plan; added 2026-12-16)
+
+A third way in, for when neither a key nor Render OIDC is available (Google blocked key creation on Geofry's organization, and OIDC needs a paid Render workspace). A small Apps Script, `docs/sheet-bridge/Code.gs`, is pasted into the orders sheet and deployed as a web app by someone with edit access to the sheet. It runs as that person, so no service account and no sharing are needed. The API posts each read or write to the web app's address with a shared secret (`apps/api/src/sheets/apps-script-api.ts`); the script refuses anything without it and only ever touches the sheet it lives in.
+
+Sources (read 2026-12-16): [Web Apps](https://developers.google.com/apps-script/guides/web) (`doPost(e)`, `e.postData.contents`; the page does not say request headers reach the script, so the secret travels in the body), [Content Service](https://developers.google.com/apps-script/guides/content) (answers are redirected once to `script.googleusercontent.com`; the API follows redirects), [web app manifest](https://developers.google.com/apps-script/manifest/web-app-api-executable) (`USER_DEPLOYING`, `ANYONE_ANONYMOUS`), [Properties Service](https://developers.google.com/apps-script/guides/properties) (Project Settings, Script Properties), [Lock](https://developers.google.com/apps-script/reference/lock/lock) and [Quotas](https://developers.google.com/apps-script/guides/services/quotas) (consumer accounts: 6 minutes per run, 30 runs at the same time per user).
+
+1. Open the orders sheet as its owner or an editor who will keep access. **Extensions**, **Apps Script**. Replace everything in `Code.gs` with `docs/sheet-bridge/Code.gs` and save.
+2. Make a secret of 32 or more random characters on your own computer, for example `openssl rand -hex 24`. Never paste it in a chat, an issue or a screenshot. In the script editor: **Project Settings** (gear icon), **Script Properties**, **Add script property**, Property `OADL_SECRET`, Value the secret, **Save script properties**.
+3. **Deploy**, **New deployment**, gear next to "Select type", **Web app**. Execute as: **Me**. Who has access: **Anyone**. **Deploy**. Google asks you to allow the script to see and edit your spreadsheets; it may warn that the app is not verified, because it is your own unpublished script. Copy the **Web app URL**, which ends in `/exec` (the `/dev` address is for testing and only works when signed in).
+4. Open that URL in a browser. It should show `{"ok":true,"result":"OADL sheet bridge is running"}`. That page sends no sheet data.
+5. On the API service in Render set `GOOGLE_SHEET_SCRIPT_URL` (the `/exec` address), `GOOGLE_SHEET_SCRIPT_SECRET` (the same secret) and `GOOGLE_SHEET_ID`. The API only accepts an `https://script.google.com/.../exec` address and a secret of 32 or more characters. The log then says "Google Sheet sync is on (Apps Script web app)". The `GCP_*` variables can be removed; if they stay, the web app is still used.
+6. Link each agent to their tab in the portal, as in step 6 above.
+7. To lock the `SYSTEM:` tabs, leave edit rights to the person who deployed the script (and the owner).
+
+Changing the script later: edit `Code.gs`, then **Deploy**, **Manage deployments**, edit the deployment and pick **New version**, so the address stays the same (not checked against Google's page). A new deployment gets a new address, which then has to go into `GOOGLE_SHEET_SCRIPT_URL`.
+
+How it behaves: the script holds a script lock while it works and answers "busy" after 20 seconds, which the outbox retries. Text cells are set to the Plain text format (`@`) before they are written, so phones keep their leading 0 and dates stay text, like `RAW` in the Sheets API; numbers (column G) are written as numbers. Column A is read as shown (`getDisplayValues`), with trailing blanks dropped. Errors carry only a code (`bad_request`, not retried; `forbidden`, `wrong_sheet`, `not_set_up`, `busy`, `error`, retried), never cell contents; details stay in the script's Executions log. TODO(confirm): whether a value starting with an apostrophe (the CSV guard in `sheet-row.ts`) keeps the apostrophe in a Plain text cell; check on the first real write. `apps/api/src/sheets/sheet-bridge-script.spec.ts` runs `Code.gs` against a fake sheet; it does not prove Google's behaviour.
+
+Risk to know: anyone with both the address and the secret could write rows into the `SYSTEM:` tabs and read their Order IDs. Keep the secret only in Render and in the script's properties. To cut access at once, change `OADL_SECRET` in the script (and then in Render), or archive the deployment.
 
 ### Sync rules
 1. Upsert: find the row by Order ID in column A of the assigned agent's `SYSTEM:` tab; update it if found, otherwise append. Never rely on row position, so sorting or inserting rows is safe.

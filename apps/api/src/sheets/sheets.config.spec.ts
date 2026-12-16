@@ -109,3 +109,102 @@ describe('sheetsConfig', () => {
     });
   });
 });
+
+describe('sheetsConfig with the Apps Script web app', () => {
+  const URL_ = 'https://script.google.com/macros/s/AKfy_cb-123/exec';
+  const SECRET = 'x'.repeat(32);
+
+  it('is on with the address, the secret and the sheet id', () => {
+    expect(
+      sheetsConfig({
+        GOOGLE_SHEET_ID: 'abc',
+        GOOGLE_SHEET_SCRIPT_URL: ` ${URL_} `,
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      }),
+    ).toEqual({
+      kind: 'on',
+      config: {
+        spreadsheetId: 'abc',
+        auth: { kind: 'script', url: URL_, secret: SECRET },
+      },
+    });
+  });
+
+  it('takes a Google Workspace address', () => {
+    const result = sheetsConfig({
+      GOOGLE_SHEET_ID: 'abc',
+      GOOGLE_SHEET_SCRIPT_URL:
+        'https://script.google.com/a/example.co.ke/macros/s/AKfy/exec',
+      GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+    });
+    expect(result.kind).toBe('on');
+  });
+
+  it('stays off without the sheet id', () => {
+    expect(
+      sheetsConfig({
+        GOOGLE_SHEET_SCRIPT_URL: URL_,
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      }),
+    ).toEqual({ kind: 'off' });
+  });
+
+  it('refuses half a setup, other hosts and short secrets, without echoing them', () => {
+    const cases: Record<string, string>[] = [
+      { GOOGLE_SHEET_SCRIPT_URL: URL_ },
+      { GOOGLE_SHEET_SCRIPT_SECRET: SECRET },
+      {
+        GOOGLE_SHEET_SCRIPT_URL: 'not a url',
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      },
+      {
+        GOOGLE_SHEET_SCRIPT_URL: URL_.replace('https', 'http'),
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      },
+      {
+        GOOGLE_SHEET_SCRIPT_URL:
+          'https://script.google.com.evil.example/macros/s/a/exec',
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      },
+      {
+        GOOGLE_SHEET_SCRIPT_URL: URL_.replace('/exec', '/dev'),
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      },
+      {
+        GOOGLE_SHEET_SCRIPT_URL: `${URL_}?to=elsewhere`,
+        GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+      },
+      {
+        GOOGLE_SHEET_SCRIPT_URL: URL_,
+        GOOGLE_SHEET_SCRIPT_SECRET: 'short-secret',
+      },
+    ];
+    for (const env of cases) {
+      const result = sheetsConfig({ GOOGLE_SHEET_ID: 'abc', ...env });
+      expect(result.kind).toBe('invalid');
+      const reason = (result as { reason: string }).reason;
+      expect(reason).not.toContain(SECRET);
+      expect(reason).not.toContain('short-secret');
+    }
+  });
+
+  it('lets a service account key win over the web app', () => {
+    const result = sheetsConfig({
+      GOOGLE_SHEET_ID: 'abc',
+      GOOGLE_SERVICE_ACCOUNT_JSON: KEY,
+      GOOGLE_SHEET_SCRIPT_URL: URL_,
+      GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+    });
+    expect(result.kind === 'on' && result.config.auth.kind).toBe('key');
+  });
+
+  it('wins over a broken Render OIDC setup', () => {
+    const result = sheetsConfig({
+      GOOGLE_SHEET_ID: 'abc',
+      GCP_WORKLOAD_IDENTITY_PROVIDER: 'projects/1/locations/global/x',
+      GOOGLE_SHEET_SCRIPT_URL: URL_,
+      GOOGLE_SHEET_SCRIPT_SECRET: SECRET,
+    });
+    expect(result.kind === 'on' && result.config.auth.kind).toBe('script');
+  });
+});
