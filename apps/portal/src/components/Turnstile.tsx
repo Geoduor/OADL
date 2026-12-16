@@ -1,13 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { botCheckProblem } from '../lib/bot-check.js';
 
 // Copy of apps/storefront/src/components/Turnstile.tsx (the shared package
 // will hold it once it exists). Cloudflare Turnstile, explicit rendering.
 // Docs (read 2026-11-26):
 // https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/
 // Tokens expire after 300 seconds and work once, so the form resets the
-// widget after every submit attempt. The widget only shows itself when it
-// needs the visitor to interact (appearance: interaction-only), to hurt
-// conversion as little as possible (US-7).
+// widget after every submit attempt.
+// The portal shows the widget all the time (appearance: always), unlike the
+// shop: staff and agents need to see that the check is running and when it
+// has passed. A hidden widget left a manager stuck on "Please wait for the
+// security check" with nothing on screen (2026-12-16). When the check fails,
+// this component says so with Cloudflare's error code and offers a retry.
 
 interface TurnstileApi {
   render: (
@@ -18,7 +22,8 @@ interface TurnstileApi {
       theme?: 'auto' | 'light' | 'dark';
       callback: (token: string) => void;
       'expired-callback': () => void;
-      'error-callback': () => void;
+      'error-callback': (code: string) => void;
+      'unsupported-callback'?: () => void;
     },
   ) => string;
   reset: (widgetId: string) => void;
@@ -70,6 +75,7 @@ export function Turnstile({ siteKey, onToken, resetCount }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
+  const [problem, setProblem] = useState<string | null>(null);
 
   // Keep the latest callback without re-rendering the widget.
   useEffect(() => {
@@ -85,14 +91,28 @@ export function Turnstile({ siteKey, onToken, resetCount }: Props) {
         if (cancelled) return;
         widgetId.current = api.render(element, {
           sitekey: siteKey,
-          appearance: 'interaction-only',
+          appearance: 'always',
           theme: 'auto',
-          callback: (token) => onTokenRef.current(token),
+          callback: (token) => {
+            setProblem(null);
+            onTokenRef.current(token);
+          },
           'expired-callback': () => onTokenRef.current(null),
-          'error-callback': () => onTokenRef.current(null),
+          'error-callback': (code) => {
+            onTokenRef.current(null);
+            setProblem(code || 'unknown');
+          },
+          'unsupported-callback': () => {
+            onTokenRef.current(null);
+            setProblem('unsupported');
+          },
         });
       })
-      .catch(() => onTokenRef.current(null));
+      .catch(() => {
+        if (cancelled) return;
+        onTokenRef.current(null);
+        setProblem('script');
+      });
     return () => {
       cancelled = true;
       if (widgetId.current && window.turnstile) {
@@ -109,5 +129,26 @@ export function Turnstile({ siteKey, onToken, resetCount }: Props) {
     }
   }, [resetCount]);
 
-  return <div ref={container} />;
+  function tryAgain() {
+    setProblem(null);
+    if (widgetId.current && window.turnstile) {
+      window.turnstile.reset(widgetId.current);
+    } else {
+      window.location.reload();
+    }
+  }
+
+  return (
+    <div className="bot-check">
+      <div ref={container} />
+      {problem && (
+        <div className="error" role="alert">
+          <p>{botCheckProblem(problem)}</p>
+          <button type="button" onClick={tryAgain}>
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

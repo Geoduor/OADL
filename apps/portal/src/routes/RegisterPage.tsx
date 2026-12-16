@@ -40,7 +40,7 @@ export function RegisterPage() {
     }
     const turnstileToken = SITE_KEY ? token : DEV_TOKEN;
     if (!turnstileToken) {
-      setError('Please wait for the security check to finish, then try again.');
+      setError('Wait until the security check shows Success, then press the button again.');
       return;
     }
     setBusy(true);
