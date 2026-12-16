@@ -13,11 +13,15 @@ export function announceNotificationsChanged(): void {
 }
 
 // Where tapping a notification goes. An agent cannot open an order that has
-// been taken off them (the server answers 404), so those stay plain text.
+// been taken off them (the server answers 404), so those stay plain text. A
+// stock alert (managers only) opens the Stock page.
 export function orderPathFor(
   role: Role,
   notification: Pick<NotificationRow, 'orderId' | 'type'>,
 ): string | null {
+  if (notification.type === 'STOCK_SHORT') {
+    return role === 'MANAGER' ? '/manager/stock' : null;
+  }
   if (!notification.orderId) {
     return null;
   }

@@ -5,12 +5,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   available,
   findShortfalls,
+  newShortages,
+  shortPairs,
   type Level,
   type Needed,
+  type Shortage,
   type Shortfall,
 } from './stock-math.js';
 import type {
@@ -21,6 +25,13 @@ import type {
 } from './stock.schemas.js';
 
 type Db = PrismaService | Prisma.TransactionClient;
+
+// Taken before a change that can make an agent short, then passed to
+// alertNewShortages after it, in the same transaction.
+export interface ShortageSnapshot {
+  agentIds: string[];
+  short: Set<string>;
+}
 
 // Orders that hold stock for their agent until they are delivered or end
 // (docs/DATA_MODEL.md: "Reserved").
@@ -33,7 +44,68 @@ const RESERVING = [
 
 @Injectable()
 export class StockService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
+
+  // Stock alerts (ROADMAP Stock S1, developer's choice 2026-12-12): the
+  // managers are told when an agent's free stock of a product first goes
+  // below zero, that is when their open orders need more than they hold.
+  // Only assigning an order and correcting a count down can start a
+  // shortage (a delivery lowers on-hand and the reservation together).
+  async snapshotShortages(
+    db: Db,
+    agentIds: readonly (string | null | undefined)[],
+  ): Promise<ShortageSnapshot> {
+    const ids = [...new Set(agentIds.filter((id): id is string => !!id))];
+    if (ids.length === 0) {
+      return { agentIds: [], short: new Set() };
+    }
+    return { agentIds: ids, short: shortPairs(await this.levels(db, ids)) };
+  }
+
+  // Written in the caller's transaction, so the alert exists exactly when
+  // the change does. Names the agent and the product, never a customer.
+  async alertNewShortages(db: Db, before: ShortageSnapshot): Promise<void> {
+    if (before.agentIds.length === 0) {
+      return;
+    }
+    const fresh = newShortages(
+      before.short,
+      await this.levels(db, before.agentIds),
+    );
+    if (fresh.length === 0) {
+      return;
+    }
+    const [managerIds, agents, products] = await Promise.all([
+      this.notifications.managerIds(db),
+      db.agent.findMany({
+        where: { id: { in: fresh.map((row) => row.agentId) } },
+        select: { id: true, displayName: true },
+      }),
+      db.product.findMany({
+        where: { id: { in: fresh.map((row) => row.productId) } },
+        select: { id: true, name: true },
+      }),
+    ]);
+    const agentName = new Map(agents.map((a) => [a.id, a.displayName]));
+    const productName = new Map(products.map((p) => [p.id, p.name]));
+    const body = (row: Shortage) =>
+      `${agentName.get(row.agentId) ?? 'An agent'} needs ${-row.available} more ${productName.get(row.productId) ?? 'units'} for their open orders`;
+    await this.notifications.createMany(
+      db,
+      managerIds.flatMap((userId) =>
+        fresh.map((row) => ({
+          userId,
+          type: 'STOCK_SHORT' as const,
+          title: 'Stock short',
+          body: body(row),
+          orderId: null,
+        })),
+      ),
+    );
+  }
 
   // On hand and reserved per product for the given agents (or all agents).
   // `excludeOrderId` leaves one order out of "reserved", so re-checking an
@@ -215,6 +287,7 @@ export class StockService {
     const agent = await this.agentByUser(input.agentUserId, false);
     await this.assertProduct(input.productId);
     await this.prisma.$transaction(async (tx) => {
+      const before = await this.snapshotShortages(tx, [agent.id]);
       const levels = await this.levels(tx, [agent.id]);
       const onHand = levels.get(agent.id)?.get(input.productId)?.onHand ?? 0;
       if (onHand + input.quantity < 0) {
@@ -232,6 +305,8 @@ export class StockService {
           createdByUserId: manager.id,
         },
       });
+      // Counting stock down can leave open orders without enough.
+      await this.alertNewShortages(tx, before);
     });
     return this.overview(input.agentUserId);
   }

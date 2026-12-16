@@ -33,7 +33,7 @@ Suggested build order:
 ## Phase 2: Operations upgrade
 - Web Push for agents when the app is closed (check platform support first).
 - Distance-based assignment (customer pin or geocoding; provider to be verified).
-- Stock alerts and basic reports (stock flow, deliveries per agent, unresponsive rate).
+- Stock alerts and basic reports (stock flow, deliveries per agent, unresponsive rate). **Stock S1, stock alerts, built 2026-12-16 ahead of Phase 2 (developer's choice of 2026-12-12, not a client decision):** the managers get a `STOCK_SHORT` notification (and push, opening `/manager/stock`) when an agent's free stock of a product first goes below zero, that is when their open orders need more than they hold. Only assigning an order and counting stock down can start a shortage; each is alerted once, when it starts, in the same transaction as the change. The alert names the agent and the product, never a customer. The manager's Stock page lists every shortage in a "Needs stock" box and marks the row "Short by N".
 - Cash reconciliation report and agent settlement workflow. **Built 2026-12-16 (D69), ahead of Phase 2:** agents record expenses and money sent by M-Pesa, the manager confirms receipt, and the manager sees what each agent still holds, with money from earlier days flagged.
 - Customer order tracking page. **Built 2026-12-02 (D49), ahead of Phase 2, without SMS:** the customer copies the link from the confirmation page. Sending it by SMS waits on Q6 and Q41 to Q43. The manager's "Copy tracking link" button in the portal (for orders made by phone) was added on 2026-12-03.
 

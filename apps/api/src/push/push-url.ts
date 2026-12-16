@@ -5,6 +5,9 @@ export function pushUrl(
   type: string,
   orderId: string | null,
 ): string {
+  if (type === 'STOCK_SHORT') {
+    return role === 'MANAGER' ? '/manager/stock' : '/notifications';
+  }
   if (!orderId || type === 'ORDER_RELEASED') return '/notifications';
   return role === 'MANAGER'
     ? `/manager/orders/${orderId}`

@@ -1,4 +1,4 @@
-import type { StockMovementType } from './types.js';
+import type { StockMovementType, StockOverviewAgent } from './types.js';
 
 // The three things a manager can record. The server validates everything
 // (active agent for issue, never return more than is free, never adjust below
@@ -77,4 +77,35 @@ export function stockBody(
     quantity,
     ...(note ? { [action.noteField]: note } : {}),
   };
+}
+
+export interface ShortRow {
+  key: string;
+  agentName: string;
+  productName: string;
+  // Units the agent's open orders need beyond what they hold.
+  short: number;
+  onHand: number;
+  reserved: number;
+}
+
+// Stock alerts (Stock S1): every agent and product whose free stock is below
+// zero, most short first.
+export function shortRows(overview: readonly StockOverviewAgent[]): ShortRow[] {
+  return overview
+    .flatMap((agent) =>
+      agent.products
+        .filter((row) => row.available < 0)
+        .map((row) => ({
+          key: `${agent.agentUserId}:${row.productId}`,
+          agentName: agent.agentName,
+          productName: row.productName,
+          short: -row.available,
+          onHand: row.onHand,
+          reserved: row.reserved,
+        })),
+    )
+    .sort(
+      (a, b) => b.short - a.short || a.agentName.localeCompare(b.agentName),
+    );
 }

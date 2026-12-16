@@ -29,6 +29,7 @@ describe('Agent stock (e2e)', () => {
   const orderIds: string[] = [];
   let countyId: string;
   let productId: string;
+  let managerUserId: string;
   let managerCookie: string;
   let counter = 0;
 
@@ -171,6 +172,7 @@ describe('Agent stock (e2e)', () => {
       })
     ).id;
     const mgr = await makeUser('MANAGER');
+    managerUserId = mgr.id;
     managerCookie = await signIn(mgr.phone);
   });
 
@@ -375,6 +377,94 @@ describe('Agent stock (e2e)', () => {
       where: { orderId: id },
     });
     expect(history[0]?.reason).toMatch(/override/i);
+  });
+
+  // Stock alerts (Stock S1): the manager hears once, when a shortage starts.
+  describe('stock alerts', () => {
+    async function namedAgent(name: string) {
+      const agent = await makeAgent();
+      await prisma.agent.update({
+        where: { id: agent.agentId },
+        data: { displayName: name },
+      });
+      return agent;
+    }
+
+    const alertsAbout = (name: string) =>
+      prisma.notification.findMany({
+        where: {
+          userId: managerUserId,
+          type: 'STOCK_SHORT',
+          body: { startsWith: `${name} ` },
+        },
+        select: { title: true, body: true, orderId: true },
+      });
+
+    it('alerts when an overridden assignment leaves the agent short, once', async () => {
+      const name = `Short Agent ${base}`;
+      const agent = await namedAgent(name);
+      await issue(agent, 2).expect(200);
+
+      // Enough stock: no alert.
+      await assign(await makeOrder('CONFIRMED', null, 2), agent).expect(200);
+      expect(await alertsAbout(name)).toEqual([]);
+
+      // One more unit than they hold: short by 1.
+      const first = await makeOrder('CONFIRMED', null, 1);
+      await assign(first, agent, { overrideStock: true }).expect(200);
+      expect(await alertsAbout(name)).toEqual([
+        {
+          title: 'Stock short',
+          body: `${name} needs 1 more Stock Test Product ${base} for their open orders`,
+          orderId: null,
+        },
+      ]);
+      // Notifications are written for the agent's display name and product
+      // only: never a customer's details.
+      expect(JSON.stringify(await alertsAbout(name))).not.toContain(
+        'Test Customer',
+      );
+
+      // Still short after another override: no second alert.
+      const second = await makeOrder('CONFIRMED', null, 1);
+      await assign(second, agent, { overrideStock: true }).expect(200);
+      expect(await alertsAbout(name)).toHaveLength(1);
+    });
+
+    it('alerts when a count correction leaves open orders without enough', async () => {
+      const name = `Counted Agent ${base}`;
+      const agent = await namedAgent(name);
+      await issue(agent, 3).expect(200);
+      await assign(await makeOrder('CONFIRMED', null, 3), agent).expect(200);
+      expect(await alertsAbout(name)).toEqual([]);
+
+      await manager('post', '/manager/stock/adjust')
+        .send({
+          agentUserId: agent.userId,
+          productId,
+          quantity: -2,
+          reason: 'damaged in transit',
+        })
+        .expect(200);
+      const alerts = await alertsAbout(name);
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0]?.body).toContain('needs 2 more');
+    });
+
+    it('alerts again after a shortage was fixed and comes back', async () => {
+      const name = `Again Agent ${base}`;
+      const agent = await namedAgent(name);
+      await assign(await makeOrder('CONFIRMED', null, 1), agent, {
+        overrideStock: true,
+      }).expect(200);
+      expect(await alertsAbout(name)).toHaveLength(1);
+
+      await issue(agent, 1).expect(200); // fixed: free stock back to 0
+      await assign(await makeOrder('CONFIRMED', null, 1), agent, {
+        overrideStock: true,
+      }).expect(200);
+      expect(await alertsAbout(name)).toHaveLength(2);
+    });
   });
 
   it('assigns freely when there is enough, counting other open orders', async () => {

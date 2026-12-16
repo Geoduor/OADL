@@ -1,4 +1,9 @@
-import { STOCK_ACTIONS, movementLabel, stockBody } from './stock-actions.js';
+import {
+  STOCK_ACTIONS,
+  movementLabel,
+  shortRows,
+  stockBody,
+} from './stock-actions.js';
 
 const [issue, , adjust] = STOCK_ACTIONS;
 const base = { agentUserId: 'u1', productId: 'p1', quantity: '5', note: '' };
@@ -35,5 +40,65 @@ describe('stockBody', () => {
 describe('movementLabel', () => {
   it('uses plain words', () => {
     expect(movementLabel('RETURN_TO_STORE')).toBe('Returned');
+  });
+});
+
+describe('shortRows', () => {
+  const row = (productId: string, onHand: number, reserved: number) => ({
+    productId,
+    productName: `Product ${productId}`,
+    onHand,
+    reserved,
+    available: onHand - reserved,
+    needsAttention: onHand < 0,
+  });
+
+  it('lists agents short of a product, most short first', () => {
+    expect(
+      shortRows([
+        {
+          agentUserId: 'u1',
+          agentName: 'Akinyi',
+          active: true,
+          products: [row('p', 2, 3), row('q', 5, 5)],
+        },
+        {
+          agentUserId: 'u2',
+          agentName: 'Baraka',
+          active: true,
+          products: [row('p', -1, 2)],
+        },
+      ]),
+    ).toEqual([
+      {
+        key: 'u2:p',
+        agentName: 'Baraka',
+        productName: 'Product p',
+        short: 3,
+        onHand: -1,
+        reserved: 2,
+      },
+      {
+        key: 'u1:p',
+        agentName: 'Akinyi',
+        productName: 'Product p',
+        short: 1,
+        onHand: 2,
+        reserved: 3,
+      },
+    ]);
+  });
+
+  it('is empty when every agent has enough', () => {
+    expect(
+      shortRows([
+        {
+          agentUserId: 'u1',
+          agentName: 'A',
+          active: true,
+          products: [row('p', 3, 3)],
+        },
+      ]),
+    ).toEqual([]);
   });
 });
