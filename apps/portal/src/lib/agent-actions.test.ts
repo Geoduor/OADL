@@ -31,4 +31,21 @@ describe('agentActionsFor', () => {
       expect(agentActionsFor(status)).toEqual([]);
     }
   });
+
+  it('offers "could not deliver" in place of separate unresponsive and reschedule buttons', () => {
+    expect(agentActionsFor('DISPATCHED').map((a) => a.key)).toEqual([
+      'deliver',
+      'failed',
+    ]);
+    expect(agentActionsFor('RESCHEDULED').map((a) => a.key)).toEqual([
+      'dispatch',
+    ]);
+  });
+
+  it('only lets the agent record a delivery while the manager decides', () => {
+    expect(agentActionsFor('DISPATCHED', true).map((a) => a.key)).toEqual([
+      'deliver',
+    ]);
+    expect(agentActionsFor('UNRESPONSIVE', true)).toEqual([]);
+  });
 });

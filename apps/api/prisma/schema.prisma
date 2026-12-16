@@ -54,6 +54,26 @@ enum OrderStatus {
   CANCELLED
 }
 
+// Why an agent could not deliver (D68). The reason decides the next step:
+// see apps/api/src/orders/failed-delivery.ts.
+enum FailureReason {
+  NO_ANSWER
+  PHONE_OFF
+  ANOTHER_DAY
+  NO_MONEY
+  WRONG_LOCATION
+  REFUSED
+  CUSTOMER_CANCELLED
+  OTHER
+}
+
+// Why an order went to the manager for a decision (D68, D70).
+enum ManagerReviewReason {
+  TOO_MANY_TRIES
+  TOO_MANY_DAYS
+  AGENT_REASON
+}
+
 enum OrderSource {
   STOREFRONT
   MANAGER_CREATED
@@ -98,6 +118,17 @@ model Order {
   updatedAt      DateTime    @updatedAt
   deliveredAt    DateTime?
   assignedAgentId String?
+  // D68, D70: the latest reason an agent gave for a failed delivery, when the
+  // agent first tried (dispatched, or reported a failure), and whether the
+  // order is waiting on the manager's decision. Written only by
+  // OrderStatusService and the review sweep (failed-delivery-review.service).
+  lastFailureReason  FailureReason?
+  firstAttemptAt     DateTime?
+  needsManagerSince  DateTime?
+  needsManagerWhy    ManagerReviewReason?
+  // Set when the manager acts on an order that was waiting on him. After
+  // that the 7-day rule does not send it back again by itself.
+  managerReviewedAt  DateTime?
 
   county        County               @relation(fields: [countyId], references: [id])
   assignedAgent Agent?               @relation(fields: [assignedAgentId], references: [id])
@@ -112,6 +143,7 @@ model Order {
   @@index([countyId])
   @@index([createdAt])
   @@index([assignedAgentId])
+  @@index([needsManagerSince])
   // Same-phone warning on the manager's order page and list.
   @@index([customerPhone])
   @@map("orders")
@@ -141,6 +173,8 @@ model OrderStatusHistory {
   fromStatus      OrderStatus?
   toStatus        OrderStatus
   reason          String?
+  // The agent's failed-delivery reason (D68), when there was one.
+  failureReason   FailureReason?
   agentId         String?
   changedByUserId String?
   createdAt       DateTime     @default(now())
