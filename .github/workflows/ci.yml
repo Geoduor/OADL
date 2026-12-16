@@ -2,7 +2,11 @@
 # and the API end-to-end tests against a throwaway PostgreSQL.
 # No secrets are used. The database exists only for the length of the run and
 # holds fake test data. Action versions were read from each action's README on
-# 2026-12-03 (see the PR). UNTESTED until it has run once on GitHub.
+# 2026-12-03 (see the PR).
+# Each action is pinned to the full commit its release tag pointed to on
+# 2026-12-16 (git ls-remote), with the tag in a comment: a moved or hijacked
+# tag cannot change what runs here (security review L5). To update one, look
+# up the new release's commit the same way and change both.
 name: CI
 
 on:
@@ -23,10 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Reads the pnpm version from "packageManager" in package.json.
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
@@ -68,9 +72,9 @@ jobs:
       # the real Turnstile check anyway.
       CAPTCHA_SECRET: 1x0000000000000000000000000000000AA
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
