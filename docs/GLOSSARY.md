@@ -68,7 +68,7 @@ An order is always in exactly one status. Only one service method in the API may
 | Bundle | A price for a fixed quantity of one product, for example 1, 2 or 3 units at 3,999 / 5,500 / 7,000 KES for PROSTGUARD (unconfirmed prices, Q2). The shop offers only defined bundles |
 | Payment on delivery | The customer pays the agent when the order arrives, in cash or M-Pesa (D34, D41). Online payment is not built |
 | Payment record | One row written when an agent marks an order delivered: method (`CASH` or `MPESA`) and the amount collected. A different amount from the order total is flagged, not blocked |
-| Settlement | The agent later sending the collected money to the manager. **Not built** (Phase 2, D38) |
+| Settlement | The agent sending the collected money, less the day's expenses, to the manager by M-Pesa before 9 PM; the manager confirms receipt. Built 2026-12-16 (D69) |
 
 ## Behind the scenes
 

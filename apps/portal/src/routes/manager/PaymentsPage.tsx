@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { api } from '../../lib/api.js';
 import { formatKes, nairobiDate } from '../../lib/format.js';
 import type { PaymentsSummary } from '../../lib/types.js';
 
 // Manager: what each agent has recorded as collected (D34, D38). It is a
-// record of what agents said they received, not a balance owed: handing the
-// money over to the manager is not recorded yet.
+// record of what agents said they received; what they still hold is on the
+// cash page (D69).
 export function PaymentsPage() {
   const [from, setFrom] = useState(() => nairobiDate());
   const [to, setTo] = useState(() => nairobiDate());
@@ -51,8 +52,9 @@ export function PaymentsPage() {
     <section>
       <h1>Payments collected</h1>
       <p className="page-intro">
-        What each agent recorded as received on delivery. Money handed over to
-        you is not tracked yet, so this is not a balance owed.
+        What each agent recorded as received on delivery. For what each agent
+        still holds after expenses and money sent, see{' '}
+        <Link to="/manager/cash">cash with agents</Link>.
       </p>
 
       <div className="actions wrap">

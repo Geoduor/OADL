@@ -34,7 +34,7 @@ Suggested build order:
 - Web Push for agents when the app is closed (check platform support first).
 - Distance-based assignment (customer pin or geocoding; provider to be verified).
 - Stock alerts and basic reports (stock flow, deliveries per agent, unresponsive rate).
-- Cash reconciliation report and agent settlement workflow.
+- Cash reconciliation report and agent settlement workflow. **Built 2026-12-16 (D69), ahead of Phase 2:** agents record expenses and money sent by M-Pesa, the manager confirms receipt, and the manager sees what each agent still holds, with money from earlier days flagged.
 - Customer order tracking page. **Built 2026-12-02 (D49), ahead of Phase 2, without SMS:** the customer copies the link from the confirmation page. Sending it by SMS waits on Q6 and Q41 to Q43. The manager's "Copy tracking link" button in the portal (for orders made by phone) was added on 2026-12-03.
 
 ## Phase 3: Payments and messaging
