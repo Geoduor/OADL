@@ -6,6 +6,7 @@ import { formatNairobi } from '../../lib/format.js';
 import {
   STOCK_ACTIONS,
   movementLabel,
+  shortReason,
   shortRows,
   stockBody,
   type StockAction,
@@ -109,7 +110,7 @@ export function StockPage() {
         only deliver what they hold.
       </p>
       {/* Products has no bottom tab on a phone (Layout), so link it here. */}
-      <p className="md:hidden">
+      <p className="mb-3 md:hidden">
         <Link to="/manager/products">Products and prices</Link>
       </p>
       {error && (
@@ -123,13 +124,12 @@ export function StockPage() {
       {overview && shortRows(overview).length > 0 && (
         <div className="warn-box">
           <h2 className="mt-0">Needs stock</h2>
-          <p>Open orders need more than these agents hold.</p>
+          <p>These agents have less stock than they need.</p>
           <ul className="plain">
             {shortRows(overview).map((row) => (
               <li key={row.key}>
                 <strong>{row.agentName}</strong>: {row.productName}, short by{' '}
-                {row.short} ({row.onHand} on hand, {row.reserved} for open
-                orders)
+                {row.short} ({shortReason(row)})
               </li>
             ))}
           </ul>
@@ -238,14 +238,17 @@ export function StockPage() {
                     {agent.products.map((row) => (
                       <li key={row.productId}>
                         {row.productName}: {row.onHand} on hand, {row.reserved}{' '}
-                        reserved, {row.available} free
-                        {row.needsAttention && (
+                        reserved, {row.available} free{' '}
+                        {/* One badge per row: a count below zero explains
+                            the shortage by itself. */}
+                        {row.needsAttention ? (
                           <span className="badge warn">Below zero</span>
-                        )}
-                        {row.available < 0 && (
-                          <span className="badge warn">
-                            Short by {-row.available}
-                          </span>
+                        ) : (
+                          row.available < 0 && (
+                            <span className="badge warn">
+                              Short by {-row.available}
+                            </span>
+                          )
                         )}
                       </li>
                     ))}
