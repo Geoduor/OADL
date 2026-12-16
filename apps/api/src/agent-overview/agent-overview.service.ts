@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { nairobiDayStart, nairobiToday } from '../time/nairobi.js';
+import { agentAccessSince } from '../orders/customer-retention.js';
 import { rangeStart, type HistoryRange } from './history-range.js';
 
 // The statuses an agent works on (same set as AgentOrdersService).
@@ -94,8 +95,8 @@ export class AgentOverviewService {
   }
 
   // Delivered orders with what was collected. Deliberately no customer name,
-  // phone or location: a delivered order leaves the agent's view (D27, Q30
-  // proposal), so history shows the order number, county and items only.
+  // phone or location here. `openOrderId` is set while the agent may still
+  // open the order and see the customer (7 days after delivery, D66).
   async history(userId: string, range: HistoryRange, now: Date = new Date()) {
     const agentId = await this.agentIdFor(userId);
     const from = rangeStart(range, now);
@@ -113,6 +114,10 @@ export class AgentOverviewService {
           createdAt: true,
           order: {
             select: {
+              id: true,
+              status: true,
+              deliveredAt: true,
+              assignedAgentId: true,
               orderNo: true,
               totalKes: true,
               county: { select: { name: true } },
@@ -141,6 +146,13 @@ export class AgentOverviewService {
       deliveries: rows.map((row) => ({
         id: row.id,
         orderNo: row.order.orderNo,
+        openOrderId:
+          row.order.status === 'DELIVERED' &&
+          row.order.assignedAgentId === agentId &&
+          row.order.deliveredAt !== null &&
+          row.order.deliveredAt >= agentAccessSince(now)
+            ? row.order.id
+            : null,
         county: row.order.county.name,
         deliveredAt: row.createdAt,
         method: row.method,

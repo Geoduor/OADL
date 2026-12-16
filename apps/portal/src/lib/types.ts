@@ -215,6 +215,8 @@ export interface AgentOrder {
   lastFailureReason: string | null;
   needsManagerSince: string | null;
   createdAt: string;
+  // Set once delivered. The agent can open a delivered order for 7 days (D66).
+  deliveredAt: string | null;
   county: { name: string };
   items: {
     quantity: number;
@@ -296,6 +298,8 @@ export interface AgentHistory {
   deliveries: {
     id: string;
     orderNo: string;
+    // Set while the agent can still open the order (7 days, D66).
+    openOrderId: string | null;
     county: string;
     deliveredAt: string;
     method: 'CASH' | 'MPESA';

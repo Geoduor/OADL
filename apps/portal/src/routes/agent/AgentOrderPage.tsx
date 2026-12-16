@@ -6,12 +6,13 @@ import { api } from '../../lib/api.js';
 import { agentActionsFor, type AgentAction } from '../../lib/agent-actions.js';
 import { ApiError } from '../../lib/api.js';
 import { friendlyActionError, friendlyError } from '../../lib/errors.js';
+import { agentAccessUntil } from '../../lib/customer-access.js';
 import {
   failureLabel,
   failureOptionsFor,
   type FailureOption,
 } from '../../lib/failed-delivery.js';
-import { formatKes } from '../../lib/format.js';
+import { formatKes, formatNairobi } from '../../lib/format.js';
 import type { AgentOrder } from '../../lib/types.js';
 
 type Method = 'CASH' | 'MPESA';
@@ -176,7 +177,9 @@ export function AgentOrderPage() {
         ))}
       </ul>
       <div className="flex items-baseline justify-between">
-        <span className="text-[1.05rem] font-bold">Collect</span>
+        <span className="text-[1.05rem] font-bold">
+          {order.status === 'DELIVERED' ? 'Total' : 'Collect'}
+        </span>
         <span className="big">{formatKes(order.totalKes)}</span>
       </div>
       {order.scheduledDate && (
@@ -191,6 +194,15 @@ export function AgentOrderPage() {
         <p className="notice mt-3" role="status">
           This order is with the manager now. He will call the customer and
           decide the next step.
+        </p>
+      )}
+
+      {order.status === 'DELIVERED' && order.deliveredAt && (
+        <p className="muted mt-3">
+          Delivered {formatNairobi(order.deliveredAt)}. You can see this
+          customer&apos;s details until{' '}
+          {formatNairobi(agentAccessUntil(order.deliveredAt))}, in case they get
+          in touch.
         </p>
       )}
 

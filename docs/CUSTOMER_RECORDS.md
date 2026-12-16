@@ -1,5 +1,7 @@
 # Customer Records and Reorders (proposal)
 
+> 2026-12-16: the retention part is decided in D66 (`OPEN_QUESTIONS.md`) and built: agent access ends 7 days after delivery, and customer details are removed 2 years after the last order by a script run by hand. The `Customer` model and the manager's erase action below are still proposals.
+
 Status: Proposal v0.1, 2026-11-22. Nothing here is confirmed by the client. (2026-12-11: only a same-phone warning on the manager's order page is built, ROADMAP Orders R1; it adds no `Customer` table and keeps nothing beyond the orders themselves.) It answers the developer's suggestion of 2026-11-22: **keep customer records on the manager side, so the manager can send a new order to an agent when a past customer, including one who did not take an earlier order, orders again.** It also proposes an answer to Q30 (how long agents see customer details). This is **not legal advice**; the legal points must be checked with the client's lawyer (Q19).
 
 ## 1. Proposed design

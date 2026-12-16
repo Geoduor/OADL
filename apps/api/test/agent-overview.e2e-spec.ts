@@ -245,6 +245,7 @@ describe('Agent overview and history (e2e)', () => {
         'id',
         'items',
         'method',
+        'openOrderId',
         'orderNo',
         'orderTotalKes',
       ].sort(),

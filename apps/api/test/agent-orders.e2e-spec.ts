@@ -191,6 +191,7 @@ describe('Agent orders (e2e)', () => {
         'lastFailureReason',
         'needsManagerSince',
         'customerPhone',
+        'deliveredAt',
         'id',
         'items',
         'location',
@@ -309,7 +310,7 @@ describe('Agent orders (e2e)', () => {
     const deliver = (id: string, body: object, cookie = a.cookie) =>
       agentMove(id, { to: 'DELIVERED', ...body }, cookie);
 
-    it('records cash, sets deliveredAt, and hides the order from the agent', async () => {
+    it('records cash, sets deliveredAt, and takes the order off the agent list', async () => {
       const id = await makeOrder('DISPATCHED', a.agentId);
       const res = await deliver(id, {
         paymentMethod: 'CASH',
@@ -330,10 +331,17 @@ describe('Agent orders (e2e)', () => {
         agentId: a.agentId,
         recordedByUserId: a.userId,
       });
-      await request(app.getHttpServer())
+      // It leaves the agent's list, but stays open to them for 7 days (D66).
+      const list = await request(app.getHttpServer())
+        .get('/agent/orders')
+        .set('Cookie', a.cookie)
+        .expect(200);
+      expect((list.body as AgentOrder[]).map((o) => o.id)).not.toContain(id);
+      const detail = await request(app.getHttpServer())
         .get(`/agent/orders/${id}`)
         .set('Cookie', a.cookie)
-        .expect(404);
+        .expect(200);
+      expect(detail.body.status).toBe('DELIVERED');
     });
 
     it('needs both a method and an amount, and nothing changes without them', async () => {

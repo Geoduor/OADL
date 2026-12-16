@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { friendlyError } from '../../lib/errors.js';
@@ -92,7 +93,13 @@ export function AgentHistoryPage() {
             {data.deliveries.map((entry) => (
               <li key={entry.id} className="item">
                 <div className="row">
-                  <strong>{entry.orderNo}</strong>
+                  {entry.openOrderId ? (
+                    <Link to={`/agent/orders/${entry.openOrderId}`}>
+                      <strong>{entry.orderNo}</strong>
+                    </Link>
+                  ) : (
+                    <strong>{entry.orderNo}</strong>
+                  )}
                   <span>{formatKes(entry.amountKes)}</span>
                 </div>
                 <div className="muted">
