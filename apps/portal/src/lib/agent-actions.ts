@@ -1,3 +1,4 @@
+import { failureOptionsFor } from './failed-delivery.js';
 import type { OrderStatus } from './types.js';
 
 // Which buttons an agent sees per status. Display hint only: the server
@@ -8,7 +9,9 @@ export interface AgentAction {
   key: string;
   label: string;
   to: 'DISPATCHED' | 'DELIVERED' | 'UNRESPONSIVE' | 'RESCHEDULED';
-  needs?: 'date' | 'payment';
+  // 'failure': the agent picks a reason (D68), which sets the real target
+  // (UNRESPONSIVE or RESCHEDULED) and whether a date or note is needed.
+  needs?: 'date' | 'payment' | 'failure';
 }
 
 const dispatch: AgentAction = {
@@ -22,29 +25,38 @@ const deliver: AgentAction = {
   to: 'DELIVERED',
   needs: 'payment',
 };
-const unresponsive: AgentAction = {
-  key: 'unresponsive',
-  label: 'Customer unresponsive',
+const failed: AgentAction = {
+  key: 'failed',
+  label: 'Could not deliver',
   to: 'UNRESPONSIVE',
-};
-const reschedule: AgentAction = {
-  key: 'reschedule',
-  label: 'Reschedule',
-  to: 'RESCHEDULED',
-  needs: 'date',
+  needs: 'failure',
 };
 
-export function agentActionsFor(status: OrderStatus): AgentAction[] {
-  switch (status) {
-    case 'ASSIGNED':
-      return [dispatch, unresponsive, reschedule];
-    case 'DISPATCHED':
-      return [deliver, unresponsive, reschedule];
-    case 'UNRESPONSIVE':
-      return [dispatch, reschedule];
-    case 'RESCHEDULED':
-      return [dispatch];
-    default:
-      return [];
+// `withManager`: the order waits on the manager's decision (D68, D70). The
+// agent can only record a delivery if the customer pays after all.
+export function agentActionsFor(
+  status: OrderStatus,
+  withManager = false,
+): AgentAction[] {
+  if (withManager) {
+    return status === 'DISPATCHED' ? [deliver] : [];
   }
+  const actions = (() => {
+    switch (status) {
+      case 'ASSIGNED':
+        return [dispatch, failed];
+      case 'DISPATCHED':
+        return [deliver, failed];
+      case 'UNRESPONSIVE':
+        return [dispatch, failed];
+      case 'RESCHEDULED':
+        return [dispatch];
+      default:
+        return [];
+    }
+  })();
+  return actions.filter(
+    (action) =>
+      action.needs !== 'failure' || failureOptionsFor(status).length > 0,
+  );
 }

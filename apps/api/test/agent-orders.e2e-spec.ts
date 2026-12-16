@@ -188,6 +188,8 @@ describe('Agent orders (e2e)', () => {
         'county',
         'createdAt',
         'customerName',
+        'lastFailureReason',
+        'needsManagerSince',
         'customerPhone',
         'id',
         'items',
@@ -256,24 +258,27 @@ describe('Agent orders (e2e)', () => {
 
   it('counts an attempt on UNRESPONSIVE and allows a retry dispatch', async () => {
     const id = await makeOrder('DISPATCHED', a.agentId);
-    const res = await agentMove(id, { to: 'UNRESPONSIVE' }, a.cookie).expect(
-      200,
-    );
+    const res = await agentMove(
+      id,
+      { to: 'UNRESPONSIVE', failureReason: 'NO_ANSWER' },
+      a.cookie,
+    ).expect(200);
     expect((res.body as AgentOrder).attemptCount).toBe(1);
     await agentMove(id, { to: 'DISPATCHED' }, a.cookie).expect(200);
   });
 
   it('needs a future date to reschedule', async () => {
     const id = await makeOrder('DISPATCHED', a.agentId);
-    await agentMove(id, { to: 'RESCHEDULED' }, a.cookie).expect(400);
+    const later = { to: 'RESCHEDULED', failureReason: 'ANOTHER_DAY' };
+    await agentMove(id, later, a.cookie).expect(400);
     await agentMove(
       id,
-      { to: 'RESCHEDULED', scheduledDate: '2020-01-01' },
+      { ...later, scheduledDate: '2020-01-01' },
       a.cookie,
     ).expect(400);
     await agentMove(
       id,
-      { to: 'RESCHEDULED', scheduledDate: '2999-01-01' },
+      { ...later, scheduledDate: '2999-01-01' },
       a.cookie,
     ).expect(200);
   });

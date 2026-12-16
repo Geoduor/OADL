@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FAILURE_REASONS } from './failed-delivery.js';
 
 const orderStatuses = [
   'PLACED',
@@ -38,6 +39,8 @@ export const listOrdersSchema = z.object({
   agentUserId: z.string().min(1).max(64).optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
+  // Only open orders waiting on the manager's decision (D68, D70).
+  needsManager: z.enum(['true']).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   offset: z.coerce.number().int().min(0).default(0),
 });
@@ -53,6 +56,9 @@ export const agentChangeStatusSchema = z.object({
   scheduledDate: z.iso.date().optional(),
   paymentMethod: z.enum(['CASH', 'MPESA']).optional(),
   amountKes: amountKes.optional(),
+  // Required with UNRESPONSIVE and RESCHEDULED (D68); the reason decides
+  // which of the two fits and whether the manager decides next.
+  failureReason: z.enum(FAILURE_REASONS).optional(),
 });
 
 export type AgentChangeStatusInput = z.infer<typeof agentChangeStatusSchema>;

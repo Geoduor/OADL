@@ -238,7 +238,10 @@ describe('Order changes queue SMS (e2e)', () => {
       scheduledDate: FUTURE_DATE,
     });
     const unresponsive = await makeOrder('DISPATCHED', agentA.agentId);
-    await statuses.change(unresponsive, agentA.actor, { to: 'UNRESPONSIVE' });
+    await statuses.change(unresponsive, agentA.actor, {
+      to: 'UNRESPONSIVE',
+      failureReason: 'NO_ANSWER',
+    });
     const cancelled = await makeOrder('CONFIRMED', null);
     await statuses.change(cancelled, manager, {
       to: 'CANCELLED',

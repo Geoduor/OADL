@@ -8,6 +8,7 @@ import { TurnstileModule } from '../turnstile/turnstile.module.js';
 import { AgentOrdersController } from './agent-orders.controller.js';
 import { AgentOrdersService } from './agent-orders.service.js';
 import { AutoAssignService } from './auto-assign.service.js';
+import { FailedDeliveryReviewService } from './failed-delivery-review.service.js';
 import { ManagerOrdersController } from './manager-orders.controller.js';
 import { ManagerOrdersService } from './manager-orders.service.js';
 import { OrderStatusService } from './order-status.service.js';
@@ -36,6 +37,7 @@ import { TrackingController } from './tracking.controller.js';
     ManagerOrdersService,
     AgentOrdersService,
     AutoAssignService,
+    FailedDeliveryReviewService,
   ],
 })
 export class OrdersModule {}
