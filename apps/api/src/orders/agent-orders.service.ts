@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { agentAccessSince } from './customer-retention.js';
 
 // What an agent sees of an order. Explicit select, never a whole row: no
 // other agent, no history, no internal notes. Customer name, phone and
@@ -15,6 +16,7 @@ const agentOrderSelect = {
   scheduledDate: true,
   attemptCount: true,
   createdAt: true,
+  deliveredAt: true,
   county: { select: { name: true } },
   items: {
     select: {
@@ -25,10 +27,10 @@ const agentOrderSelect = {
   },
 } as const;
 
-// TODO(confirm) Q30: an agent sees an order only while it is open and
-// assigned to them. After delivery or cancellation it disappears from their
-// view (the proposal in docs/CUSTOMER_RECORDS.md). The client has not
-// answered how long access should last.
+// D66 (answers Q30): an agent's list holds the open orders assigned to them.
+// A delivered order leaves the list but the agent can still open it, with the
+// customer's details, for 7 days after delivery (for a return or a question).
+// A cancelled or reassigned order is closed to them at once.
 const OPEN_STATUSES = [
   'ASSIGNED',
   'DISPATCHED',
@@ -53,12 +55,15 @@ export class AgentOrdersService {
     });
   }
 
-  async detail(agentUserId: string, id: string) {
+  async detail(agentUserId: string, id: string, now: Date = new Date()) {
     const order = await this.prisma.order.findFirst({
       where: {
         id,
-        status: { in: [...OPEN_STATUSES] },
         assignedAgent: { userId: agentUserId },
+        OR: [
+          { status: { in: [...OPEN_STATUSES] } },
+          { status: 'DELIVERED', deliveredAt: { gte: agentAccessSince(now) } },
+        ],
       },
       select: agentOrderSelect,
     });

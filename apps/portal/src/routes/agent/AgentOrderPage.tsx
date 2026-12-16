@@ -5,7 +5,8 @@ import { StatusBadge } from '../../components/StatusBadge.js';
 import { api } from '../../lib/api.js';
 import { agentActionsFor, type AgentAction } from '../../lib/agent-actions.js';
 import { friendlyActionError, friendlyError } from '../../lib/errors.js';
-import { formatKes } from '../../lib/format.js';
+import { agentAccessUntil } from '../../lib/customer-access.js';
+import { formatKes, formatNairobi } from '../../lib/format.js';
 import type { AgentOrder } from '../../lib/types.js';
 
 type Method = 'CASH' | 'MPESA';
@@ -149,11 +150,22 @@ export function AgentOrderPage() {
         ))}
       </ul>
       <div className="flex items-baseline justify-between">
-        <span className="text-[1.05rem] font-bold">Collect</span>
+        <span className="text-[1.05rem] font-bold">
+          {order.status === 'DELIVERED' ? 'Total' : 'Collect'}
+        </span>
         <span className="big">{formatKes(order.totalKes)}</span>
       </div>
       {order.scheduledDate && (
         <p className="muted mt-1">Scheduled {order.scheduledDate}</p>
+      )}
+
+      {order.status === 'DELIVERED' && order.deliveredAt && (
+        <p className="muted mt-3">
+          Delivered {formatNairobi(order.deliveredAt)}. You can see this
+          customer&apos;s details until{' '}
+          {formatNairobi(agentAccessUntil(order.deliveredAt))}, in case they get
+          in touch.
+        </p>
       )}
 
       <h2>What happened?</h2>

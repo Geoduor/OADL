@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { REMOVED_PHONE } from './customer-retention.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ListOrdersInput } from './order-status.schemas.js';
 import {
@@ -141,6 +142,10 @@ export class ManagerOrdersService {
     orderId: string,
     phone: string,
   ): Promise<SamePhoneSummary> {
+    // A removed customer (D66) has no phone left to match on.
+    if (phone === REMOVED_PHONE) {
+      return summarizeSamePhone([], [], 0);
+    }
     const others: Prisma.OrderWhereInput = {
       customerPhone: phone,
       id: { not: orderId },

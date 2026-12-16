@@ -22,6 +22,7 @@ function order(
     scheduledDate,
     attemptCount: 0,
     createdAt: '2026-11-27T08:00:00.000Z',
+    deliveredAt: null,
     county: { name: 'Nairobi' },
     items: [],
   };
