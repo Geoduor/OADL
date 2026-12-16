@@ -13,6 +13,7 @@ import { ManagerOrdersController } from './manager-orders.controller.js';
 import { ManagerOrdersService } from './manager-orders.service.js';
 import { OrderStatusService } from './order-status.service.js';
 import { OrdersController } from './orders.controller.js';
+import { OrderReturnsService } from './order-returns.service.js';
 import { OrdersService } from './orders.service.js';
 import { TrackingController } from './tracking.controller.js';
 
@@ -38,6 +39,7 @@ import { TrackingController } from './tracking.controller.js';
     AgentOrdersService,
     AutoAssignService,
     FailedDeliveryReviewService,
+    OrderReturnsService,
   ],
 })
 export class OrdersModule {}

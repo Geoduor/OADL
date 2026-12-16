@@ -15,6 +15,7 @@ import type {
   ManagerOrderDetail,
   StockShortfall,
 } from '../../lib/types.js';
+import { OrderReturns } from '../../components/OrderReturns.js';
 import { StatusBadge } from '../../components/StatusBadge.js';
 import { agentOptionLabel, offDutyWarning } from '../../lib/duty.js';
 import { methodLabel, statusLabel } from '../../lib/status-text.js';
@@ -296,6 +297,8 @@ export function OrderDetailPage() {
           )}
         </div>
       )}
+
+      <OrderReturns order={order} onSaved={setOrder} />
 
       <h2>Actions</h2>
       {actionsFor(order.status).length === 0 ? (
