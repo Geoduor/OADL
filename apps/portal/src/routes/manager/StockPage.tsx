@@ -6,6 +6,7 @@ import { formatNairobi } from '../../lib/format.js';
 import {
   STOCK_ACTIONS,
   movementLabel,
+  shortRows,
   stockBody,
   type StockAction,
 } from '../../lib/stock-actions.js';
@@ -118,6 +119,23 @@ export function StockPage() {
       )}
       {(!overview || !moves) && !error && <p className="status">Loading…</p>}
 
+      {/* Stock alerts (Stock S1): the manager is notified when one starts. */}
+      {overview && shortRows(overview).length > 0 && (
+        <div className="warn-box">
+          <h2 className="mt-0">Needs stock</h2>
+          <p>Open orders need more than these agents hold.</p>
+          <ul className="plain">
+            {shortRows(overview).map((row) => (
+              <li key={row.key}>
+                <strong>{row.agentName}</strong>: {row.productName}, short by{' '}
+                {row.short} ({row.onHand} on hand, {row.reserved} for open
+                orders)
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="actions wrap">
         {STOCK_ACTIONS.map((option) => (
           <button
@@ -223,6 +241,11 @@ export function StockPage() {
                         reserved, {row.available} free
                         {row.needsAttention && (
                           <span className="badge warn">Below zero</span>
+                        )}
+                        {row.available < 0 && (
+                          <span className="badge warn">
+                            Short by {-row.available}
+                          </span>
                         )}
                       </li>
                     ))}

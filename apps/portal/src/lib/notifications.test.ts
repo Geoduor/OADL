@@ -22,6 +22,15 @@ describe('orderPathFor', () => {
     ).toBeNull();
   });
 
+  it('sends a manager to the Stock page for a stock alert', () => {
+    expect(
+      orderPathFor('MANAGER', { orderId: null, type: 'STOCK_SHORT' }),
+    ).toBe('/manager/stock');
+    expect(
+      orderPathFor('AGENT', { orderId: null, type: 'STOCK_SHORT' }),
+    ).toBeNull();
+  });
+
   it('has nowhere to go without an order', () => {
     expect(
       orderPathFor('MANAGER', { orderId: null, type: 'ORDER_PLACED' }),

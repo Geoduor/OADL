@@ -11,11 +11,13 @@ export interface NewNotification {
     | 'ORDER_PLACED'
     | 'ORDER_ASSIGNED'
     | 'ORDER_RELEASED'
-    | 'ORDER_STATUS_CHANGED';
+    | 'ORDER_STATUS_CHANGED'
+    | 'STOCK_SHORT';
   title: string;
-  // Order number and county only: no customer name, phone or address.
+  // Order number and county only (stock alerts: agent and product names):
+  // no customer name, phone or address.
   body: string;
-  orderId: string;
+  orderId: string | null;
 }
 
 // Explicit allow-list so a new internal column cannot leak.

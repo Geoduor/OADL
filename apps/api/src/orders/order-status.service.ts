@@ -219,6 +219,13 @@ export class OrderStatusService {
       actor.role === 'MANAGER' && order.needsManagerSince !== null;
 
     await this.prisma.$transaction(async (tx) => {
+      // Stock alerts: assigning is the order change that can leave the new
+      // agent short (the manager may override a shortfall, or two
+      // assignments may race). Taken before the update.
+      const shortagesBefore = await this.stock.snapshotShortages(
+        tx,
+        input.to === 'ASSIGNED' ? [newAgentId] : [],
+      );
       // Conditional on the state we checked, so two clicks at once cannot
       // both win.
       const { count } = await tx.order.updateMany({
@@ -345,6 +352,7 @@ export class OrderStatusService {
           review,
         }),
       );
+      await this.stock.alertNewShortages(tx, shortagesBefore);
     });
   }
 

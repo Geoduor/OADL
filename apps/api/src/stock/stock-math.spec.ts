@@ -1,4 +1,10 @@
-import { available, findShortfalls, type Level } from './stock-math.js';
+import {
+  available,
+  findShortfalls,
+  newShortages,
+  shortPairs,
+  type Level,
+} from './stock-math.js';
 
 const levels = (entries: Record<string, Level>) =>
   new Map(Object.entries(entries));
@@ -46,5 +52,52 @@ describe('stock math', () => {
         { productId: 'a', quantity: 1 },
       ]),
     ).toEqual([{ productId: 'a', needed: 1, available: -2 }]);
+  });
+});
+
+describe('stock alerts', () => {
+  const levels = (
+    rows: [string, string, number, number][],
+  ): Map<string, Map<string, Level>> => {
+    const result = new Map<string, Map<string, Level>>();
+    for (const [agentId, productId, onHand, reserved] of rows) {
+      const perAgent = result.get(agentId) ?? new Map<string, Level>();
+      perAgent.set(productId, { onHand, reserved });
+      result.set(agentId, perAgent);
+    }
+    return result;
+  };
+
+  it('finds pairs with free stock below zero, not at zero', () => {
+    expect(
+      shortPairs(
+        levels([
+          ['a', 'p', 2, 3],
+          ['a', 'q', 3, 3],
+          ['b', 'p', -1, 0],
+        ]),
+      ),
+    ).toEqual(new Set(['a:p', 'b:p']));
+  });
+
+  it('reports only shortages that start with the change', () => {
+    const before = shortPairs(
+      levels([
+        ['a', 'p', 2, 3],
+        ['a', 'q', 5, 1],
+      ]),
+    );
+    const after = levels([
+      ['a', 'p', 2, 4],
+      ['a', 'q', 5, 7],
+    ]);
+    expect(newShortages(before, after)).toEqual([
+      { agentId: 'a', productId: 'q', available: -2 },
+    ]);
+  });
+
+  it('reports nothing when the change ends or avoids a shortage', () => {
+    const before = shortPairs(levels([['a', 'p', 2, 3]]));
+    expect(newShortages(before, levels([['a', 'p', 3, 3]]))).toEqual([]);
   });
 });

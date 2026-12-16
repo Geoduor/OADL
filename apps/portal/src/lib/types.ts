@@ -310,7 +310,11 @@ export interface AgentHistory {
 }
 
 export type NotificationType =
-  'ORDER_PLACED' | 'ORDER_ASSIGNED' | 'ORDER_RELEASED' | 'ORDER_STATUS_CHANGED';
+  | 'ORDER_PLACED'
+  | 'ORDER_ASSIGNED'
+  | 'ORDER_RELEASED'
+  | 'ORDER_STATUS_CHANGED'
+  | 'STOCK_SHORT';
 
 // GET /notifications (apps/api/src/notifications). Text carries the order
 // number and county only, never customer details.

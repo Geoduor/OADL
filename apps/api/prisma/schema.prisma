@@ -434,6 +434,9 @@ enum NotificationType {
   ORDER_ASSIGNED
   ORDER_RELEASED
   ORDER_STATUS_CHANGED
+  // To managers: an agent's free stock of a product went below zero (open
+  // orders need more than they hold). No orderId.
+  STOCK_SHORT
 }
 
 // A stored in-app notification (docs/DATA_MODEL.md). Titles and bodies carry

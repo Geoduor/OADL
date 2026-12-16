@@ -43,3 +43,45 @@ export function findShortfalls(
   }
   return result;
 }
+
+export interface Shortage {
+  agentId: string;
+  productId: string;
+  // Below zero: how many units the agent's open orders need beyond what
+  // they hold.
+  available: number;
+}
+
+const pairKey = (agentId: string, productId: string) =>
+  `${agentId}:${productId}`;
+
+// Agent and product pairs whose free stock is below zero.
+export function shortPairs(
+  levels: ReadonlyMap<string, ReadonlyMap<string, Level>>,
+): Set<string> {
+  const result = new Set<string>();
+  for (const [agentId, perAgent] of levels) {
+    for (const [productId, level] of perAgent) {
+      if (available(level) < 0) result.add(pairKey(agentId, productId));
+    }
+  }
+  return result;
+}
+
+// Stock alerts: the pairs short now that were not short before the change,
+// so the manager hears about a shortage once, when it starts.
+export function newShortages(
+  before: ReadonlySet<string>,
+  after: ReadonlyMap<string, ReadonlyMap<string, Level>>,
+): Shortage[] {
+  const result: Shortage[] = [];
+  for (const [agentId, perAgent] of after) {
+    for (const [productId, level] of perAgent) {
+      const have = available(level);
+      if (have < 0 && !before.has(pairKey(agentId, productId))) {
+        result.push({ agentId, productId, available: have });
+      }
+    }
+  }
+  return result;
+}
