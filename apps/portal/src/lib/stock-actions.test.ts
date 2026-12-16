@@ -1,6 +1,7 @@
 import {
   STOCK_ACTIONS,
   movementLabel,
+  shortReason,
   shortRows,
   stockBody,
 } from './stock-actions.js';
@@ -100,5 +101,25 @@ describe('shortRows', () => {
         },
       ]),
     ).toEqual([]);
+  });
+});
+
+describe('shortReason', () => {
+  it('blames open orders when the count is fine', () => {
+    expect(shortReason({ onHand: 2, reserved: 3 })).toBe(
+      'holds 2, open orders need 3',
+    );
+  });
+
+  it('blames the count when it is below zero and nothing is reserved', () => {
+    expect(shortReason({ onHand: -1, reserved: 0 })).toBe(
+      'count is -1: more delivered than recorded',
+    );
+  });
+
+  it('names both when the count is below zero and orders wait', () => {
+    expect(shortReason({ onHand: -1, reserved: 2 })).toBe(
+      'open orders need 2, and the count is -1: more delivered than recorded',
+    );
   });
 });

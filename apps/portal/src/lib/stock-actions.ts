@@ -109,3 +109,18 @@ export function shortRows(overview: readonly StockOverviewAgent[]): ShortRow[] {
       (a, b) => b.short - a.short || a.agentName.localeCompare(b.agentName),
     );
 }
+
+// Why a row is short, in plain words. Free stock goes below zero in two ways
+// that need different fixes: open orders need more than the agent holds
+// (give stock or move an order), or the count itself is below zero because
+// more was delivered than was recorded as given (check the count).
+export function shortReason(
+  row: Pick<ShortRow, 'onHand' | 'reserved'>,
+): string {
+  const orders = `open orders need ${row.reserved}`;
+  if (row.onHand < 0) {
+    const count = `count is ${row.onHand}: more delivered than recorded`;
+    return row.reserved > 0 ? `${orders}, and the ${count}` : count;
+  }
+  return `holds ${row.onHand}, ${orders}`;
+}
