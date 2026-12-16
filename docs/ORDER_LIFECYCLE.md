@@ -55,16 +55,18 @@ stateDiagram-v2
 | CONFIRMED | ASSIGNED | Manager | Agent is active; stock available for all items. **Manual assign** (built): a shortfall returns 409 `INSUFFICIENT_STOCK` with the missing items, and the manager can repeat the request with `overrideStock: true` (the history notes the override). **Auto-assign** (built, `POST /manager/orders/:id/auto-assign`): picks an active agent who covers the order's county and has enough free stock for every item, with the fewest open orders; with no such agent it answers 409 `NO_AGENT_AVAILABLE` (`NO_COVERAGE` or `NO_STOCK`) and the order stays `CONFIRMED`. Only for a `CONFIRMED` order with no agent; the move goes through the same status service |
 | PLACED, CONFIRMED | CANCELLED | Manager | Reason |
 | ASSIGNED | DISPATCHED | Assigned agent | Triggers customer SMS |
-| ASSIGNED, DISPATCHED, UNRESPONSIVE | RESCHEDULED | Assigned agent or manager | New date required |
+| ASSIGNED, DISPATCHED, UNRESPONSIVE | RESCHEDULED | Assigned agent or manager | New date required. An agent must also give a reason that leads here ("asked for another day" or "no money now", D68) |
 | DISPATCHED | DELIVERED | Assigned agent | Payment method (CASH or MPESA) and amount collected required (D34); a different amount is flagged, not blocked; sets `deliveredAt`; stock deducted from the delivering agent in the same transaction (D35); never blocked by missing stock |
-| ASSIGNED, DISPATCHED | UNRESPONSIVE | Assigned agent | Increments `attemptCount` |
+| ASSIGNED, DISPATCHED | UNRESPONSIVE | Assigned agent | Increments `attemptCount`. The agent must give a failed-delivery reason that leads here (D68) |
 | UNRESPONSIVE | DISPATCHED | Assigned agent | Retry |
 | UNRESPONSIVE | PLACED, CONFIRMED | Manager | Retry (D32). Releases the assigned agent, if any (the assistant's reading of D32, to confirm) |
 | RESCHEDULED | DISPATCHED | Assigned agent | On or after the new date (not enforced strictly) |
 | ASSIGNED, RESCHEDULED | ASSIGNED | Manager | Only before dispatch (D33). From ASSIGNED the agent must be a different one; from RESCHEDULED it may be the same agent. Releases the old agent's reservation, notifies both agents |
 | Any non-final | CANCELLED | Manager | Reason required |
 
-Anything not listed is rejected. `DELIVERED` and `CANCELLED` are final; corrections are made by the manager through an audited adjustment (design to be agreed, Q15).
+Anything not listed is rejected.
+
+**Failed deliveries and the manager's decision (D68, D70, built 2026-12-16).** When an agent cannot deliver, they pick a reason; the reason decides the move (`apps/api/src/orders/failed-delivery.ts`). "Not picking up" and "phone off" make the order Unresponsive and the agent tries again the next day. "Asked for another day" and "no money now" reschedule it to the customer's date. "Wrong or unclear location" (the agent's own call failed), "refused", "customer cancelled" and "something else" (a note is required) make it Unresponsive and send it to the manager. An order also goes to the manager after its third Unresponsive (`attemptCount` 3) or 7 days after the agent's first try (`firstAttemptAt`), whichever comes first. While it waits (`needsManagerSince` set) the agent can only record a delivery; every other agent move answers 409 `WITH_MANAGER`. The manager sees it under "Needs you" on the Orders screen and gets a notification. Any manager move (new date, move to an agent, retry, cancel) is his decision and clears the wait. `DELIVERED` and `CANCELLED` are final; corrections are made by the manager through an audited adjustment (design to be agreed, Q15).
 
 ## Side effects per transition
 

@@ -54,6 +54,26 @@ enum OrderStatus {
   CANCELLED
 }
 
+// Why an agent could not deliver (D68). The reason decides the next step:
+// see apps/api/src/orders/failed-delivery.ts.
+enum FailureReason {
+  NO_ANSWER
+  PHONE_OFF
+  ANOTHER_DAY
+  NO_MONEY
+  WRONG_LOCATION
+  REFUSED
+  CUSTOMER_CANCELLED
+  OTHER
+}
+
+// Why an order went to the manager for a decision (D68, D70).
+enum ManagerReviewReason {
+  TOO_MANY_TRIES
+  TOO_MANY_DAYS
+  AGENT_REASON
+}
+
 enum OrderSource {
   STOREFRONT
   MANAGER_CREATED
@@ -98,6 +118,17 @@ model Order {
   updatedAt      DateTime    @updatedAt
   deliveredAt    DateTime?
   assignedAgentId String?
+  // D68, D70: the latest reason an agent gave for a failed delivery, when the
+  // agent first tried (dispatched, or reported a failure), and whether the
+  // order is waiting on the manager's decision. Written only by
+  // OrderStatusService and the review sweep (failed-delivery-review.service).
+  lastFailureReason  FailureReason?
+  firstAttemptAt     DateTime?
+  needsManagerSince  DateTime?
+  needsManagerWhy    ManagerReviewReason?
+  // Set when the manager acts on an order that was waiting on him. After
+  // that the 7-day rule does not send it back again by itself.
+  managerReviewedAt  DateTime?
 
   county        County               @relation(fields: [countyId], references: [id])
   assignedAgent Agent?               @relation(fields: [assignedAgentId], references: [id])
@@ -113,6 +144,7 @@ model Order {
   @@index([countyId])
   @@index([createdAt])
   @@index([assignedAgentId])
+  @@index([needsManagerSince])
   // Same-phone warning on the manager's order page and list.
   @@index([customerPhone])
   @@map("orders")
@@ -142,6 +174,8 @@ model OrderStatusHistory {
   fromStatus      OrderStatus?
   toStatus        OrderStatus
   reason          String?
+  // The agent's failed-delivery reason (D68), when there was one.
+  failureReason   FailureReason?
   agentId         String?
   changedByUserId String?
   createdAt       DateTime     @default(now())
@@ -186,6 +220,9 @@ model User {
   paymentsRecorded Payment[]
   returnsRecorded OrderReturn[]
   stockMovementsCreated StockMovement[]
+  expensesRecorded AgentExpense[]
+  handoversRecorded CashHandover[] @relation("HandoverRecordedBy")
+  handoversConfirmed CashHandover[] @relation("HandoverConfirmedBy")
   notifications Notification[]
   pushSubscriptions PushSubscription[]
 
@@ -234,6 +271,8 @@ model Agent {
   history     OrderStatusHistory[]
   payments    Payment[]
   stockMovements StockMovement[]
+  expenses    AgentExpense[]
+  cashHandovers CashHandover[]
   createdAt   DateTime      @default(now())
 
   @@map("agents")
@@ -314,6 +353,46 @@ model OrderReturn {
 
   @@index([orderId])
   @@map("order_returns")
+}
+
+// D69 cash hand-over. What an agent spent out of the money collected, by
+// the Nairobi day it was spent. Append-only.
+model AgentExpense {
+  id               String   @id @default(uuid())
+  agentId          String
+  amountKes        Int
+  reason           String
+  spentOn          DateTime @db.Date
+  recordedByUserId String
+  createdAt        DateTime @default(now())
+
+  agent      Agent @relation(fields: [agentId], references: [id])
+  recordedBy User  @relation(fields: [recordedByUserId], references: [id])
+
+  @@index([agentId, spentOn])
+  @@map("agent_expenses")
+}
+
+// D69: money an agent sent to the company by M-Pesa. The manager confirms he
+// received it. Rows are never deleted; the confirmation is the only change.
+model CashHandover {
+  id                String    @id @default(uuid())
+  agentId           String
+  amountKes         Int
+  // The M-Pesa transaction code from the agent's confirmation SMS, if given.
+  mpesaCode         String?
+  recordedByUserId  String
+  createdAt         DateTime  @default(now())
+  confirmedAt       DateTime?
+  confirmedByUserId String?
+
+  agent       Agent @relation(fields: [agentId], references: [id])
+  recordedBy  User  @relation("HandoverRecordedBy", fields: [recordedByUserId], references: [id])
+  confirmedBy User? @relation("HandoverConfirmedBy", fields: [confirmedByUserId], references: [id])
+
+  @@index([agentId, createdAt])
+  @@index([confirmedAt])
+  @@map("cash_handovers")
 }
 
 enum StockMovementType {

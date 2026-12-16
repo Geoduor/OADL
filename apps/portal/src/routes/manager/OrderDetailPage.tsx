@@ -19,6 +19,7 @@ import { OrderReturns } from '../../components/OrderReturns.js';
 import { StatusBadge } from '../../components/StatusBadge.js';
 import { agentOptionLabel, offDutyWarning } from '../../lib/duty.js';
 import { methodLabel, statusLabel } from '../../lib/status-text.js';
+import { failureLabel, reviewWhyLabel } from '../../lib/failed-delivery.js';
 import { openOrderLines, pastOrdersText } from '../../lib/same-phone.js';
 
 function messageOf(caught: unknown): string {
@@ -217,6 +218,16 @@ export function OrderDetailPage() {
           )}
         </div>
       </div>
+      {order.needsManagerSince &&
+        order.status !== 'DELIVERED' &&
+        order.status !== 'CANCELLED' && (
+          <p className="notice" role="status">
+            Needs your decision: {reviewWhyLabel(order.needsManagerWhy)}. Call
+            the customer, then give a new date, move it to another agent, or
+            cancel it if you cannot reach them. The agent cannot move it until
+            you do.
+          </p>
+        )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -258,6 +269,11 @@ export function OrderDetailPage() {
             {order.scheduledDate ? ` · scheduled ${order.scheduledDate}` : ''}
             {order.attemptCount > 0 ? ` · attempts ${order.attemptCount}` : ''}
           </p>
+          {order.lastFailureReason && (
+            <p className="muted">
+              Last failed try: {failureLabel(order.lastFailureReason)}
+            </p>
+          )}
         </div>
       </div>
 
@@ -418,6 +434,9 @@ export function OrderDetailPage() {
               {entry.changedBy ? ` · ${entry.changedBy.name}` : ''}
               {entry.agent ? ` · agent ${entry.agent.displayName}` : ''}
             </span>
+            {entry.failureReason && (
+              <div>Why: {failureLabel(entry.failureReason)}</div>
+            )}
             {entry.reason && <div>{entry.reason}</div>}
           </li>
         ))}

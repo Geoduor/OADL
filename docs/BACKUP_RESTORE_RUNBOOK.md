@@ -16,7 +16,7 @@ pg_restore options used below (`--list`, `--format`, `--jobs`, `--no-owner`, `--
 UNCONFIRMED / UNVERIFIED:
 - **The exact PostgreSQL version on Render.** The repo says local development is on 18.4 and Render supports 18 (`docs/DEPLOYMENT.md` item 12, D18). Read the exact version on the database's page in the Render dashboard and write it here: `____`. Install client tools of that major version for Part B.
 - **The rehearsal was run on PostgreSQL 16.15** (client and server) with the real OADL schema (all migrations applied, the PROSTGUARD seed, a handful of fake orders), because 18 was not available where it was run. The commands do not depend on 16, but re-run Part A once on your own PostgreSQL 18 before relying on it and say so in the PR.
-- Whether OADL's Render database is on a paid plan (PITR) or a plan with exports. Geofry knows.
+- ~~Whether OADL's Render database is on a paid plan (PITR) or a plan with exports.~~ Confirmed 2026-12-16: `oadl-db-staging` is on the paid `0.1c-256mb` plan (PITR plus on-demand exports). See [`ROLLBACK_AND_ALERTS.md`](ROLLBACK_AND_ALERTS.md).
 - Step A3 (placing fake orders through `POST /orders` with `curl`) was not rehearsed end to end. The rehearsal used rows that already existed. `POST /orders` itself is covered by `apps/api/test/orders.e2e-spec.ts`.
 - Check A6.3 (`_prisma_migrations` against the migration folders) was not exercised: the rehearsal database was built from the migration SQL files directly, so it had no `_prisma_migrations` table. It applies to a database built with `prisma migrate dev` or `migrate deploy`.
 

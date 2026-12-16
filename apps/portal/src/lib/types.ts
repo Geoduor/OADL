@@ -33,6 +33,12 @@ export interface ManagerOrderRow {
   totalKes: number;
   scheduledDate: string | null;
   attemptCount: number;
+  // D68, D70: why the agent could not deliver, and whether the order waits on
+  // the manager's decision.
+  lastFailureReason: string | null;
+  needsManagerSince: string | null;
+  needsManagerWhy: string | null;
+  firstAttemptAt: string | null;
   createdAt: string;
   county: { id: string; name: string };
   assignedAgent: { userId: string; displayName: string } | null;
@@ -145,6 +151,7 @@ export interface ManagerOrderDetail extends ManagerOrderRow {
     fromStatus: OrderStatus | null;
     toStatus: OrderStatus;
     reason: string | null;
+    failureReason: string | null;
     createdAt: string;
     agent: { displayName: string } | null;
     changedBy: { name: string; role: Role } | null;
@@ -203,6 +210,10 @@ export interface AgentOrder {
   totalKes: number;
   scheduledDate: string | null;
   attemptCount: number;
+  // D68, D70: the last failed-delivery reason, and since when the order waits
+  // on the manager (null when it does not).
+  lastFailureReason: string | null;
+  needsManagerSince: string | null;
   createdAt: string;
   county: { name: string };
   items: {

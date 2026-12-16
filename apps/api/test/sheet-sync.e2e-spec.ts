@@ -257,7 +257,10 @@ describe('Google Sheet sync (e2e)', () => {
     const order = await makeConfirmedOrder();
     await assign(order.id, agentA);
     await runOutbox(); // the row reaches A's tab first
-    await statuses.change(order.id, agentA.actor, { to: 'UNRESPONSIVE' });
+    await statuses.change(order.id, agentA.actor, {
+      to: 'UNRESPONSIVE',
+      failureReason: 'NO_ANSWER',
+    });
     await statuses.change(order.id, manager, { to: 'CONFIRMED' });
     await runOutbox();
 
