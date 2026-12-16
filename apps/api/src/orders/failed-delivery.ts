@@ -34,8 +34,8 @@ interface FailureRule {
 //   when the agent reports it) the manager confirms and reschedules;
 // - refused or cancelled: Cancelled, stock back to the agent. Agents cannot
 //   cancel (only the manager can, docs/ORDER_LIFECYCLE.md), so the order goes
-//   to the manager to cancel. TODO(confirm): should the agent's report cancel
-//   the order at once instead? Asked of the developer 2026-12-16;
+//   to the manager to cancel. The developer chose this on 2026-12-16
+//   rather than letting the agent's report cancel the order at once;
 // - other: the manager decides from the agent's note.
 export const FAILURE_RULES: Record<FailureReasonName, FailureRule> = {
   NO_ANSWER: { to: 'UNRESPONSIVE', toManager: false, needsNote: false },
