@@ -44,6 +44,9 @@ Rule for quantities without a defined price: **not allowed** until Q2 is answere
 ### Payment (append-only)
 Implemented (migration `add_payments`), per D34. `id`, `orderId`, `agentId` (the agent who collected and holds the money), `method` (`CASH` | `MPESA`; `PAYBILL` was dropped because customers pay the agent, and can be added by a migration if a company paybill takes customer payments), `amountKes`, `recordedByUserId`, `createdAt`. No `reference` column: no M-Pesa code is required for now (D34). The manager's order views compute `paidKes` and `paymentMismatch` (not stored).
 
+### OrderReturn (append-only)
+Implemented (migration `add_order_returns`), per D67. A return after delivery, recorded by the manager. `id`, `orderId`, `reason` (`DAMAGED` | `WRONG_PRODUCT` | `EXPIRED`), `outcome` (`REPLACEMENT` | `REFUND`), `refundKes` (refunds only), `mpesaCode` (optional), `reportedAt` (when the customer reported it; must be within 48 hours of `deliveredAt`), `note`, `recordedByUserId`, `createdAt`. The order's status is not changed and stock is not moved.
+
 ### StockMovement (append-only ledger)
 Implemented (migration `add_stock_movements`), per D35. Quantities are in units (`OrderItem.quantity`). One `DELIVERY` row per order and product (unique key). Delivery rows are written in the same transaction as the status change. A negative on-hand is allowed after a delivery and shown as `needsAttention` to the manager.
 

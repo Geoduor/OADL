@@ -139,6 +139,8 @@ export interface ManagerOrderDetail extends ManagerOrderRow {
     createdAt: string;
     agent: { displayName: string } | null;
   }[];
+  // Returns after delivery (D67).
+  returns: OrderReturnRow[];
   history: {
     fromStatus: OrderStatus | null;
     toStatus: OrderStatus;
@@ -147,6 +149,21 @@ export interface ManagerOrderDetail extends ManagerOrderRow {
     agent: { displayName: string } | null;
     changedBy: { name: string; role: Role } | null;
   }[];
+}
+
+export type ReturnReason = 'DAMAGED' | 'WRONG_PRODUCT' | 'EXPIRED';
+export type ReturnOutcome = 'REPLACEMENT' | 'REFUND';
+
+export interface OrderReturnRow {
+  id: string;
+  reason: ReturnReason;
+  outcome: ReturnOutcome;
+  refundKes: number | null;
+  mpesaCode: string | null;
+  reportedAt: string;
+  note: string;
+  createdAt: string;
+  recordedBy: { name: string };
 }
 
 export interface StockShortfall {

@@ -104,6 +104,7 @@ model Order {
   items         OrderItem[]
   history       OrderStatusHistory[]
   payments      Payment[]
+  returns       OrderReturn[]
   stockMovements StockMovement[]
   notifications  Notification[]
   outboxItems    OutboxItem[]
@@ -183,6 +184,7 @@ model User {
   agent        Agent?
   statusChanges OrderStatusHistory[]
   paymentsRecorded Payment[]
+  returnsRecorded OrderReturn[]
   stockMovementsCreated StockMovement[]
   notifications Notification[]
   pushSubscriptions PushSubscription[]
@@ -275,6 +277,43 @@ model Payment {
   @@index([orderId])
   @@index([agentId, method])
   @@map("payments")
+}
+
+// D67: after delivery a customer may return a damaged, wrong or expired
+// product reported within 48 hours on WhatsApp. The manager gives a
+// replacement or an M-Pesa refund and records it here. The order stays
+// DELIVERED. Append-only.
+enum ReturnReason {
+  DAMAGED
+  WRONG_PRODUCT
+  EXPIRED
+}
+
+enum ReturnOutcome {
+  REPLACEMENT
+  REFUND
+}
+
+model OrderReturn {
+  id               String        @id @default(uuid())
+  orderId          String
+  reason           ReturnReason
+  outcome          ReturnOutcome
+  // Whole shillings sent back by M-Pesa. Set only for REFUND.
+  refundKes        Int?
+  // The transaction code of the refund, if the manager has it.
+  mpesaCode        String?
+  // When the customer reported the problem, which decides the 48 hours.
+  reportedAt       DateTime
+  note             String
+  recordedByUserId String
+  createdAt        DateTime      @default(now())
+
+  order      Order @relation(fields: [orderId], references: [id])
+  recordedBy User  @relation(fields: [recordedByUserId], references: [id])
+
+  @@index([orderId])
+  @@map("order_returns")
 }
 
 enum StockMovementType {

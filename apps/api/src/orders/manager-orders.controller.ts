@@ -24,6 +24,11 @@ import {
   type ListOrdersInput,
 } from './order-status.schemas.js';
 import { OrderStatusService } from './order-status.service.js';
+import { OrderReturnsService } from './order-returns.service.js';
+import {
+  recordReturnSchema,
+  type RecordReturnInput,
+} from './order-returns.schemas.js';
 
 function requireManager(user: AuthUser): void {
   if (user.role !== 'MANAGER') {
@@ -40,6 +45,7 @@ export class ManagerOrdersController {
     private readonly status: OrderStatusService,
     private readonly publicOrders: OrdersService,
     private readonly autoAssign: AutoAssignService,
+    private readonly returns: OrderReturnsService,
   ) {}
 
   @Get()
@@ -65,6 +71,18 @@ export class ManagerOrdersController {
   @Get(':id')
   detail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     requireManager(user);
+    return this.orders.detail(id);
+  }
+
+  // D67: record a return after delivery (replacement or refund).
+  @Post(':id/returns')
+  async recordReturn(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body({ schema: recordReturnSchema }) body: RecordReturnInput,
+  ) {
+    requireManager(user);
+    await this.returns.record(id, user, body);
     return this.orders.detail(id);
   }
 

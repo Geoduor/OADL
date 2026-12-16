@@ -10,7 +10,7 @@ Status: Draft v0.1, 2026-11-15. Statuses `DELIVERED`, `UNRESPONSIVE` and `RESCHE
 | `CONFIRMED` | Manager phoned the customer and confirmed the order; not yet assigned (D21, name proposed) |
 | `ASSIGNED` | Manager or system assigned an agent |
 | `DISPATCHED` | Agent is on the way to the customer (customer gets an SMS) |
-| `DELIVERED` | Delivered and payment recorded. Final |
+| `DELIVERED` | Delivered and payment recorded. Final. A return within 48 hours (D67) is recorded beside the order and does not change its status |
 | `UNRESPONSIVE` | Agent could not reach the customer |
 | `RESCHEDULED` | New delivery date agreed |
 | `CANCELLED` | Order cancelled. Final |

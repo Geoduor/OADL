@@ -32,6 +32,7 @@ const base: ManagerOrderDetail = {
     { quantity: 2, lineTotalKes: 5500, product: { name: 'Test Product' } },
   ],
   payments: [],
+  returns: [],
   history: [],
 };
 

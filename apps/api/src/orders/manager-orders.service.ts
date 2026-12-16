@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import { returnSelect } from './order-returns.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ListOrdersInput } from './order-status.schemas.js';
 import {
@@ -52,6 +53,8 @@ const detailSelect = {
       agent: { select: { displayName: true } },
     },
   },
+  // Returns after delivery (D67).
+  returns: { orderBy: { createdAt: 'asc' }, select: returnSelect },
   history: {
     orderBy: { createdAt: 'asc' },
     select: {
