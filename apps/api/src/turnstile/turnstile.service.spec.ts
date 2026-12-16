@@ -2,7 +2,7 @@ import {
   BadRequestException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { TurnstileService } from './turnstile.service.js';
+import { allowedHostnames, TurnstileService } from './turnstile.service.js';
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
@@ -20,6 +20,7 @@ describe('TurnstileService', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     delete process.env['CAPTCHA_SECRET'];
+    delete process.env['CAPTCHA_HOSTNAMES'];
   });
 
   it('accepts a token Cloudflare approves and sends secret, token and IP', async () => {
@@ -67,5 +68,52 @@ describe('TurnstileService', () => {
       ServiceUnavailableException,
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  describe('with CAPTCHA_HOSTNAMES set', () => {
+    beforeEach(() => {
+      process.env['CAPTCHA_HOSTNAMES'] = 'shop.example.com, app.example.com';
+    });
+
+    it('accepts a token solved on a listed hostname', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ success: true, hostname: 'App.Example.com' }),
+      );
+      await expect(service.verify('tok')).resolves.toBeUndefined();
+    });
+
+    it('rejects a token solved on another hostname with 400', async () => {
+      fetchMock.mockResolvedValue(
+        jsonResponse({ success: true, hostname: 'evil.example.net' }),
+      );
+      await expect(service.verify('tok')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('rejects a token with no hostname with 400', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ success: true }));
+      await expect(service.verify('tok')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+  });
+
+  it('does not check the hostname when CAPTCHA_HOSTNAMES is empty', async () => {
+    process.env['CAPTCHA_HOSTNAMES'] = '';
+    fetchMock.mockResolvedValue(
+      jsonResponse({ success: true, hostname: 'anything.example.net' }),
+    );
+    await expect(service.verify('tok')).resolves.toBeUndefined();
+  });
+});
+
+describe('allowedHostnames', () => {
+  it('splits, trims and lower-cases the list and drops empty entries', () => {
+    expect(allowedHostnames(' A.example.com, ,b.example.com ')).toEqual([
+      'a.example.com',
+      'b.example.com',
+    ]);
+    expect(allowedHostnames(undefined)).toEqual([]);
   });
 });
