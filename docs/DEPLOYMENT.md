@@ -109,7 +109,7 @@ Migrations only add things so far; read each new migration before deploying and 
 3. **Prisma and Render Postgres:** read current documentation on connection strings (internal vs external URL), connection limits and migrations on Render before configuring `DATABASE_URL`. Region choice (closest to Kenya that Render offers) is to be checked (Q28). Production applies migrations with `prisma migrate deploy`, never `migrate dev` (this is Prisma's usual production command; confirm it in the current docs and decide where it runs on Render, for example a pre-deploy step).
 4. **CORS and cookies:** allow only the storefront and portal origins.
 5. **SMS provider** set up and sender name approved if required (Q6).
-6. **Google service account** created and the sheet shared with it (`docs/INTEGRATIONS.md`), the two variables set, and each agent linked to their `SYSTEM:` tab in the portal (Agents, Sheet tab).
+6. **Google service account** created and the sheet shared with it (`docs/INTEGRATIONS.md`), `GOOGLE_SHEET_ID` and one sign-in (Render OIDC or a JSON key) set, and each agent linked to their `SYSTEM:` tab in the portal (Agents, Sheet tab).
 7. **Manager account** created with a strong unique password. No default credentials.
 8. **Domains and HTTPS** for the storefront, portal and API.
 9. **Node version and port on Render:** NestJS's docs say the app needs Node 20.19+ or 22.12+; the API is developed on Node 24. Check how Render selects the Node version and which `PORT` it provides (the API already reads `process.env.PORT`), and pin the version so production matches development.
@@ -189,8 +189,9 @@ Value kept: **2**. Not yet done: step 3 (repeat step 1 three times) was run once
 | Variable | Used by | Purpose |
 |---|---|---|
 | `DATABASE_URL` | api | PostgreSQL connection |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | api | The service account's JSON key, as JSON or base64 of it. With `GOOGLE_SHEET_ID`, switches the Google Sheet sync on (D58); either empty: off, nothing is queued. Secret; never commit |
-| `GOOGLE_SHEET_ID` | api | Target spreadsheet: the part of its address between `/d/` and `/edit` |
+| `GOOGLE_SHEET_ID` | api | Target spreadsheet: the part of its address between `/d/` and `/edit`. With one sign-in below, switches the Google Sheet sync on (D58); without: off, nothing is queued |
+| `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT_EMAIL` | api | Render OIDC sign-in to Google, no key (Render Pro; `docs/INTEGRATIONS.md`). Render then sets `GOOGLE_APPLICATION_CREDENTIALS` itself during the deploy |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | api | Or: the service account's JSON key, as JSON or base64 of it. Wins if both are set. Secret; never commit |
 | `SMS_PROVIDER` | api | `celcom` (real sending, Celcom Africa, D56) or `log` (sends nothing, for staging and local). Empty or unknown: SMS is off and nothing is queued |
 | `CELCOM_API_KEY`, `CELCOM_PARTNER_ID` | api | Celcom credentials, from its dashboard ("GET API KEY & PARTNER ID"). Secret; never commit |
 | `SMS_SENDER_ID` | api | The sender name approved for the company (for example `OADL`) |

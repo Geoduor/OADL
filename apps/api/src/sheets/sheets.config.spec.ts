@@ -29,9 +29,12 @@ describe('sheetsConfig', () => {
       kind: 'on',
       config: {
         spreadsheetId: 'abc',
-        clientEmail: 'sync@example.iam.gserviceaccount.com',
-        privateKey:
-          '-----BEGIN PRIVATE KEY-----\nfake\n-----END PRIVATE KEY-----\n',
+        auth: {
+          kind: 'key',
+          clientEmail: 'sync@example.iam.gserviceaccount.com',
+          privateKey:
+            '-----BEGIN PRIVATE KEY-----\nfake\n-----END PRIVATE KEY-----\n',
+        },
       },
     });
   });
@@ -59,6 +62,50 @@ describe('sheetsConfig', () => {
     expect(missing).toEqual({
       kind: 'invalid',
       reason: 'the key has no client_email or private_key',
+    });
+  });
+
+  it('signs in through Render OIDC when Render set the credentials file', () => {
+    expect(
+      sheetsConfig({
+        GOOGLE_SHEET_ID: 'abc',
+        GCP_WORKLOAD_IDENTITY_PROVIDER: 'projects/1/locations/global/x',
+        GOOGLE_APPLICATION_CREDENTIALS: '/etc/render/gcp.json',
+      }),
+    ).toEqual({
+      kind: 'on',
+      config: {
+        spreadsheetId: 'abc',
+        auth: { kind: 'federated', credentialsFile: '/etc/render/gcp.json' },
+      },
+    });
+  });
+
+  it('prefers the key when both ways are set', () => {
+    const result = sheetsConfig({
+      GOOGLE_SHEET_ID: 'abc',
+      GOOGLE_SERVICE_ACCOUNT_JSON: KEY,
+      GOOGLE_APPLICATION_CREDENTIALS: '/etc/render/gcp.json',
+    });
+    expect(result.kind === 'on' && result.config.auth.kind).toBe('key');
+  });
+
+  it('stays off without the sheet id, whatever the sign-in', () => {
+    expect(
+      sheetsConfig({ GOOGLE_APPLICATION_CREDENTIALS: '/etc/render/gcp.json' }),
+    ).toEqual({ kind: 'off' });
+  });
+
+  it('reports OIDC that Render did not finish setting up', () => {
+    expect(
+      sheetsConfig({
+        GOOGLE_SHEET_ID: 'abc',
+        GCP_WORKLOAD_IDENTITY_PROVIDER: 'projects/1/locations/global/x',
+      }),
+    ).toEqual({
+      kind: 'invalid',
+      reason:
+        'GCP_WORKLOAD_IDENTITY_PROVIDER is set but GOOGLE_APPLICATION_CREDENTIALS is not',
     });
   });
 });
