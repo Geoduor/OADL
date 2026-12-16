@@ -1,7 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { Injectable, Logger } from '@nestjs/common';
-import { JWT } from 'google-auth-library';
-import { GoogleSheetsApi, type SheetsApi } from './sheets-api.js';
-import { sheetsConfig } from './sheets.config.js';
+import {
+  ExternalAccountClient,
+  type BaseExternalAccountClient,
+  JWT,
+} from 'google-auth-library';
+import {
+  GoogleSheetsApi,
+  type SheetsApi,
+  type TokenSource,
+} from './sheets-api.js';
+import { sheetsConfig, type SheetsAuth } from './sheets.config.js';
 
 // Read/write access to spreadsheets. Sheets scopes cannot be limited to one
 // tab; the `SYSTEM:` tabs are protected on the sheet itself.
@@ -17,6 +26,16 @@ const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 // github.com/googleapis/google-cloud-node-core, npm google-auth-library
 // 11.4.0). Its getAccessToken() "Get[s] a non-expired access token, after
 // refreshing if necessary" (OAuth2Client type docs), so the token is cached.
+//
+// Without a key, sign-in goes through Workload Identity Federation: on
+// Render with OIDC, GOOGLE_APPLICATION_CREDENTIALS points at a credential
+// configuration file that Render writes and keeps fresh
+// (https://render.com/docs/oidc, read 2026-12-16). ExternalAccountClient reads
+// that file ("Using External Identities", google-auth-library README) and, as the file
+// names a service account to impersonate, gets a token for that account with
+// the scopes asked for here (checked locally against 11.4.0: an
+// IdentityPoolClient with the spreadsheets scope). The sheet is shared with
+// that service account.
 @Injectable()
 export class SheetsGateway {
   private readonly logger = new Logger(SheetsGateway.name);
@@ -38,23 +57,54 @@ export class SheetsGateway {
     if (result.kind !== 'on') {
       if (result.kind === 'invalid') {
         this.logger.warn(
-          `Google Sheet sync is off: GOOGLE_SERVICE_ACCOUNT_JSON is unusable (${result.reason})`,
+          `Google Sheet sync is off: its sign-in settings are unusable (${result.reason})`,
         );
       }
       this.client = null;
       return null;
     }
-    const { spreadsheetId, clientEmail, privateKey } = result.config;
+    const { spreadsheetId, auth } = result.config;
+    this.client = new GoogleSheetsApi(spreadsheetId, tokenSource(auth));
+    this.logger.log(
+      `Google Sheet sync is on (${auth.kind === 'key' ? 'service account key' : 'Workload Identity Federation'})`,
+    );
+    return this.client;
+  }
+}
+
+export function tokenSource(auth: SheetsAuth): TokenSource {
+  if (auth.kind === 'key') {
     const jwt = new JWT({
-      email: clientEmail,
-      key: privateKey,
+      email: auth.clientEmail,
+      key: auth.privateKey,
       scopes: [SCOPE],
     });
-    this.client = new GoogleSheetsApi(spreadsheetId, async () => {
+    return async () => {
       const { token } = await jwt.getAccessToken();
       if (!token) throw new Error('No access token');
       return token;
-    });
-    return this.client;
+    };
   }
+  // Built from the file itself, not through GoogleAuth: GoogleAuth's
+  // Application Default Credentials also look up the project id through Cloud
+  // Resource Manager, which the service account has no role for, and its
+  // keyFilename option is deprecated in 11.x. The file is Render's own, so
+  // fromJSON's warning about untrusted configurations does not apply.
+  let client: BaseExternalAccountClient | null = null;
+  return async () => {
+    client ??= externalClient(auth.credentialsFile);
+    const { token } = await client.getAccessToken();
+    if (!token) throw new Error('No access token');
+    return token;
+  };
+}
+
+function externalClient(file: string): BaseExternalAccountClient {
+  const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  const client = ExternalAccountClient.fromJSON({
+    ...(json as object),
+    scopes: [SCOPE],
+  } as Parameters<typeof ExternalAccountClient.fromJSON>[0]);
+  if (!client) throw new Error('Not an external account credential file');
+  return client;
 }
