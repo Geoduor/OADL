@@ -4,8 +4,10 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 
 // Clears test orders from a database before real use (Geofry, 2026-12-09).
 //
-// Deletes: every order with its items, status history, payments, stock moves
-// (so every agent's stock goes back to zero), notifications and outbox tasks.
+// Deletes: every order with its items, status history, payments, returns,
+// stock moves (so every agent's stock goes back to zero), notifications and
+// outbox tasks (SMS and sheet sync), plus every agent expense and cash
+// hand-over (so no agent shows cash still held).
 // Keeps: users and sessions (manager and agents can still sign in), agents
 // with their counties and duty status, products and prices, counties, and
 // phone alert devices.
@@ -66,7 +68,10 @@ async function main() {
       prisma.notification.deleteMany({}),
       prisma.outboxItem.deleteMany({}),
       prisma.payment.deleteMany({}),
+      prisma.orderReturn.deleteMany({}),
       prisma.stockMovement.deleteMany({}),
+      prisma.agentExpense.deleteMany({}),
+      prisma.cashHandover.deleteMany({}),
       prisma.orderStatusHistory.deleteMany({}),
       prisma.orderItem.deleteMany({}),
       prisma.order.deleteMany({}),
@@ -87,7 +92,10 @@ async function countAll(prisma: PrismaClient) {
     orderItems,
     history,
     payments,
+    returns,
     stockMoves,
+    expenses,
+    handovers,
     notifications,
     outbox,
   ] = await Promise.all([
@@ -95,7 +103,10 @@ async function countAll(prisma: PrismaClient) {
     prisma.orderItem.count(),
     prisma.orderStatusHistory.count(),
     prisma.payment.count(),
+    prisma.orderReturn.count(),
     prisma.stockMovement.count(),
+    prisma.agentExpense.count(),
+    prisma.cashHandover.count(),
     prisma.notification.count(),
     prisma.outboxItem.count(),
   ]);
@@ -104,7 +115,10 @@ async function countAll(prisma: PrismaClient) {
     order_items: orderItems,
     order_status_history: history,
     payments,
+    order_returns: returns,
     stock_movements: stockMoves,
+    agent_expenses: expenses,
+    cash_handovers: handovers,
     notifications,
     outbox_items: outbox,
   };
