@@ -9,6 +9,7 @@ import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
+import { deleteStockAlerts } from './support/stock-alerts.js';
 
 const PASSWORD = 'test-password-123';
 
@@ -96,6 +97,10 @@ describe('Manager creates an order (e2e)', () => {
     return order;
   }
 
+  // For deleteStockAlerts: the stock alerts this file causes go to every
+  // manager, so they are found by time and agent name.
+  const startedAt = new Date();
+
   beforeAll(async () => {
     assertLocalDatabase();
     hasher = new PasswordHasher({ logN: 10 });
@@ -152,6 +157,7 @@ describe('Manager creates an order (e2e)', () => {
   });
 
   afterAll(async () => {
+    await deleteStockAlerts(prisma, startedAt, ['Test Agent']);
     const users = await prisma.user.findMany({
       where: { phone: { in: phones } },
       select: { id: true },

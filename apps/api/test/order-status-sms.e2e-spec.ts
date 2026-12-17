@@ -6,6 +6,7 @@ import { OrdersService } from '../src/orders/orders.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
+import { deleteStockAlerts } from './support/stock-alerts.js';
 
 // Acceptance criterion 5, SMS part (docs/TEST_COVERAGE.md): an order change
 // queues its SMS in the outbox, in the same transaction (D56). The module is
@@ -98,6 +99,10 @@ describe('Order changes queue SMS (e2e)', () => {
       select: { type: true, status: true, payload: true },
     });
 
+  // For deleteStockAlerts: the stock alerts this file causes go to every
+  // manager, so they are found by time and agent name.
+  const startedAt = new Date();
+
   beforeAll(async () => {
     assertLocalDatabase();
     // The log provider sends nothing; it only switches SMS on.
@@ -123,6 +128,7 @@ describe('Order changes queue SMS (e2e)', () => {
   });
 
   afterAll(async () => {
+    await deleteStockAlerts(prisma, startedAt, ['Sms Test Agent']);
     const where = { orderId: { in: orderIds } };
     await prisma.outboxItem.deleteMany({ where });
     await prisma.notification.deleteMany({ where });

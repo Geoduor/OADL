@@ -8,6 +8,7 @@ import { useLiveAdapter } from '../src/live/live.adapter.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { assertLocalDatabase } from './support/local-database.js';
+import { deleteStockAlerts } from './support/stock-alerts.js';
 
 const PASSWORD = 'test-password-123';
 
@@ -142,6 +143,11 @@ describe('Agent stock (e2e)', () => {
       .set('Cookie', agent.cookie)
       .send(body);
 
+  // For deleteStockAlerts: the stock alerts this file causes go to every
+  // manager, so they are found by time and agent name.
+  const startedAt = new Date();
+  const alertAgentNames = ['Test Agent'];
+
   beforeAll(async () => {
     assertLocalDatabase();
     hasher = new PasswordHasher({ logN: 10 });
@@ -177,6 +183,7 @@ describe('Agent stock (e2e)', () => {
   });
 
   afterAll(async () => {
+    await deleteStockAlerts(prisma, startedAt, alertAgentNames);
     const users = await prisma.user.findMany({
       where: { phone: { in: phones } },
       select: { id: true },
@@ -382,6 +389,7 @@ describe('Agent stock (e2e)', () => {
   // Stock alerts (Stock S1): the manager hears once, when a shortage starts.
   describe('stock alerts', () => {
     async function namedAgent(name: string) {
+      alertAgentNames.push(name);
       const agent = await makeAgent();
       await prisma.agent.update({
         where: { id: agent.agentId },

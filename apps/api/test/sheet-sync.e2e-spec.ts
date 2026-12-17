@@ -10,6 +10,7 @@ import { SheetsOutboxHandler } from '../src/sheets/sheets-outbox.handler.js';
 import { TurnstileService } from '../src/turnstile/turnstile.service.js';
 import { FakeSheetsApi } from './support/fake-sheets-api.js';
 import { assertLocalDatabase } from './support/local-database.js';
+import { deleteStockAlerts } from './support/stock-alerts.js';
 
 // Google Sheet sync end to end (D51, D52, D58), with an in-memory sheet in
 // place of Google. The module is compiled but not started, so nothing runs in
@@ -113,6 +114,10 @@ describe('Google Sheet sync (e2e)', () => {
       orderBy: { createdAt: 'asc' },
     });
 
+  // For deleteStockAlerts: the stock alerts this file causes go to every
+  // manager, so they are found by time and agent name.
+  const startedAt = new Date();
+
   beforeAll(async () => {
     assertLocalDatabase();
     sheet = new FakeSheetsApi();
@@ -150,6 +155,7 @@ describe('Google Sheet sync (e2e)', () => {
   });
 
   afterAll(async () => {
+    await deleteStockAlerts(prisma, startedAt, ['Sheet Test Agent']);
     const where = { orderId: { in: orderIds } };
     await prisma.outboxItem.deleteMany({ where });
     await prisma.notification.deleteMany({ where });
